@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "Why Your Brain Loves Procrastination",
+    "description": "A short visual comedy about procrastination as short-term mood repair, not a character flaw.",
+    "hashtags": [
+      "psychology",
+      "procrastination",
+      "brain",
+      "habits"
+    ],
+    "language": "en"
+  },
+  "set": "office-1",
+  "style": "sitcom",
+  "cast": [
+    {
+      "id": "milo",
+      "character": "milo",
+      "mark": "left",
+      "seated": true,
+      "label": "ME"
+    },
+    {
+      "id": "june",
+      "character": "june",
+      "mark": "right",
+      "label": "MY BRAIN"
+    }
+  ],
+  "overlay": {
+    "hook": "WHY DO WE PROCRASTINATE?"
+  },
+  "timing": {
+    "leadInMs": 250,
+    "gapMs": 180,
+    "tailMs": 900
+  },
+  "beats": [
+    {
+      "id": "b1",
+      "speaker": "milo",
+      "line": "Okay. Big deadline. I’m starting right now.",
+      "expression": "determined",
+      "role": "setup",
+      "actions": [
+        {
+          "who": "milo",
+          "do": "pose",
+          "pose": "think"
+        }
+      ]
+    },
+    {
+      "id": "b2",
+      "speaker": "june",
+      "line": "Quick question. Is this task stressful?",
+      "expression": "curious",
+      "role": "setup",
+      "actions": [
+        {
+          "who": "june",
+          "do": "look",
+          "to": "milo"
+        }
+      ]
+    },
+    {
+      "id": "b3",
+      "speaker": "milo",
+      "line": "A little. It’s important, and I might mess it up.",
+      "expression": "worried",
+      "role": "escalation",
+      "actions": [
+        {
+          "who": "milo",
+          "do": "symbol",
+          "symbol": "sweat",
+          "durationMs": 1100
+        }
+      ]
+    },
+    {
+      "id": "b4",
+      "speaker": "june",
+      "line": "Then let’s do something that feels better. Right now.",
+      "expression": "smug",
+      "role": "escalation",
+      "actions": [
+        {
+          "who": "june",
+          "do": "hold",
+          "prop": "phone",
+          "at": {
+            "word": "better"
+          }
+        }
+      ]
+    },
+    {
+      "id": "b5",
+      "speaker": "milo",
+      "line": "Like… checking one tiny video?",
+      "expression": "confused",
+      "role": "escalation",
+      "actions": [
+        {
+          "who": "milo",
+          "do": "look",
+          "to": "camera"
+        }
+      ]
+    },
+    {
+      "id": "b6",
+      "silent": true,
+      "durationMs": 1200,
+      "actions": [
+        {
+          "who": "milo",
+          "do": "hold",
+          "prop": "phone"
+        },
+        {
+          "who": "june",
+          "do": "pose",
+          "pose": "shrug"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "pop",
+          "at": {
+            "ms": 150
+          }
+        }
+      ]
+    },
+    {
+      "id": "b7",
+      "speaker": "june",
+      "line": "That’s the trick. Avoiding the task can give you quick relief from a bad feeling.",
+      "expression": "deadpan",
+      "role": "reveal",
+      "actions": [
+        {
+          "who": "june",
+          "do": "pose",
+          "pose": "point"
+        }
+      ]
+    },
+    {
+      "id": "b8",
+      "speaker": "milo",
+      "line": "So I’m not lazy. I’m dodging discomfort?",
+      "expression": "shocked",
+      "role": "reveal",
+      "actions": [
+        {
+          "who": "milo",
+          "do": "expression",
+          "expression": "thinking",
+          "at": {
+            "word": "discomfort"
+          }
+        }
+      ]
+    },
+    {
+      "id": "b9",
+      "speaker": "june",
+      "line": "Sometimes. Make the first step ridiculously small. Two minutes. No pressure.",
+      "expression": "happy",
+      "role": "takeaway",
+      "actions": [
+        {
+          "who": "june",
+          "do": "pose",
+          "pose": "thumbs-up"
+        }
+      ],
+      "text": [
+        {
+          "type": "slam",
+          "value": "JUST 2 MINUTES.",
+          "at": {
+            "word": "Two"
+          }
+        }
+      ]
+    },
+    {
+      "id": "b10",
+      "speaker": "milo",
+      "line": "Great. I’ll start after this video.",
+      "expression": "smug",
+      "role": "punchline",
+      "punchline": true,
+      "actions": [
+        {
+          "who": "milo",
+          "do": "look",
+          "to": "phone"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "record-scratch",
+          "at": {
+            "word": "video"
+          }
+        }
+      ]
+    }
+  ]
+}
