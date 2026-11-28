@@ -1,0 +1,23 @@
+{
+  "name": "nova-cinematic-factory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts NovaEpisode out/nova-episode.mp4",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.332",
+    "@remotion/media-utils": "4.0.332",
+    "remotion": "4.0.332",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "@types/node": "22.15.30",
+    "typescript": "5.8.3"
+  }
+}
