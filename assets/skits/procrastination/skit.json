@@ -141,7 +141,7 @@
       "speaker": "june",
       "line": "That’s the trick. Avoiding the task can give you quick relief from a bad feeling.",
       "expression": "deadpan",
-      "role": "reveal",
+      "role": "why",
       "actions": [
         {
           "who": "june",
@@ -155,7 +155,7 @@
       "speaker": "milo",
       "line": "So I’m not lazy. I’m dodging discomfort?",
       "expression": "shocked",
-      "role": "reveal",
+      "role": "reaction",
       "actions": [
         {
           "who": "milo",
