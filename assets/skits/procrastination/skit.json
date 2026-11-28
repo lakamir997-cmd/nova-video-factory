@@ -41,7 +41,7 @@
       "id": "b1",
       "speaker": "milo",
       "line": "Okay. Big deadline. I’m starting right now.",
-      "expression": "determined",
+      "expression": "thinking",
       "role": "setup",
       "actions": [
         {
@@ -55,7 +55,7 @@
       "id": "b2",
       "speaker": "june",
       "line": "Quick question. Is this task stressful?",
-      "expression": "curious",
+      "expression": "skeptical",
       "role": "setup",
       "actions": [
         {
