@@ -1,4 +1,4 @@
-name: Render procrastination short
+name: Render Persian procrastination short
 
 on:
   workflow_dispatch:
@@ -18,6 +18,19 @@ jobs:
       - name: Check out NOVA Video Factory
         uses: actions/checkout@v4
 
+      - name: Install audio and Persian font support
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Persian neural TTS client
+        run: python -m pip install --upgrade pip edge-tts
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -33,7 +46,7 @@ jobs:
           git clone --depth 1 https://github.com/tamtree-ai/stick-stage.git engine
           git -C engine rev-parse HEAD | tee stickstage-commit.txt
 
-      - name: Install dependencies
+      - name: Install renderer dependencies
         working-directory: engine
         run: pnpm install --frozen-lockfile
 
@@ -41,14 +54,13 @@ jobs:
         working-directory: engine
         run: pnpm bootstrap
 
-      - name: Add NOVA original skit
+      - name: Add Persian NOVA skit
         run: |
           mkdir -p engine/public/skits/nova-procrastination
           cp assets/skits/procrastination/skit.json engine/public/skits/nova-procrastination/skit.json
 
-      - name: Generate offline voice
-        working-directory: engine
-        run: pnpm voice:tts nova-procrastination
+      - name: Generate Persian dialogue and voice manifest
+        run: python scripts/generate_persian_voice.py
 
       - name: Validate, quality-check, and render MP4
         working-directory: engine
@@ -58,11 +70,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nova-procrastination-${{ github.run_number }}
+          name: nova-persian-procrastination-${{ github.run_number }}
           path: |
             engine/out/nova-procrastination.mp4
             engine/out/nova-procrastination-sheet.png
-            engine/public/skits/nova-procrastination/generated/direct.json
+            engine/public/skits/nova-procrastination/voice.json
             stickstage-commit.txt
           if-no-files-found: warn
           retention-days: 7
