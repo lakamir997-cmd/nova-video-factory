@@ -179,15 +179,6 @@
           "do": "pose",
           "pose": "thumbs-up"
         }
-      ],
-      "text": [
-        {
-          "type": "slam",
-          "value": "JUST 2 MINUTES.",
-          "at": {
-            "word": "Two"
-          }
-        }
       ]
     },
     {
@@ -211,7 +202,8 @@
             "word": "video"
           }
         }
-      ]
+      ],
+      "reaction": false
     }
   ]
 }
