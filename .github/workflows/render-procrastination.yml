@@ -1,4 +1,4 @@
-name: Render Persian procrastination short
+name: LEGACY — disabled StickStage procrastination renderer
 
 on:
   workflow_dispatch:
@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   render:
+    if: false # Replaced by the new NOVA Cinematic Motion renderer.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
