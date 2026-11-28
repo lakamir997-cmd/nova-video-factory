@@ -1,0 +1,68 @@
+name: Render procrastination short
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-procrastination-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out NOVA Video Factory
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Clone StickStage
+        run: |
+          git clone --depth 1 https://github.com/tamtree-ai/stick-stage.git engine
+          git -C engine rev-parse HEAD | tee stickstage-commit.txt
+
+      - name: Install dependencies
+        working-directory: engine
+        run: pnpm install --frozen-lockfile
+
+      - name: Bootstrap renderer
+        working-directory: engine
+        run: pnpm bootstrap
+
+      - name: Add NOVA original skit
+        run: |
+          mkdir -p engine/public/skits/nova-procrastination
+          cp assets/skits/procrastination/skit.json engine/public/skits/nova-procrastination/skit.json
+
+      - name: Generate offline voice
+        working-directory: engine
+        run: pnpm voice:tts nova-procrastination
+
+      - name: Validate, quality-check, and render MP4
+        working-directory: engine
+        run: pnpm direct nova-procrastination
+
+      - name: Upload MP4, contact sheet, and build details
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-procrastination-${{ github.run_number }}
+          path: |
+            engine/out/nova-procrastination.mp4
+            engine/out/nova-procrastination-sheet.png
+            engine/public/skits/nova-procrastination/generated/direct.json
+            stickstage-commit.txt
+          if-no-files-found: warn
+          retention-days: 7
