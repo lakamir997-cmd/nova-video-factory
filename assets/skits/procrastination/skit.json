@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "meta": {
-    "title": "Why Your Brain Loves Procrastination",
-    "description": "A short visual comedy about procrastination as short-term mood repair, not a character flaw.",
+    "title": "چرا مغزمان عاشق امروز و فردا کردن است؟",
+    "description": "یک ویدیوی طنز کوتاه درباره اهمال‌کاری و فرار از احساسات ناخوشایند.",
     "hashtags": [
-      "psychology",
-      "procrastination",
-      "brain",
-      "habits"
+      "روانشناسی",
+      "اهمال_کاری",
+      "مغز",
+      "عادت"
     ],
-    "language": "en"
+    "language": "fa"
   },
   "set": "office-1",
   "style": "sitcom",
@@ -19,17 +19,17 @@
       "character": "milo",
       "mark": "left",
       "seated": true,
-      "label": "ME"
+      "label": "من"
     },
     {
       "id": "june",
       "character": "june",
       "mark": "right",
-      "label": "MY BRAIN"
+      "label": "مغزم"
     }
   ],
   "overlay": {
-    "hook": "WHY DO WE PROCRASTINATE?"
+    "hook": "چرا کارها را عقب می‌اندازیم؟"
   },
   "timing": {
     "leadInMs": 250,
@@ -40,7 +40,7 @@
     {
       "id": "b1",
       "speaker": "milo",
-      "line": "Okay. Big deadline. I’m starting right now.",
+      "line": "خب، مهلت تحویل نزدیکه. همین الان شروع می‌کنم.",
       "expression": "thinking",
       "role": "setup",
       "actions": [
@@ -54,7 +54,7 @@
     {
       "id": "b2",
       "speaker": "june",
-      "line": "Quick question. Is this task stressful?",
+      "line": "یه سؤال کوچولو. این کار استرس‌زاست؟",
       "expression": "skeptical",
       "role": "setup",
       "actions": [
@@ -68,7 +68,7 @@
     {
       "id": "b3",
       "speaker": "milo",
-      "line": "A little. It’s important, and I might mess it up.",
+      "line": "یه کم. مهمه و می‌ترسم خرابش کنم.",
       "expression": "worried",
       "role": "escalation",
       "actions": [
@@ -83,7 +83,7 @@
     {
       "id": "b4",
       "speaker": "june",
-      "line": "Then let’s do something that feels better. Right now.",
+      "line": "پس بیا فعلاً یه کاری کنیم حالمون بهتر بشه!",
       "expression": "smug",
       "role": "escalation",
       "actions": [
@@ -100,7 +100,7 @@
     {
       "id": "b5",
       "speaker": "milo",
-      "line": "Like… checking one tiny video?",
+      "line": "مثلاً... فقط یه ویدیوی کوچولو ببینیم؟",
       "expression": "confused",
       "role": "escalation",
       "actions": [
@@ -139,7 +139,7 @@
     {
       "id": "b7",
       "speaker": "june",
-      "line": "That’s the trick. Avoiding the task can give you quick relief from a bad feeling.",
+      "line": "ترفند مغز همینه! وقتی از انجام یه کار فرار می‌کنی، موقتاً از حس بدش خلاص می‌شی.",
       "expression": "deadpan",
       "role": "why",
       "actions": [
@@ -153,7 +153,7 @@
     {
       "id": "b8",
       "speaker": "milo",
-      "line": "So I’m not lazy. I’m dodging discomfort?",
+      "line": "یعنی تنبل نیستم؟ دارم از حس ناخوشایندش فرار می‌کنم؟",
       "expression": "shocked",
       "role": "reaction",
       "actions": [
@@ -170,7 +170,7 @@
     {
       "id": "b9",
       "speaker": "june",
-      "line": "Sometimes. Make the first step ridiculously small. Two minutes. No pressure.",
+      "line": "گاهی آره. قدم اول رو خیلی کوچیک کن. فقط دو دقیقه؛ بدون هیچ فشاری.",
       "expression": "happy",
       "role": "takeaway",
       "actions": [
@@ -184,7 +184,7 @@
     {
       "id": "b10",
       "speaker": "milo",
-      "line": "Great. I’ll start after this video.",
+      "line": "عالیه! پس بعد از دیدن این ویدیو شروع می‌کنم.",
       "expression": "smug",
       "role": "punchline",
       "punchline": true,
