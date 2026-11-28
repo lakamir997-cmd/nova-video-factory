@@ -92,7 +92,7 @@
           "do": "hold",
           "prop": "phone",
           "at": {
-            "word": "better"
+            "word": "بهتر"
           }
         }
       ]
@@ -162,7 +162,7 @@
           "do": "expression",
           "expression": "thinking",
           "at": {
-            "word": "discomfort"
+            "word": "ناخوشایندش"
           }
         }
       ]
