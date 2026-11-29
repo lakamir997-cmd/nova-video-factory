@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "episode": {
+    "id": "nova-demo-coffee-crisis",
+    "title": "The Last Cup",
+    "language": "fa",
+    "fps": 30,
+    "aspectRatio": "9:16",
+    "seed": 28471,
+    "targetSeconds": 24,
+    "music": false,
+    "captions": false
+  },
+  "cast": [
+    {
+      "id": "milo",
+      "role": "protagonist",
+      "visualProfile": "StickStage toon character; preserve identity across scenes"
+    },
+    {
+      "id": "june",
+      "role": "foil",
+      "visualProfile": "StickStage toon character; preserve identity across scenes"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene-01",
+      "purpose": "Establish Milo's urgent need for coffee and the empty cup.",
+      "location": "office-kitchen",
+      "timeOfDay": "morning",
+      "transitionIn": "opening",
+      "cast": [
+        "milo"
+      ],
+      "camera": {
+        "opening": "wide",
+        "coverage": [
+          "medium",
+          "close-up"
+        ],
+        "movement": "slow-push"
+      },
+      "ambience": [
+        "office-room-tone"
+      ],
+      "beats": [
+        {
+          "id": "b01",
+          "intent": "Show the problem before explaining it.",
+          "cause": "Milo enters the kitchen expecting coffee.",
+          "result": "He discovers the coffee pot is empty.",
+          "focus": "milo",
+          "durationMs": 2600,
+          "performance": {
+            "actions": [
+              {
+                "actor": "milo",
+                "action": "walkTo",
+                "target": "coffee-machine"
+              },
+              {
+                "actor": "milo",
+                "action": "look",
+                "target": "empty-pot"
+              },
+              {
+                "actor": "milo",
+                "action": "expression",
+                "value": "disbelief"
+              }
+            ],
+            "gaze": "empty-pot",
+            "pose": "lean-forward",
+            "expression": "disbelief"
+          },
+          "dialogue": {
+            "speaker": "milo",
+            "text": "نه... فقط همین امروز کم آورده؟",
+            "delivery": "quiet disbelief"
+          },
+          "audio": {
+            "sfx": [
+              {
+                "id": "cup-tap",
+                "atMs": 1650,
+                "cause": "Milo sets the empty cup down"
+              }
+            ]
+          }
+        },
+        {
+          "id": "b02",
+          "intent": "Turn the problem into a comic decision.",
+          "cause": "The empty pot offers no solution.",
+          "result": "Milo decides to search for coffee.",
+          "focus": "milo",
+          "durationMs": 1800,
+          "performance": {
+            "actions": [
+              {
+                "actor": "milo",
+                "action": "pickUp",
+                "target": "empty-cup"
+              },
+              {
+                "actor": "milo",
+                "action": "turn",
+                "target": "exit"
+              }
+            ],
+            "gaze": "exit",
+            "pose": "determined",
+            "expression": "focused"
+          },
+          "dialogue": {
+            "speaker": "milo",
+            "text": "عملیات نجات قهوه شروع می‌شه.",
+            "delivery": "overconfident"
+          },
+          "audio": {
+            "sfx": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene-02",
+      "purpose": "Escalate the search with an unexpected obstacle.",
+      "location": "office-hallway",
+      "timeOfDay": "morning",
+      "transitionIn": "motivated-location-change",
+      "cast": [
+        "milo",
+        "june"
+      ],
+      "camera": {
+        "opening": "tracking-wide",
+        "coverage": [
+          "two-shot",
+          "close-up"
+        ],
+        "movement": "track-with-milo"
+      },
+      "ambience": [
+        "office-hallway-room-tone"
+      ],
+      "beats": [
+        {
+          "id": "b03",
+          "intent": "Reveal June has the last coffee sachet.",
+          "cause": "Milo spots June holding it.",
+          "result": "Milo's plan is interrupted.",
+          "focus": "june",
+          "durationMs": 2400,
+          "performance": {
+            "actions": [
+              {
+                "actor": "milo",
+                "action": "stop-short",
+                "target": "june"
+              },
+              {
+                "actor": "june",
+                "action": "raise",
+                "target": "coffee-sachet"
+              },
+              {
+                "actor": "milo",
+                "action": "look",
+                "target": "coffee-sachet"
+              }
+            ],
+            "gaze": "coffee-sachet",
+            "pose": "caught-in-motion",
+            "expression": "surprised"
+          },
+          "dialogue": {
+            "speaker": "june",
+            "text": "دنبال این می‌گردی؟ آخریشه.",
+            "delivery": "casual tease"
+          },
+          "audio": {
+            "sfx": [
+              {
+                "id": "small-reveal-whoosh",
+                "atMs": 500,
+                "cause": "June reveals the sachet"
+              }
+            ]
+          }
+        },
+        {
+          "id": "b04",
+          "intent": "Create a negotiation beat with contrasting reactions.",
+          "cause": "June refuses to hand over the sachet immediately.",
+          "result": "Milo offers an absurd trade.",
+          "focus": "milo",
+          "durationMs": 2500,
+          "performance": {
+            "actions": [
+              {
+                "actor": "milo",
+                "action": "gesture",
+                "target": "self",
+                "value": "pleading"
+              },
+              {
+                "actor": "june",
+                "action": "cross-arms"
+              },
+              {
+                "actor": "milo",
+                "action": "offer",
+                "target": "empty-cup"
+              }
+            ],
+            "gaze": "june",
+            "pose": "pleading",
+            "expression": "desperate"
+          },
+          "dialogue": {
+            "speaker": "milo",
+            "text": "در عوضش... این لیوان ارزشمند رو می‌دم.",
+            "delivery": "serious-salesman"
+          },
+          "audio": {
+            "sfx": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "scene-03",
+      "purpose": "Pay off the negotiation with a visual gag.",
+      "location": "office-kitchen",
+      "timeOfDay": "morning",
+      "transitionIn": "match-cut",
+      "cast": [
+        "milo",
+        "june"
+      ],
+      "camera": {
+        "opening": "medium-two-shot",
+        "coverage": [
+          "close-up",
+          "wide"
+        ],
+        "movement": "quick-push-on-reveal"
+      },
+      "ambience": [
+        "office-room-tone"
+      ],
+      "beats": [
+        {
+          "id": "b05",
+          "intent": "Let the audience see the joke before the characters react.",
+          "cause": "June accepts the trade and inspects the cup.",
+          "result": "The cup is revealed to have a huge crack.",
+          "focus": "empty-cup",
+          "durationMs": 1800,
+          "performance": {
+            "actions": [
+              {
+                "actor": "june",
+                "action": "take",
+                "target": "empty-cup"
+              },
+              {
+                "actor": "june",
+                "action": "inspect",
+                "target": "empty-cup"
+              },
+              {
+                "actor": "june",
+                "action": "expression",
+                "value": "confused"
+              }
+            ],
+            "gaze": "crack-in-cup",
+            "pose": "inspect",
+            "expression": "confused"
+          },
+          "dialogue": null,
+          "audio": {
+            "sfx": [
+              {
+                "id": "ceramic-tick",
+                "atMs": 900,
+                "cause": "June taps the cracked cup"
+              }
+            ]
+          }
+        },
+        {
+          "id": "b06",
+          "intent": "Land the punchline and end on a readable reaction.",
+          "cause": "June notices the cup is unusable.",
+          "result": "Milo loses the coffee and the deal.",
+          "focus": "milo",
+          "durationMs": 2200,
+          "performance": {
+            "actions": [
+              {
+                "actor": "june",
+                "action": "hand-back",
+                "target": "empty-cup"
+              },
+              {
+                "actor": "milo",
+                "action": "freeze"
+              },
+              {
+                "actor": "milo",
+                "action": "expression",
+                "value": "defeated"
+              }
+            ],
+            "gaze": "empty-cup",
+            "pose": "slump",
+            "expression": "defeated"
+          },
+          "dialogue": {
+            "speaker": "june",
+            "text": "قبوله... ولی فکر کنم اول باید لیوانو نجات بدیم!",
+            "delivery": "dry punchline"
+          },
+          "audio": {
+            "sfx": [
+              {
+                "id": "tiny-fail-sting",
+                "atMs": 1850,
+                "cause": "Punchline lands"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
