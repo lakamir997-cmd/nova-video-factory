@@ -34,7 +34,7 @@ const Plane:React.FC<{x:number;y:number;rotation?:number;color:string;scale?:num
   <path d="M0 -42 L0 14" stroke="#071522" strokeWidth="3" opacity=".55"/>
  </g>;
 
-const SceneVisual:React.FC<{scene:VisualScene;index:number}> = ({scene,index})=>{
+export const SceneVisual:React.FC<{scene:VisualScene;index:number}> = ({scene,index})=>{
  const f=useCurrentFrame(); const {fps}=useVideoConfig();
  const enter=spring({frame:f,fps,config:{damping:18,stiffness:85}});
  const fade=interpolate(f,[0,10,scene.durationSeconds*fps-12,scene.durationSeconds*fps-1],[0,1,1,0],clamp);
