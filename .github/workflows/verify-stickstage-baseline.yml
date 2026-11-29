@@ -7,6 +7,8 @@ on:
       - migration/stickstage-foundation
     paths:
       - ".github/workflows/verify-stickstage-baseline.yml"
+      - "episodes/**"
+      - "scripts/validate-nova-screenplay.mjs"
 
 permissions:
   contents: read
@@ -18,6 +20,9 @@ jobs:
     steps:
       - name: Checkout NOVA migration branch
         uses: actions/checkout@v4
+
+      - name: Validate NOVA screenplay contract
+        run: node scripts/validate-nova-screenplay.mjs episodes/nova-demo.screenplay.json
 
       - name: Checkout pinned StickStage source
         uses: actions/checkout@v4
