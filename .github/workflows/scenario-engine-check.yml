@@ -4,6 +4,9 @@ on:
     paths:
       - "src/engine/scenario/**"
       - "src/engine/visual-director/**"
+      - "src/episode/VisualDirectorEpisode.tsx"
+      - "src/episode/fixtures/**"
+      - "scripts/validate-visual-renderer.ts"
       - "scripts/validate-visual-director.ts"
       - "docs/SCENARIO_WRITER_ENGINE.md"
       - ".github/workflows/scenario-engine-check.yml"
@@ -22,3 +25,4 @@ jobs:
       - run: npm run typecheck
       - run: npm run validate:episodes
       - run: npm run validate:visual-director
+      - run: npm run validate:visual-renderer
