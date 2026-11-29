@@ -40,9 +40,18 @@ function actionsFor(beat) {
     else if (a.action === "raise") actions.push({ do: "pose", who: a.actor, pose: "hold-up", at: toAnchor(0) });
     else if (a.action === "freeze") actions.push({ do: "pose", who: a.actor, pose: "idle", at: toAnchor(0) });
   }
-  if (p.pose && poseMap[p.pose]) actions.push({ do: "pose", who: beat.focus, pose: poseMap[p.pose], at: toAnchor(0) });
-  if (p.expression && expressionMap[p.expression]) actions.push({ do: "expression", who: beat.focus, expression: expressionMap[p.expression], at: toAnchor(0) });
-  if (p.gaze && ["milo", "june"].includes(p.gaze)) actions.push({ do: "look", who: beat.focus, to: p.gaze, at: toAnchor(0) });
+  const focusActor = ["milo", "june"].includes(beat.focus)
+    ? beat.focus
+    : (p.actions ?? []).find(a => ["milo", "june"].includes(a.actor))?.actor ?? beat.dialogue?.speaker;
+  if (focusActor && p.pose && poseMap[p.pose] && !actions.some(a => a.do === "pose" && a.who === focusActor)) {
+    actions.push({ do: "pose", who: focusActor, pose: poseMap[p.pose], at: toAnchor(0) });
+  }
+  if (focusActor && p.expression && expressionMap[p.expression] && !actions.some(a => a.do === "expression" && a.who === focusActor)) {
+    actions.push({ do: "expression", who: focusActor, expression: expressionMap[p.expression], at: toAnchor(0) });
+  }
+  if (focusActor && p.gaze && ["milo", "june"].includes(p.gaze)) {
+    actions.push({ do: "look", who: focusActor, to: p.gaze, at: toAnchor(0) });
+  }
   return actions;
 }
 
