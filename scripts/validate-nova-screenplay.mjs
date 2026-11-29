@@ -22,11 +22,13 @@ need(Array.isArray(doc.scenes) && doc.scenes.length > 0, "scenes", "at least one
 const cast = new Set((doc.cast ?? []).map(x => x.id));
 unique((doc.cast ?? []).map(x => x.id), "cast");
 unique((doc.scenes ?? []).map(x => x.id), "scenes");
-const beatIds = [];
+const beatIds = [];\nconst locationIds = new Set();\nconst shotKinds = new Set();\nconst actionKinds = new Set();\nconst actionSequenceKeys = new Set();
 for (const [si, scene] of (doc.scenes ?? []).entries()) {
   const at = `scenes[${si}]`;
   need(scene.id && scene.purpose, at, "id and narrative purpose are required");
   need(scene.location, at, "a distinct location is required");
+  locationIds.add(scene.location);
+  need(["day", "morning", "afternoon", "sunset", "night"].includes(scene.timeOfDay), at + ".timeOfDay", "use a supported time-of-day label");
   need(Array.isArray(scene.cast) && scene.cast.length > 0, at, "scene cast is required");
   for (const actor of scene.cast ?? []) need(cast.has(actor), at + ".cast", `unknown actor "${actor}"`);
   need(scene.camera?.opening && Array.isArray(scene.camera?.coverage), at + ".camera", "opening and coverage are required");
@@ -38,8 +40,16 @@ for (const [si, scene] of (doc.scenes ?? []).entries()) {
     need(beat.id && beat.intent && beat.cause && beat.result && beat.focus, p, "id, intent, cause, result and focus are required");
     need(Number.isFinite(beat.durationMs) && beat.durationMs >= 250, p + ".durationMs", "must be at least 250ms");
     need(beat.performance && Array.isArray(beat.performance.actions), p + ".performance", "explicit performance actions are required");
+    if (beat.camera?.framing) shotKinds.add(beat.camera.framing);
+    const sequenceKey = (beat.performance?.actions ?? []).map(a => `${a.actor}:${a.action}:${a.target ?? ""}`).join("|");
+    if (sequenceKey) {
+      need(!actionSequenceKeys.has(sequenceKey), p + ".performance.actions", "repeated identical action sequence; vary the acting");
+      actionSequenceKeys.add(sequenceKey);
+    }
     for (const [ai, action] of (beat.performance?.actions ?? []).entries()) {
       need(cast.has(action.actor), `${p}.performance.actions[${ai}]`, `unknown actor "${action.actor}"`);
+      actionKinds.add(action.action);
+      need(Number.isFinite(action.atMs ?? 0) && (action.atMs ?? 0) >= 0 && (action.atMs ?? 0) <= beat.durationMs, `${p}.performance.actions[${ai}].atMs`, "action anchor must fall inside its beat");
     }
     if (beat.dialogue) {
       need(cast.has(beat.dialogue.speaker), p + ".dialogue.speaker", "speaker must be in the cast");
@@ -52,6 +62,9 @@ for (const [si, scene] of (doc.scenes ?? []).entries()) {
   }
 }
 unique(beatIds, "beats");
+need(locationIds.size >= 2, "scenes", "at least two visually distinct locations are required");
+need(shotKinds.size >= 2 || (doc.scenes ?? []).some(s => (s.camera?.coverage ?? []).length >= 2), "camera", "use varied shot coverage across the episode");
+need(actionKinds.size >= 4, "performance", "use at least four kinds of character actions to avoid static staging");
 if (errors.length) {
   console.error("NOVA screenplay validation failed:");
   for (const error of errors) console.error(" - " + error);
