@@ -154,8 +154,8 @@ export const actionProgress = (
   key: Pick<MotionKey<unknown>, "frame" | "durationFrames">,
   anticipationFrames = 2,
 ): number => {
-  const elapsed = frame - key.frame;
+  // Begin the blend a few frames before the authored anchor, then finish on its duration.
+  const elapsed = frame - key.frame + Math.max(0, anticipationFrames);
   if (elapsed <= 0) return 0;
-  if (elapsed < anticipationFrames) return -0.08 * (elapsed / Math.max(1, anticipationFrames));
-  return smoothstep((elapsed - anticipationFrames) / Math.max(1, key.durationFrames));
+  return smoothstep(elapsed / Math.max(1, key.durationFrames + Math.max(0, anticipationFrames)));
 };
