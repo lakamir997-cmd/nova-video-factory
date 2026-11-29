@@ -128,7 +128,17 @@ export const sampleCharacterRig = (
     const amount = clamp(reachAmount);
     const ik = solveTwoBoneIK(shoulderR, reachTarget, dimensions.upperArm, dimensions.lowerArm, 1);
     const desiredElbow = ik.joint;
-    const desiredHand = reachTarget;
+    const dx = reachTarget.x - shoulderR.x;
+    const dy = reachTarget.y - shoulderR.y;
+    const rawDistance = Math.hypot(dx, dy);
+    const minReach = Math.abs(dimensions.upperArm - dimensions.lowerArm) + 0.001;
+    const maxReach = dimensions.upperArm + dimensions.lowerArm - 0.001;
+    const clampedReach = Math.max(minReach, Math.min(maxReach, rawDistance));
+    const direction = rawDistance > 0.001 ? { x: dx / rawDistance, y: dy / rawDistance } : { x: 1, y: 0 };
+    const desiredHand = {
+      x: shoulderR.x + direction.x * clampedReach,
+      y: shoulderR.y + direction.y * clampedReach,
+    };
     const blendedElbow = { x: lerp(elbowR.x, desiredElbow.x, amount), y: lerp(elbowR.y, desiredElbow.y, amount) };
     handR = { x: lerp(handR.x, desiredHand.x, amount), y: lerp(handR.y, desiredHand.y, amount) };
     return {
@@ -145,7 +155,7 @@ export const sampleCharacterRig = (
       root, neck, head, shoulderL, elbowL, handL, shoulderR, elbowR, handR,
       hipL, kneeL, footL, hipR, kneeR, footR,
     },
-    bodyBob, gait: gaitSample, expression, facing,
+    bodyBob, gait: gaitSample, expression: finalExpression, facing,
   };
 };
 
