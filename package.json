@@ -7,7 +7,8 @@
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts NovaEpisode out/nova-episode.mp4",
     "typecheck": "tsc --noEmit",
-    "validate:episodes": "node scripts/validate-episodes.mjs"
+    "validate:episodes": "node scripts/validate-episodes.mjs",
+    "validate:nova": "node scripts/validate-nova-screenplay.mjs episodes/nova-demo.screenplay.json"
   },
   "dependencies": {
     "@remotion/cli": "4.0.332",
