@@ -2,9 +2,18 @@ import React from 'react';
 import {Composition} from 'remotion';
 import {NovaEpisode} from './episode/NovaEpisode';
 import {NovaRigTest} from './episode/NovaRigTest';
+import {NovaCinematicGate} from './episode/NovaCinematicGate';
 
 export const RemotionRoot: React.FC = () => (
   <>
+  <Composition
+    id="NovaCinematicGate"
+    component={NovaCinematicGate}
+    durationInFrames={270}
+    fps={30}
+    width={1080}
+    height={1920}
+  />
   <Composition
     id="NovaRigTest"
     component={NovaRigTest}
