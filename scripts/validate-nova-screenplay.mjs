@@ -18,6 +18,8 @@ need(doc.episode?.language === "fa", "episode.language", "NOVA episodes must cur
 need(Number.isInteger(doc.episode?.seed), "episode.seed", "must be an integer so the render is reproducible");
 need(doc.episode?.music === false, "episode.music", "must remain false unless explicitly enabled");
 need(Array.isArray(doc.cast) && doc.cast.length > 0, "cast", "at least one actor is required");
+need((doc.cast ?? []).length <= 2, "cast", "the current StickStage adapter supports at most two NOVA characters");
+need((doc.cast ?? []).every(x => ["milo","june"].includes(x.id)), "cast", "the current adapter requires stable character ids milo and june");
 need(Array.isArray(doc.scenes) && doc.scenes.length > 0, "scenes", "at least one scene is required");
 const cast = new Set((doc.cast ?? []).map(x => x.id));
 unique((doc.cast ?? []).map(x => x.id), "cast");
@@ -27,21 +29,33 @@ const locationIds = new Set();
 const shotKinds = new Set();
 const actionKinds = new Set();
 const actionSequenceKeys = new Set();
+const supportedActions = new Set(["walkTo","look","expression","turn","nod","hop","sit","stand","drop","pickUp","take","offer","inspect","hand-back","gesture","cross-arms","stop-short","raise","freeze","highFive","shove"]);
+const supportedLocations = new Set(["office-kitchen","office-hallway","kitchen","hallway"]);
+const supportedTransitions = new Set(["opening","motivated-location-change","match-cut"]);
+const supportedFramings = new Set(["wide","medium","close-up","two-shot","medium-two-shot","tracking-wide"]);
+const supportedSfx = new Set(["cup-tap","small-reveal-whoosh","ceramic-tick","tiny-fail-sting"]);
 for (const [si, scene] of (doc.scenes ?? []).entries()) {
   const at = `scenes[${si}]`;
   need(scene.id && scene.purpose, at, "id and narrative purpose are required");
   need(scene.location, at, "a distinct location is required");
   locationIds.add(scene.location);
+  need(supportedLocations.has(scene.location), at + ".location", `no explicit StickStage set mapping for "${scene.location}"`);
+  need(scene.transitionIn === undefined || supportedTransitions.has(scene.transitionIn), at + ".transitionIn", "unsupported transition type");
   need(["day", "morning", "afternoon", "sunset", "night"].includes(scene.timeOfDay), at + ".timeOfDay", "use a supported time-of-day label");
   need(Array.isArray(scene.cast) && scene.cast.length > 0, at, "scene cast is required");
   for (const actor of scene.cast ?? []) need(cast.has(actor), at + ".cast", `unknown actor "${actor}"`);
   need(scene.camera?.opening && Array.isArray(scene.camera?.coverage), at + ".camera", "opening and coverage are required");
+  need(supportedFramings.has(scene.camera?.opening), at + ".camera.opening", "unsupported opening framing");
+  for (const framing of scene.camera?.coverage ?? []) need(supportedFramings.has(framing), at + ".camera.coverage", `unsupported framing "${framing}"`);
   need(Array.isArray(scene.ambience), at + ".ambience", "ambience must be an array (empty is allowed)");
   need(Array.isArray(scene.beats) && scene.beats.length > 0, at + ".beats", "at least one beat is required");
   for (const [bi, beat] of (scene.beats ?? []).entries()) {
     const p = `${at}.beats[${bi}]`;
     beatIds.push(beat.id);
     need(beat.id && beat.intent && beat.cause && beat.result && beat.focus, p, "id, intent, cause, result and focus are required");
+    const focusExists = sceneCast.has(beat.focus) || (beat.performance?.actions ?? []).some(a => a.target === beat.focus);
+    need(focusExists, p + ".focus", `focus "${beat.focus}" must refer to a scene actor or an action target`);
+    need(beat.camera?.framing === undefined || supportedFramings.has(beat.camera.framing), p + ".camera.framing", "unsupported beat framing");
     need(Number.isFinite(beat.durationMs) && beat.durationMs >= 250, p + ".durationMs", "must be at least 250ms");
     need(beat.performance && Array.isArray(beat.performance.actions), p + ".performance", "explicit performance actions are required");
     if (beat.camera?.framing) shotKinds.add(beat.camera.framing);
@@ -51,17 +65,19 @@ for (const [si, scene] of (doc.scenes ?? []).entries()) {
       actionSequenceKeys.add(sequenceKey);
     }
     for (const [ai, action] of (beat.performance?.actions ?? []).entries()) {
-      need(cast.has(action.actor), `${p}.performance.actions[${ai}]`, `unknown actor "${action.actor}"`);
+      need(supportedActions.has(action.action), `${p}.performance.actions[${ai}].action`, `unsupported action "${action.action}"`);
+      need(sceneCast.has(action.actor), `${p}.performance.actions[${ai}].actor`, `actor "${action.actor}" is not present in this scene`);
       actionKinds.add(action.action);
       need(Number.isFinite(action.atMs ?? 0) && (action.atMs ?? 0) >= 0 && (action.atMs ?? 0) <= beat.durationMs, `${p}.performance.actions[${ai}].atMs`, "action anchor must fall inside its beat");
     }
     if (beat.dialogue) {
-      need(cast.has(beat.dialogue.speaker), p + ".dialogue.speaker", "speaker must be in the cast");
+      need(sceneCast.has(beat.dialogue.speaker), p + ".dialogue.speaker", "speaker must be present in the scene");
       need(typeof beat.dialogue.text === "string" && beat.dialogue.text.trim().length > 0, p + ".dialogue.text", "spoken text is required");
     }
     for (const [ai, cue] of (beat.audio?.sfx ?? []).entries()) {
       need(Number.isFinite(cue.atMs) && cue.atMs >= 0 && cue.atMs <= beat.durationMs, `${p}.audio.sfx[${ai}]`, "SFX must be anchored inside its beat");
       need(cue.cause, `${p}.audio.sfx[${ai}]`, "every SFX must name its visible cause");
+      need(supportedSfx.has(cue.id), `${p}.audio.sfx[${ai}].id`, `unsupported SFX cue "${cue.id}"`);
     }
   }
 }
