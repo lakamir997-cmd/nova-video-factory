@@ -2,10 +2,12 @@ name: Render Mindora exam-night motion graphic
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - motion-graphics-factory
+    inputs:
+      approve_voice_generation:
+        description: "Explicitly approve ElevenLabs voice generation and credit usage"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -16,6 +18,7 @@ concurrency:
 
 jobs:
   render:
+    if: inputs.approve_voice_generation == true
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
