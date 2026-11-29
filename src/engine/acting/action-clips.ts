@@ -60,7 +60,7 @@ export const sampleActingOffsets = (
       return { ...zero, head: -18 * weight, torso: -4 * weight, expression: "worried" };
     case "reach":
       return { ...zero, torso: 9 * weight, head: -9 * weight, shoulderR: -12 * weight,
-        elbowR: -18 * weight, expression: "focused" as ActingOffsets["expression"] };
+        elbowR: -18 * weight, expression: "worried" };
     case "grab":
       return { ...zero, torso: 5 * weight, head: -5 * weight, shoulderR: -20 * weight,
         elbowR: -48 * weight, expression: "surprised" };
@@ -90,7 +90,7 @@ export const sampleActingOffsets = (
     case "recover":
       return { ...zero, torso: 72 * (1 - p), head: -22 * (1 - p),
         shoulderL: -65 * (1 - p), shoulderR: 65 * (1 - p),
-        rootY: 80 * (1 - p), expression: "relieved" as ActingOffsets["expression"] };
+        rootY: 80 * (1 - p), expression: "happy" };
     case "sit":
       return { ...zero, torso: -8 * weight, hipL: -65 * weight, hipR: -65 * weight,
         kneeL: 95 * weight, kneeR: 95 * weight, rootY: 42 * weight };
