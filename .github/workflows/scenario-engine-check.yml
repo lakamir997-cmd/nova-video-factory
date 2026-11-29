@@ -5,6 +5,10 @@ on:
       - "src/engine/scenario/**"
       - "src/engine/visual-director/**"
       - "src/episode/VisualDirectorEpisode.tsx"
+      - "src/episode/DynamicScenarioEpisode.tsx"
+      - "src/Root.tsx"
+      - "package.json"
+      - ".github/workflows/create-video.yml"
       - "src/episode/fixtures/**"
       - "scripts/validate-visual-renderer.ts"
       - "scripts/validate-visual-director.ts"
@@ -27,8 +31,11 @@ jobs:
       - run: npm run validate:visual-director
       - run: npm run validate:visual-renderer
       - run: npm run render:visual-director:smoke
+      - run: npm run render:dynamic-scenario:smoke
       - uses: actions/upload-artifact@v4
         with:
           name: nova-visual-director-smoke
-          path: /tmp/nova-visual-director-smoke.mp4
+          path: |
+            /tmp/nova-visual-director-smoke.mp4
+            /tmp/nova-dynamic-scenario-smoke.mp4
           if-no-files-found: error
