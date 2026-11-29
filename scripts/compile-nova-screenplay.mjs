@@ -80,7 +80,7 @@ const doc = {
         id: beat.id,
         ...(beat.dialogue ? { speaker: beat.dialogue.speaker, line: beat.dialogue.text, delivery: beat.dialogue.delivery } : { silent: true, durationMs: beat.durationMs }),
         ...(beat.dialogue ? { holdAfterMs: Math.max(0, beat.durationMs - 1200) } : {}),
-        expression: expressionMap[beat.performance?.expression] ?? "neutral",
+        ...(beat.dialogue ? { expression: expressionMap[beat.performance?.expression] ?? "neutral" } : {}),
         punchline: beat.id === lastSpokenId,
         actions: actionsFor(beat),
         sfx: []
