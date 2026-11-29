@@ -9,6 +9,7 @@ on:
       - ".github/workflows/verify-stickstage-baseline.yml"
       - "episodes/**"
       - "scripts/validate-nova-screenplay.mjs"
+      - "scripts/validate-episodes.mjs"
       - "scripts/compile-nova-screenplay.mjs"
       - "scripts/generate-stickstage-voice.mjs"
       - "scripts/generate-elevenlabs.mjs"
