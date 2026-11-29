@@ -128,3 +128,21 @@ Next integration gate: run the repository TypeScript check and Remotion bundle p
 - Added `src/episode/NovaRigTest.tsx`, a separate 6-second test scene with two independently sampled characters, gait entry/exit, facial expression changes, a glowing prop and a reach interaction using two-bone IK.
 - Registered it in `src/Root.tsx` as `NovaRigTest`. The production `NovaEpisode` composition and its existing render command remain unchanged.
 - This test composition is a technical integration checkpoint, not yet approved as the final visual style. The next required check is a successful TypeScript/Remotion preflight and visual inspection of the rendered test.
+
+
+## Direction reset — 2026-11-29
+
+The first standalone rig test failed the visual quality gate. A successful render was incorrectly being treated as progress even though the result still looked like a simple SVG puppet. The current custom rig is therefore an experimental motion prototype, not the visual foundation to build the channel on.
+
+### Decision
+- Stop adding isolated procedural action names until the actor design and staging pass a visual review.
+- Do not replace the whole project with StickStage: its current package is on Remotion 4.0.529 while NOVA is pinned to 4.0.332, and its complete app includes optional subsystems NOVA explicitly does not want.
+- Continue a selective, license-compliant adaptation of proven ideas from StickStage (MIT at pinned revision `0adcd765c9ac6eb048b7ff60072a0f1284f93f7a)): layered actor rendering, expressive face channels, pose transitions, props and director-driven shots. Keep upstream copyright/license notices with any copied substantial code.
+- Keep NOVA's own constraints: Persian ElevenLabs, no auto captions/labels, no background music, varied locations and low-cost GitHub Actions rendering.
+
+### New visual quality gate
+- Added `CharacterRigV2.tsx`: layered limb rendering, outlined shoes/hands, a fuller torso silhouette, eye highlights, gaze offset and deterministic blinking. This is an experimental redesign, not yet approved.
+- Added `NovaCinematicGate.tsx`: a 9-second portrait test with three staged camera framings, a layered dusk environment, parallax silhouettes and a two-character prop interaction.
+- Registered the composition as `NovaCinematicGate`.
+- CI now renders this composition as the review artifact. A passing render only proves the new scene compiles and renders; it does not approve visual quality.
+- Next gate: inspect the rendered MP4 for proportions, contact/IK, readable expressions, camera continuity and whether the new actor design is actually a step up. If it is not, revise the design before expanding the engine.
