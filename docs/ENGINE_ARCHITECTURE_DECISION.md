@@ -62,6 +62,8 @@ The public source was inspected in these areas:
 
 ### Phase 2 — Character and acting foundation
 - Implement a NOVA-owned rig and face model inspired by the reference architecture.
+- [x] Add deterministic additive acting clips for idle, turn, look, reach, grab, hold, wave, point, react, stumble, fall, recover, sit and stand.
+- [x] Layer acting offsets into the articulated rig and exercise reach/react in the isolated two-character composition.
 - Build a small verified action set: idle, walk, turn, look, reach, hold, sit/stand and listener reactions.
 - Add pose easing, anticipation and gait cycles.
 - Add a character test composition with two characters and a prop.
