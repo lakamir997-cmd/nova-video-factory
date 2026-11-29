@@ -21,7 +21,6 @@ const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voic
   body:JSON.stringify({
     text:narration,
     model_id:process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2',
-    language_code:'fa',
     voice_settings:{stability:0.52,similarity_boost:0.78,style:0.22,use_speaker_boost:true}
   })
 });
