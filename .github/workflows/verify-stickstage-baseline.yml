@@ -46,6 +46,10 @@ jobs:
         working-directory: vendor/stick-stage
         run: pnpm test
 
+      - name: Prepare bundled skit and talk-lab voice metadata
+        working-directory: vendor/stick-stage
+        run: pnpm prep fine && pnpm prep talklab
+
       - name: Verify Remotion compositions
         working-directory: vendor/stick-stage
         run: pnpm exec remotion compositions src/app/index.ts
