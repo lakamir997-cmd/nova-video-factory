@@ -22,6 +22,12 @@ const settingMap = {
   hallway: { setting: "living-room", features: ["door", "shelf"] }
 };
 const transitionMap = { opening: undefined, "motivated-location-change": "slide", "match-cut": "cut" };
+const sfxMap = {
+  "cup-tap": "clack",
+  "small-reveal-whoosh": "whoosh",
+  "ceramic-tick": "click",
+  "tiny-fail-sting": "buzzer"
+};
 const toAnchor = (ms) => ({ ms: Math.max(0, Math.round(ms)) });
 
 function actionsFor(beat) {
@@ -120,7 +126,7 @@ const doc = {
         punchline: beat.id === lastSpokenId,
         shot: shotFor(scene, beat, beatIndex),
         actions: actionsFor(beat),
-        sfx: []
+        sfx: (beat.audio?.sfx ?? []).flatMap(cue => sfxMap[cue.id] ? [{ id: sfxMap[cue.id], at: toAnchor(cue.atMs ?? 0), volume: cue.id === "tiny-fail-sting" ? 0.55 : 0.42 }] : [])
       }))
     };
   })
