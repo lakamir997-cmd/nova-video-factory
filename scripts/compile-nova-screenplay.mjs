@@ -82,7 +82,9 @@ function actionsFor(beat, scene) {
 
 function shotFor(scene, beat, index) {
   const cast = scene.cast ?? source.cast.map(c => c.id);
-  const focus = ["milo", "june"].includes(beat.focus) ? beat.focus : beat.dialogue?.speaker;
+  const actionFocus = (beat.performance?.actions ?? []).find(a => cast.includes(a.actor))?.actor;
+  const focus = cast.includes(beat.focus) ? beat.focus
+    : (beat.dialogue?.speaker && cast.includes(beat.dialogue.speaker) ? beat.dialogue.speaker : actionFocus);
   const coverage = scene.camera?.coverage ?? [];
   const candidate = beat.camera?.framing ?? (index === 0 ? scene.camera?.opening : coverage[(index - 1) % Math.max(coverage.length, 1)]);
   const framing = candidate === "close-up" ? "close"
