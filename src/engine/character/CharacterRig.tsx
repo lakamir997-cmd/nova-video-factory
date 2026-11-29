@@ -4,14 +4,12 @@ import { FaceExpression, RigFrame, EXPRESSION_SHAPES } from "./rig";
 type CharacterRigProps = {
   frame: RigFrame;
   accent?: string;
-  scale?: number;
 };
 
 /** Lightweight SVG actor renderer. Parent controls world transform and camera. */
 export const CharacterRig: React.FC<CharacterRigProps> = ({
   frame,
   accent = "#e3a15f",
-  scale = 1,
 }) => {
   const j = frame.joints;
   const face = EXPRESSION_SHAPES[frame.expression as FaceExpression];
@@ -22,7 +20,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   );
 
   return (
-    <g transform={actorTransform} style={{transformBox: "fill-box", transformOrigin: "center"}}>
+    <g transform={actorTransform}>
       <ellipse cx={j.root.x} cy={j.root.y + 12} rx="43" ry="9" fill="#07111d" opacity=".22" />
       {segment(j.hipL, j.kneeL, 20, "#f0eee9")}
       {segment(j.kneeL, j.footL, 17, "#f0eee9")}
