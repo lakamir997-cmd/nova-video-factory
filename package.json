@@ -11,7 +11,8 @@
     "scenario:generate": "tsx scripts/generate-scenario.ts",
     "validate:visual-director": "tsx scripts/validate-visual-director.ts",
     "validate:visual-renderer": "tsx scripts/validate-visual-renderer.ts",
-    "render:visual-director:smoke": "remotion render src/index.ts VisualDirectorExamNight /tmp/nova-visual-director-smoke.mp4 --frames=0-149"
+    "render:visual-director:smoke": "remotion render src/index.ts VisualDirectorExamNight /tmp/nova-visual-director-smoke.mp4 --frames=0-149",
+    "render:dynamic-scenario:smoke": "remotion render src/index.ts DynamicScenario /tmp/nova-dynamic-scenario-smoke.mp4 --frames=0-149"
   },
   "dependencies": {
     "@remotion/cli": "4.0.332",
