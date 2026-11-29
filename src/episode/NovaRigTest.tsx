@@ -17,7 +17,7 @@ export const NovaRigTest: React.FC = () => {
     gaitFade: frame < 45 ? 1 : 0,
     facing: "right",
     expression: frame < 70 ? "worried" : "surprised",
-    reachTarget: { x: 535, y: 1210 },
+    reachTarget: { x: 470, y: 1300 },
     reachAmount: reach,
   });
   const actorB = sampleCharacterRig({
@@ -39,7 +39,7 @@ export const NovaRigTest: React.FC = () => {
             <stop offset="1" stopColor="#ffad4d" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <circle cx="540" cy="1220" r={145 * pulse} fill="url(#testOrb)" opacity="0.8" />
+        <circle cx="470" cy="1300" r={145 * pulse} fill="url(#testOrb)" opacity="0.8" />
         <circle cx="540" cy="1220" r="27" fill="#fff0bc" />
         <path d="M0 1510 Q270 1430 540 1510 Q810 1590 1080 1480 L1080 1920 L0 1920Z" fill="#172b32" />
         <path d="M0 1660 Q540 1570 1080 1650" stroke="#78918a" strokeWidth="8" opacity="0.25" fill="none" />
