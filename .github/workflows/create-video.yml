@@ -21,6 +21,10 @@ on:
         description: Verified key points, one per line
         required: false
         type: string
+      narration_alignment:
+        description: Optional JSON word timestamps keyed by scene ID (relative seconds)
+        required: false
+        type: string
       tone:
         description: Narration tone
         required: true
@@ -77,11 +81,18 @@ jobs:
           NOVA_LLM_BASE_URL: ${{ vars.NOVA_LLM_BASE_URL }}
         run: npm run scenario:generate -- input/scenario-brief.json out/scenario.json
       - name: Prepare Remotion props
+        env:
+          NARRATION_ALIGNMENT: ${{ inputs.narration_alignment }}
         run: |
           node --input-type=module <<'NODE'
           import {readFileSync, writeFileSync} from 'node:fs';
           const scenario = JSON.parse(readFileSync('out/scenario.json', 'utf8'));
-          writeFileSync('out/remotion-props.json', JSON.stringify({scenario}));
+          const raw = process.env.NARRATION_ALIGNMENT?.trim();
+          const narrationAlignment = raw ? JSON.parse(raw) : undefined;
+          if (narrationAlignment !== undefined && (!narrationAlignment || typeof narrationAlignment !== 'object' || Array.isArray(narrationAlignment))) {
+            throw new Error('Narration alignment must be a JSON object keyed by scene ID.');
+          }
+          writeFileSync('out/remotion-props.json', JSON.stringify({scenario, ...(narrationAlignment ? {narrationAlignment} : {})}));
           NODE
       - name: Render silent video from generated scenario
         run: npx remotion render src/index.ts DynamicScenario out/nova-video.mp4 --props=out/remotion-props.json
