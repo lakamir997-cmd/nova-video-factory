@@ -99,7 +99,6 @@ export const sampleActingOffsets = (
         kneeL: 95 * (1 - p), kneeR: 95 * (1 - p), rootY: 42 * (1 - p) };
     case "walk":
     case "run":
-    case "reach":
     default:
       return zero;
   }
