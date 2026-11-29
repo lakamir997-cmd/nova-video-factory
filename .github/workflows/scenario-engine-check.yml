@@ -4,6 +4,9 @@ on:
     paths:
       - "src/engine/scenario/**"
       - "src/engine/visual-director/**"
+      - "src/engine/narration-sync/**"
+      - "src/episode/SemanticActionVisual.tsx"
+      - "scripts/validate-narration-timeline.ts"
       - "src/episode/VisualDirectorEpisode.tsx"
       - "src/episode/DynamicScenarioEpisode.tsx"
       - "src/Root.tsx"
@@ -30,6 +33,7 @@ jobs:
       - run: npm run validate:episodes
       - run: npm run validate:visual-director
       - run: npm run validate:visual-renderer
+      - run: npm run validate:narration-timeline
       - run: npm run render:visual-director:smoke
       - run: npm run render:dynamic-scenario:smoke
       - uses: actions/upload-artifact@v4
