@@ -19,10 +19,10 @@ A `ScenarioDocument` containing:
 - Persian-Iranian voice direction and editorial/factual guardrails
 
 ## Validation
-Call `validateScenario(document)` before passing a scenario to a renderer. It checks timing continuity, required narration and visual directions, style diversity, and Persian voice direction.
+Call `validateScenario(document)` before passing a scenario to a renderer. For creative production, use `generateScenarioWithLLM(brief, config)`; it parses the model JSON and rejects scenarios that fail validation. It checks timing continuity, required narration and visual directions, style diversity, and Persian voice direction.
 
 ## Important limitations
-- The current planner uses deterministic templates and lightweight topic heuristics. It does not understand a topic like a human writer and does not call an external model.
+- `planScenario` is a deterministic fallback. `generateScenarioWithLLM` is the creative writing path and requires an OpenAI-compatible API key, base URL (optional) and model ID supplied by the caller.
 - Generic narration is a scaffold. Editors must supply accurate key points and sources; the engine explicitly flags unsupported claims for review.
 - Visual directions are structured creative instructions only. The Remotion renderer does not consume this document yet.
 - Voice direction describes the required accent and delivery; it does not change the configured ElevenLabs voice. A sample must be listened to and approved before a full render.
