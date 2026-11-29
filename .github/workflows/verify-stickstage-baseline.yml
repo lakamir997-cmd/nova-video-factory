@@ -1,0 +1,63 @@
+name: Verify StickStage foundation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - migration/stickstage-foundation
+    paths:
+      - ".github/workflows/verify-stickstage-baseline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout NOVA migration branch
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned StickStage source
+        uses: actions/checkout@v4
+        with:
+          repository: tamtree-ai/stick-stage
+          ref: 0adcd765c9ac6eb048b7ff60072a0f1284f93f7a
+          path: vendor/stick-stage
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install StickStage dependencies
+        working-directory: vendor/stick-stage
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck upstream engine
+        working-directory: vendor/stick-stage
+        run: pnpm typecheck
+
+      - name: Run upstream tests
+        working-directory: vendor/stick-stage
+        run: pnpm test
+
+      - name: Verify Remotion compositions
+        working-directory: vendor/stick-stage
+        run: pnpm exec remotion compositions src/app/index.ts
+
+      - name: Render StickStage baseline
+        working-directory: vendor/stick-stage
+        run: pnpm exec remotion render src/app/index.ts Skit out/stickstage-baseline.mp4 --frames=0-149
+
+      - name: Upload baseline video
+        uses: actions/upload-artifact@v4
+        with:
+          name: stickstage-baseline-${{ github.run_number }}
+          path: vendor/stick-stage/out/stickstage-baseline.mp4
+          if-no-files-found: error
+          retention-days: 7
