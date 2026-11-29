@@ -34,6 +34,8 @@ const supportedLocations = new Set(["office-kitchen","office-hallway","kitchen",
 const supportedTransitions = new Set(["opening","motivated-location-change","match-cut"]);
 const supportedFramings = new Set(["wide","medium","close-up","two-shot","medium-two-shot","tracking-wide"]);
 const supportedSfx = new Set(["cup-tap","small-reveal-whoosh","ceramic-tick","tiny-fail-sting"]);
+const supportedPoses = new Set(["lean-forward","determined","pleading","inspect","slump","caught-in-motion","cross-arms"]);
+const supportedExpressions = new Set(["disbelief","focused","surprised","desperate","confused","defeated","neutral","happy","angry"]);
 for (const [si, scene] of (doc.scenes ?? []).entries()) {
   const at = `scenes[${si}]`;
   need(scene.id && scene.purpose, at, "id and narrative purpose are required");
@@ -59,6 +61,11 @@ for (const [si, scene] of (doc.scenes ?? []).entries()) {
     need(beat.camera?.framing === undefined || supportedFramings.has(beat.camera.framing), p + ".camera.framing", "unsupported beat framing");
     need(Number.isFinite(beat.durationMs) && beat.durationMs >= 250, p + ".durationMs", "must be at least 250ms");
     need(beat.performance && Array.isArray(beat.performance.actions), p + ".performance", "explicit performance actions are required");
+    if (beat.performance?.pose) need(supportedPoses.has(beat.performance.pose), p + ".performance.pose", `unsupported pose "${beat.performance.pose}"`);
+    if (beat.performance?.expression) need(supportedExpressions.has(beat.performance.expression), p + ".performance.expression", `unsupported expression "${beat.performance.expression}"`);
+    if (beat.camera?.punchInAtMs !== undefined) need(beat.camera.punchInAtMs >= 0 && beat.camera.punchInAtMs <= beat.durationMs, p + ".camera.punchInAtMs", "punch-in must occur inside its beat");
+    if (beat.camera?.shake !== undefined) need(beat.camera.shake >= 0 && beat.camera.shake <= 1, p + ".camera.shake", "shake intensity must be between 0 and 1");
+    if (beat.camera?.shakeAtMs !== undefined) need(beat.camera.shakeAtMs >= 0 && beat.camera.shakeAtMs <= beat.durationMs, p + ".camera.shakeAtMs", "shake must occur inside its beat");
     if (beat.camera?.framing) shotKinds.add(beat.camera.framing);
     const sequenceKey = (beat.performance?.actions ?? []).map(a => `${a.actor}:${a.action}:${a.target ?? ""}`).join("|");
     if (sequenceKey) {
