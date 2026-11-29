@@ -70,7 +70,7 @@ function actionsFor(beat, scene) {
       if (!receiver || !scene.cast.includes(receiver) || receiver === a.actor)
         throw new Error(`hand-back in beat ${beat.id} needs a different in-scene receiver (set receiver).`);
       out.push({ do: "hold", who: receiver, prop: propFor(a, beat), hand: "R", at });
-    } else if (a.action === "gesture") out.push({ do: "pose", who: a.actor, pose: "hold-out", at, durationFrames: 10 });
+    } else if (a.action === "gesture") out.push({ do: "pose", who: a.actor, pose: a.value === "point" ? "point" : "hold-out", at, durationFrames: 10 });
     else if (a.action === "cross-arms") out.push({ do: "pose", who: a.actor, pose: "arms-crossed", at, durationFrames: 10 });
     else if (a.action === "stop-short") {
       out.push({ do: "hop", who: a.actor, at, height: 0.06 });

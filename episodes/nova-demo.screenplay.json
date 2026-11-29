@@ -321,7 +321,8 @@
                 "actor": "june",
                 "action": "gesture",
                 "target": "milo",
-                "atMs": 950
+                "atMs": 950,
+                "value": "point"
               },
               {
                 "actor": "june",

@@ -33,8 +33,8 @@ const supportedActions = new Set(["walkTo","look","expression","turn","nod","hop
 const supportedLocations = new Set(["office-kitchen","office-hallway","cafe-counter","kitchen","hallway"]);
 const supportedTransitions = new Set(["opening","motivated-location-change","match-cut"]);
 const supportedFramings = new Set(["wide","medium","close-up","two-shot","medium-two-shot","tracking-wide"]);
-const supportedSfx = new Set(["cup-tap","small-reveal-whoosh","ceramic-tick","tiny-fail-sting"]);
-const supportedPoses = new Set(["lean-forward","determined","pleading","inspect","slump","caught-in-motion","cross-arms"]);
+const supportedSfx = new Set(["cup-tap","small-reveal-whoosh","ceramic-tick","tiny-fail-sting","record-scratch"]);
+const supportedPoses = new Set(["lean-forward","determined","pleading","inspect","slump","caught-in-motion","cross-arms","recoil","arms-crossed","point"]);
 const supportedExpressions = new Set(["disbelief","focused","surprised","desperate","confused","defeated","skeptical","worried","embarrassed","deadpan","neutral","happy","angry"]);
 for (const [si, scene] of (doc.scenes ?? []).entries()) {
   const at = `scenes[${si}]`;
