@@ -2,6 +2,15 @@ name: Test NOVA character rig
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/engine/**'
+      - 'src/episode/NovaRigTest.tsx'
+      - 'src/Root.tsx'
+      - 'package.json'
+      - 'tsconfig.json'
+      - '.github/workflows/test-nova-rig.yml'
 
 permissions:
   contents: read
