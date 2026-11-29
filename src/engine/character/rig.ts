@@ -4,6 +4,7 @@
  * This module is renderer-independent and safe to sample at any video frame.
  */
 import { GaitKind, GaitSample, Vec2, clamp, lerp, sampleGait, solveTwoBoneIK } from "../motion";
+import { ActionKind, sampleActingOffsets } from "../acting/action-clips";
 
 export type FaceExpression = "neutral" | "happy" | "sad" | "angry" | "surprised" | "worried";
 export type CharacterRigStyle = "nova-toon";
@@ -80,6 +81,8 @@ export type RigSampleOptions = {
   expression?: FaceExpression;
   reachTarget?: Vec2;
   reachAmount?: number;
+  action?: ActionKind;
+  actionProgress?: number;
 };
 
 /**
@@ -93,29 +96,33 @@ export const sampleCharacterRig = (
   const {
     frame, fps, root, gait, gaitFade = 1, phaseOffset = 0,
     facing = "right", expression = "neutral", reachTarget, reachAmount = 0,
+    action = gait === "run" ? "run" : gait === "walk" ? "walk" : "idle", actionProgress = 0,
   } = options;
+  const acting = sampleActingOffsets(action, actionProgress, frame);
+  const finalExpression = acting.expression ?? expression;
   const gaitSample = gait
     ? sampleGait(gait, frame, fps, gaitFade, phaseOffset)
     : sampleGait("walk", frame, fps, 0, phaseOffset);
 
   const bodyBob = gaitSample.bob;
-  const hipCenter = { x: root.x, y: root.y - bodyBob };
-  const neck = { x: hipCenter.x, y: hipCenter.y - dimensions.torsoLength };
-  const head = { x: neck.x, y: neck.y - dimensions.headRadius * 1.15 };
+  const lean = Math.sin((acting.torso * Math.PI) / 180);
+  const hipCenter = { x: root.x, y: root.y - bodyBob + acting.rootY };
+  const neck = { x: hipCenter.x + lean * dimensions.torsoLength * 0.55, y: hipCenter.y - dimensions.torsoLength };
+  const head = { x: neck.x + Math.sin((acting.head * Math.PI) / 180) * dimensions.headRadius, y: neck.y - dimensions.headRadius * 1.15 };
   const shoulderL = { x: neck.x - dimensions.shoulderWidth / 2, y: neck.y + 12 };
   const shoulderR = { x: neck.x + dimensions.shoulderWidth / 2, y: neck.y + 12 };
   const hipL = { x: hipCenter.x - dimensions.hipWidth / 2, y: hipCenter.y };
   const hipR = { x: hipCenter.x + dimensions.hipWidth / 2, y: hipCenter.y };
 
-  const elbowL = pointFrom(shoulderL, dimensions.upperArm, -22 + gaitSample.shoulderL * 0.45);
-  const handL = pointFrom(elbowL, dimensions.lowerArm, -8 + gaitSample.shoulderL * 0.3);
-  const elbowR = pointFrom(shoulderR, dimensions.upperArm, 22 + gaitSample.shoulderR * 0.45);
-  let handR = pointFrom(elbowR, dimensions.lowerArm, 8 + gaitSample.shoulderR * 0.3);
+  const elbowL = pointFrom(shoulderL, dimensions.upperArm, -22 + gaitSample.shoulderL * 0.45 + acting.shoulderL);
+  const handL = pointFrom(elbowL, dimensions.lowerArm, -8 + gaitSample.shoulderL * 0.3 + acting.elbowL);
+  const elbowR = pointFrom(shoulderR, dimensions.upperArm, 22 + gaitSample.shoulderR * 0.45 + acting.shoulderR);
+  let handR = pointFrom(elbowR, dimensions.lowerArm, 8 + gaitSample.shoulderR * 0.3 + acting.elbowR);
 
-  const kneeL = pointFrom(hipL, dimensions.upperLeg, gaitSample.hipL);
-  const footL = pointFrom(kneeL, dimensions.lowerLeg, -gaitSample.kneeL);
-  const kneeR = pointFrom(hipR, dimensions.upperLeg, gaitSample.hipR);
-  const footR = pointFrom(kneeR, dimensions.lowerLeg, gaitSample.kneeR);
+  const kneeL = pointFrom(hipL, dimensions.upperLeg, gaitSample.hipL + acting.hipL);
+  const footL = pointFrom(kneeL, dimensions.lowerLeg, -gaitSample.kneeL + acting.kneeL);
+  const kneeR = pointFrom(hipR, dimensions.upperLeg, gaitSample.hipR + acting.hipR);
+  const footR = pointFrom(kneeR, dimensions.lowerLeg, gaitSample.kneeR + acting.kneeR);
 
   if (reachTarget && reachAmount > 0) {
     const amount = clamp(reachAmount);
@@ -129,7 +136,7 @@ export const sampleCharacterRig = (
         root, neck, head, shoulderL, elbowL, handL, shoulderR,
         elbowR: blendedElbow, handR, hipL, kneeL, footL, hipR, kneeR, footR,
       },
-      bodyBob, gait: gaitSample, expression, facing,
+      bodyBob, gait: gaitSample, expression: finalExpression, facing,
     };
   }
 
