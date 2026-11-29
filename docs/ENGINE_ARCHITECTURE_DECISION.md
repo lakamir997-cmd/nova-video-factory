@@ -1,6 +1,6 @@
 # NOVA Animation Engine — Architecture Decision
 
-Status: research completed; implementation not yet migrated.
+Status: Phase 1 underway. Architecture documented; reusable motion primitives and episode data contract added. Renderer migration is not yet complete.
 
 ## Goal
 Build one data-driven animation engine for NOVA. Preserve the expressive character acting and interaction quality demonstrated by the earlier StickStage-based video, while adding NOVA's cinematic environments, camera language, Persian ElevenLabs dialogue, and episode-to-episode location variety.
@@ -94,3 +94,12 @@ The public source was inspected in these areas:
 
 ## Current limitation
 This document is an architecture and source audit, not a claim that StickStage has already been integrated. The current NOVA renderer remains a hard-coded prototype until the migration phases are implemented and verified.
+
+
+## Implementation progress (2026-11-29)
+- Added `src/engine/motion.ts`: deterministic pose blending, angle interpolation, walk/run gait sampling, two-bone IK and action easing. These are foundational utilities and are not yet wired into the current hard-coded composition.
+- Added `src/episode/episode-types.ts`: TypeScript contracts for locations, character action tracks, shots, props, dialogue, SFX and explicit on-screen text.
+- Added `episodes/episode-001.json`: first structured sample episode. It is a data contract example, not yet consumed by the renderer.
+- Added `scripts/validate-episodes.mjs` and `npm run validate:episodes`: checks episode JSON structure and NOVA's audio/text constraints.
+- Updated the render workflow to run typecheck, episode validation and a Remotion composition/bundle preflight before calling ElevenLabs. This should catch code/data/bundle failures before audio generation, but the workflow itself still needs a successful run to prove the checks pass in CI.
+- The existing `NovaEpisode.tsx` remains the current prototype and fallback. Do not claim the new rig, JSON episode or facial/lip-sync system is integrated until a later migration and render review.
