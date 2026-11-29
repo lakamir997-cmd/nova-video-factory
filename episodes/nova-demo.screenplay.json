@@ -190,7 +190,13 @@
             ],
             "gaze": "coffee-sachet",
             "pose": "caught-in-motion",
-            "expression": "surprised"
+            "expression": "surprised",
+            "listenerReaction": {
+              "actor": "milo",
+              "expression": "surprised",
+              "pose": "caught-in-motion",
+              "atMs": 1560
+            }
           },
           "dialogue": {
             "speaker": "june",
@@ -240,7 +246,13 @@
             ],
             "gaze": "june",
             "pose": "pleading",
-            "expression": "desperate"
+            "expression": "desperate",
+            "listenerReaction": {
+              "actor": "june",
+              "expression": "skeptical",
+              "pose": "cross-arms",
+              "atMs": 1420
+            }
           },
           "dialogue": {
             "speaker": "milo",
@@ -310,7 +322,13 @@
             ],
             "gaze": "crack-in-cup",
             "pose": "inspect",
-            "expression": "confused"
+            "expression": "confused",
+            "listenerReaction": {
+              "actor": "milo",
+              "expression": "confused",
+              "pose": "lean-forward",
+              "atMs": 1120
+            }
           },
           "dialogue": null,
           "audio": {
@@ -357,7 +375,13 @@
             ],
             "gaze": "empty-cup",
             "pose": "slump",
-            "expression": "defeated"
+            "expression": "defeated",
+            "listenerReaction": {
+              "actor": "milo",
+              "expression": "defeated",
+              "pose": "slump",
+              "atMs": 1480
+            }
           },
           "dialogue": {
             "speaker": "june",

@@ -35,7 +35,7 @@ const supportedTransitions = new Set(["opening","motivated-location-change","mat
 const supportedFramings = new Set(["wide","medium","close-up","two-shot","medium-two-shot","tracking-wide"]);
 const supportedSfx = new Set(["cup-tap","small-reveal-whoosh","ceramic-tick","tiny-fail-sting"]);
 const supportedPoses = new Set(["lean-forward","determined","pleading","inspect","slump","caught-in-motion","cross-arms"]);
-const supportedExpressions = new Set(["disbelief","focused","surprised","desperate","confused","defeated","neutral","happy","angry"]);
+const supportedExpressions = new Set(["disbelief","focused","surprised","desperate","confused","defeated","skeptical","worried","neutral","happy","angry"]);
 for (const [si, scene] of (doc.scenes ?? []).entries()) {
   const at = `scenes[${si}]`;
   need(scene.id && scene.purpose, at, "id and narrative purpose are required");
@@ -77,6 +77,15 @@ for (const [si, scene] of (doc.scenes ?? []).entries()) {
       need(sceneCast.has(action.actor), `${p}.performance.actions[${ai}].actor`, `actor "${action.actor}" is not present in this scene`);
       actionKinds.add(action.action);
       need(Number.isFinite(action.atMs ?? 0) && (action.atMs ?? 0) >= 0 && (action.atMs ?? 0) <= beat.durationMs, `${p}.performance.actions[${ai}].atMs`, "action anchor must fall inside its beat");
+    }
+    if (beat.performance?.listenerReaction) {
+      const reaction = beat.performance.listenerReaction;
+      need(sceneCast.has(reaction.actor), p + ".performance.listenerReaction.actor", "listener reaction actor must be present in the scene");
+      need(reaction.actor !== beat.dialogue?.speaker, p + ".performance.listenerReaction.actor", "listener reaction must belong to someone other than the speaker");
+      if (reaction.expression) need(supportedExpressions.has(reaction.expression), p + ".performance.listenerReaction.expression", `unsupported listener expression "${reaction.expression}"`);
+      if (reaction.pose) need(supportedPoses.has(reaction.pose), p + ".performance.listenerReaction.pose", `unsupported listener pose "${reaction.pose}"`);
+      if (reaction.atMs !== undefined) need(Number.isFinite(reaction.atMs) && reaction.atMs >= 0 && reaction.atMs <= beat.durationMs, p + ".performance.listenerReaction.atMs", "listener reaction must occur inside its beat");
+      need(Boolean(reaction.expression || reaction.pose), p + ".performance.listenerReaction", "at least one expression or pose is required");
     }
     if (beat.dialogue) {
       need(sceneCast.has(beat.dialogue.speaker), p + ".dialogue.speaker", "speaker must be present in the scene");

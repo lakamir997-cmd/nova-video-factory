@@ -7,13 +7,13 @@ const source = JSON.parse(fs.readFileSync(input, "utf8"));
 
 const expressionMap = {
   disbelief: "shocked", focused: "thinking", surprised: "shocked",
-  desperate: "worried", confused: "confused", defeated: "sad",
+  desperate: "worried", skeptical: "skeptical", worried: "worried", confused: "confused", defeated: "sad",
   neutral: "neutral", happy: "happy", angry: "angry"
 };
 const poseMap = {
   "lean-forward": "lean-in", determined: "point", pleading: "hold-out",
   inspect: "think", slump: "slump", "caught-in-motion": "recoil",
-  "cross-arms": "arms-crossed"
+  "cross-arms": "arms-crossed", recoil: "recoil"
 };
 const settingMap = {
   "office-kitchen": { setting: "kitchen", features: ["table", "shelf", "window"], description: "A compact office kitchen with a counter, coffee station and daylight." },
@@ -69,6 +69,23 @@ function actionsFor(beat, scene) {
     else if (a.action === "shove" && a.target) out.push({ do: "shove", who: a.actor, target: a.target, at, distance: 0.1 });
     else throw new Error(`Unsupported screenplay action "${a.action}" in beat ${beat.id}; refusing to silently omit it.`);
   });
+  const listener = beat.performance?.listenerReaction;
+  if (listener) {
+    if (!scene.cast.includes(listener.actor)) throw new Error(`Listener reaction actor "${listener.actor}" is not in scene ${scene.id} (beat ${beat.id}).`);
+    const at = anchor(Math.min(duration - 80, Math.max(80, listener.atMs ?? duration * 0.62)));
+    if (listener.expression) {
+      const expression = expressionMap[listener.expression];
+      if (!expression) throw new Error(`Unsupported listener expression "${listener.expression}" in beat ${beat.id}.`);
+      out.push({ do: "expression", who: listener.actor, expression, at });
+    }
+    if (listener.pose) {
+      const pose = poseMap[listener.pose];
+      if (!pose) throw new Error(`Unsupported listener pose "${listener.pose}" in beat ${beat.id}.`);
+      out.push({ do: "pose", who: listener.actor, pose, at, durationFrames: 12 });
+    }
+    if (beat.dialogue?.speaker && listener.actor !== beat.dialogue.speaker)
+      out.push({ do: "look", who: listener.actor, to: beat.dialogue.speaker, at });
+  }
   const focusActor = ["milo", "june"].includes(beat.focus) ? beat.focus : raw.find(a => ["milo", "june"].includes(a.actor))?.actor ?? beat.dialogue?.speaker;
   const p = beat.performance ?? {};
   if (focusActor && p.pose && poseMap[p.pose] && !out.some(a => a.do === "pose" && a.who === focusActor))
