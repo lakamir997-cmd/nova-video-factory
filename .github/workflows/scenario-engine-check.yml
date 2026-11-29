@@ -1,0 +1,19 @@
+name: Scenario engine checks
+on:
+  pull_request:
+    paths:
+      - "src/engine/scenario/**"
+      - "docs/SCENARIO_WRITER_ENGINE.md"
+      - ".github/workflows/scenario-engine-check.yml"
+  workflow_dispatch:
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run validate:episodes
