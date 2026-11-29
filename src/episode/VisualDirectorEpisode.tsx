@@ -3,6 +3,7 @@ import {AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame, useVideoCo
 import {createVisualDirection} from "../engine/visual-director";
 import type {VisualScene} from "../engine/visual-director";
 import {examNightScenario} from "./fixtures/examNightScenario";
+import {deriveMotionCameraPlan} from "../engine/motion-camera/director";
 
 export const EXAM_NIGHT_VISUAL_DIRECTION=createVisualDirection({
   scenario:examNightScenario,
@@ -38,12 +39,22 @@ export const SceneVisual:React.FC<{scene:VisualScene;index:number}> = ({scene,in
  const f=useCurrentFrame(); const {fps}=useVideoConfig();
  const enter=spring({frame:f,fps,config:{damping:18,stiffness:85}});
  const fade=interpolate(f,[0,10,scene.durationSeconds*fps-12,scene.durationSeconds*fps-1],[0,1,1,0],clamp);
+ const motionPlan=deriveMotionCameraPlan(scene);
+ const motionProgress=interpolate(f,[0,Math.max(1,scene.durationSeconds*fps-1)],[0,1],clamp);
+ const motionScale=motionPlan.cameraMove==="push-in"
+   ? 1+motionProgress*0.075*motionPlan.intensity
+   : motionPlan.cameraMove==="pull-out" ? 1.075-motionProgress*0.075*motionPlan.intensity : 1;
+ const drift=motionPlan.cameraMove==="pan-left" ? interpolate(f,[0,scene.durationSeconds*fps],[34,-34],clamp)
+   : motionPlan.cameraMove==="pan-right" ? interpolate(f,[0,scene.durationSeconds*fps],[-34,34],clamp)
+   : motionPlan.cameraMove==="follow" ? Math.sin(f/(motionPlan.pace==="urgent"?7:15))*12*motionPlan.intensity
+   : motionPlan.cameraMove==="orbit" ? Math.sin(f/18)*18*motionPlan.intensity : 0;
+ const verticalDrift=motionPlan.cameraMove==="follow" ? Math.cos(f/17)*9*motionPlan.intensity : 0;
  const p=scene.style==="kinetic-type"?"#ffc777":scene.style==="ui-motion"?"#77b8f2":scene.style==="paper-cutout"?"#f29b77":"#65dfc0";
  const bg=["#071522","#111b20","#171323"][index%3];
  const planeX=interpolate(f,[0,scene.durationSeconds*fps],[920,250],clamp);
  const planeY=interpolate(f,[0,scene.durationSeconds*fps],[1120,840],clamp);
  const isTower=scene.role==="hook"||scene.role==="problem";
- return <AbsoluteFill style={{opacity:fade,background:`radial-gradient(circle at 72% 28%, ${p}25, transparent 38%),linear-gradient(150deg,${bg},#071522)`,overflow:"hidden"}}>
+ return <AbsoluteFill style={{opacity:fade,transform:`translate3d(${drift}px,${verticalDrift}px,0) scale(${motionScale})`,transformOrigin:"50% 50%",willChange:"transform",background:`radial-gradient(circle at 72% 28%, ${p}25, transparent 38%),linear-gradient(150deg,${bg},#071522)`,overflow:"hidden"}}>
   <div style={{position:"absolute",top:120,left:70,right:70,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
    <Label color={p}>NOVA · MINDORA</Label><div style={{width:12,height:12,borderRadius:20,background:p,boxShadow:`0 0 24px ${p}`}}/>
   </div>
