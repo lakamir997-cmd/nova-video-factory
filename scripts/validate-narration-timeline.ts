@@ -18,7 +18,9 @@ assert.ok(precise, "Complete word alignment should produce a precise phrase time
 assert.equal(precise?.segments.length, 3, "Aligned words should be grouped into the original narration phrases");
 assert.equal(precise?.segments[0].startSeconds, 0, "Aligned phrase should start at its first word timestamp");
 assert.notEqual(precise?.segments[1].startSeconds, timeline.segments[1].startSeconds, "Precise phrase timing should differ from script-weight estimates when the supplied audio timestamps differ");
-assert.ok(Math.abs((precise?.segments[1].startSeconds ?? 0) - (aligned[5]?.startSeconds ?? 0)) < 0.001, "Second phrase should start at the timestamp of its first aligned word");
+const firstPhrase = source.split(/(?<=[.!?؟؛،])\\s+/u)[0];
+const firstPhraseWordCount = firstPhrase.split(/\\s+/u).filter(Boolean).length;
+assert.ok(Math.abs((precise?.segments[1].startSeconds ?? 0) - (aligned[firstPhraseWordCount]?.startSeconds ?? 0)) < 0.001, "Second phrase should start at the timestamp of its first aligned word");
 assert.equal(buildAlignedNarrationTimeline(source, 12, aligned.slice(0, 2)), undefined, "Incomplete word alignment should fall back instead of inventing timestamps");
 assert.equal(buildAlignedNarrationTimeline(source, 12, [{text:"خراب",startSeconds:2,endSeconds:1}]), undefined, "Invalid timestamps should be rejected");
 console.log("Narration rhythm and audio-alignment validation passed.");
