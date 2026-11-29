@@ -57,17 +57,20 @@
               {
                 "actor": "milo",
                 "action": "walkTo",
-                "target": "coffee-machine"
+                "target": "coffee-machine",
+                "atMs": 468
               },
               {
                 "actor": "milo",
                 "action": "look",
-                "target": "empty-pot"
+                "target": "empty-pot",
+                "atMs": 1222
               },
               {
                 "actor": "milo",
                 "action": "expression",
-                "value": "disbelief"
+                "value": "disbelief",
+                "atMs": 1976
               }
             ],
             "gaze": "empty-pot",
@@ -87,6 +90,9 @@
                 "cause": "Milo sets the empty cup down"
               }
             ]
+          },
+          "camera": {
+            "framing": "wide"
           }
         },
         {
@@ -101,12 +107,14 @@
               {
                 "actor": "milo",
                 "action": "pickUp",
-                "target": "empty-cup"
+                "target": "empty-cup",
+                "atMs": 324
               },
               {
                 "actor": "milo",
                 "action": "turn",
-                "target": "exit"
+                "target": "exit",
+                "atMs": 1250
               }
             ],
             "gaze": "exit",
@@ -120,9 +128,14 @@
           },
           "audio": {
             "sfx": []
+          },
+          "camera": {
+            "framing": "medium"
           }
         }
-      ]
+      ],
+      "setSeed": 28784,
+      "transitionDurationMs": 420
     },
     {
       "id": "scene-02",
@@ -158,17 +171,21 @@
               {
                 "actor": "milo",
                 "action": "stop-short",
-                "target": "june"
+                "target": "june",
+                "atMs": 432,
+                "speed": "run"
               },
               {
                 "actor": "june",
                 "action": "raise",
-                "target": "coffee-sachet"
+                "target": "coffee-sachet",
+                "atMs": 1128
               },
               {
                 "actor": "milo",
                 "action": "look",
-                "target": "coffee-sachet"
+                "target": "coffee-sachet",
+                "atMs": 1824
               }
             ],
             "gaze": "coffee-sachet",
@@ -188,6 +205,9 @@
                 "cause": "June reveals the sachet"
               }
             ]
+          },
+          "camera": {
+            "framing": "two-shot"
           }
         },
         {
@@ -203,16 +223,19 @@
                 "actor": "milo",
                 "action": "gesture",
                 "target": "self",
-                "value": "pleading"
+                "value": "pleading",
+                "atMs": 450
               },
               {
                 "actor": "june",
-                "action": "cross-arms"
+                "action": "cross-arms",
+                "atMs": 1175
               },
               {
                 "actor": "milo",
                 "action": "offer",
-                "target": "empty-cup"
+                "target": "empty-cup",
+                "atMs": 1900
               }
             ],
             "gaze": "june",
@@ -226,9 +249,14 @@
           },
           "audio": {
             "sfx": []
+          },
+          "camera": {
+            "framing": "close-up"
           }
         }
-      ]
+      ],
+      "setSeed": 29097,
+      "transitionDurationMs": 560
     },
     {
       "id": "scene-03",
@@ -264,17 +292,20 @@
               {
                 "actor": "june",
                 "action": "take",
-                "target": "empty-cup"
+                "target": "empty-cup",
+                "atMs": 324
               },
               {
                 "actor": "june",
                 "action": "inspect",
-                "target": "empty-cup"
+                "target": "empty-cup",
+                "atMs": 846
               },
               {
                 "actor": "june",
                 "action": "expression",
-                "value": "confused"
+                "value": "confused",
+                "atMs": 1368
               }
             ],
             "gaze": "crack-in-cup",
@@ -290,6 +321,11 @@
                 "cause": "June taps the cracked cup"
               }
             ]
+          },
+          "camera": {
+            "framing": "close-up",
+            "punchIn": true,
+            "punchInAtMs": 650
           }
         },
         {
@@ -304,16 +340,19 @@
               {
                 "actor": "june",
                 "action": "hand-back",
-                "target": "empty-cup"
+                "target": "empty-cup",
+                "atMs": 396
               },
               {
                 "actor": "milo",
-                "action": "freeze"
+                "action": "freeze",
+                "atMs": 1034
               },
               {
                 "actor": "milo",
                 "action": "expression",
-                "value": "defeated"
+                "value": "defeated",
+                "atMs": 1672
               }
             ],
             "gaze": "empty-cup",
@@ -333,9 +372,17 @@
                 "cause": "Punchline lands"
               }
             ]
+          },
+          "camera": {
+            "framing": "medium",
+            "shake": 0.32,
+            "shakeAtMs": 1750,
+            "shakeDurationMs": 260
           }
         }
-      ]
+      ],
+      "setSeed": 29410,
+      "transitionDurationMs": 420
     }
   ]
 }
