@@ -30,12 +30,12 @@ const shotKinds = new Set();
 const actionKinds = new Set();
 const actionSequenceKeys = new Set();
 const supportedActions = new Set(["walkTo","look","expression","turn","nod","hop","sit","stand","drop","pickUp","take","offer","inspect","hand-back","gesture","cross-arms","stop-short","raise","freeze","highFive","shove"]);
-const supportedLocations = new Set(["office-kitchen","office-hallway","kitchen","hallway"]);
+const supportedLocations = new Set(["office-kitchen","office-hallway","cafe-counter","kitchen","hallway"]);
 const supportedTransitions = new Set(["opening","motivated-location-change","match-cut"]);
 const supportedFramings = new Set(["wide","medium","close-up","two-shot","medium-two-shot","tracking-wide"]);
 const supportedSfx = new Set(["cup-tap","small-reveal-whoosh","ceramic-tick","tiny-fail-sting"]);
 const supportedPoses = new Set(["lean-forward","determined","pleading","inspect","slump","caught-in-motion","cross-arms"]);
-const supportedExpressions = new Set(["disbelief","focused","surprised","desperate","confused","defeated","skeptical","worried","neutral","happy","angry"]);
+const supportedExpressions = new Set(["disbelief","focused","surprised","desperate","confused","defeated","skeptical","worried","embarrassed","deadpan","neutral","happy","angry"]);
 for (const [si, scene] of (doc.scenes ?? []).entries()) {
   const at = `scenes[${si}]`;
   need(scene.id && scene.purpose, at, "id and narrative purpose are required");
@@ -104,6 +104,7 @@ for (const [si, scene] of (doc.scenes ?? []).entries()) {
 }
 unique(beatIds, "beats");
 need(locationIds.size >= 2, "scenes", "at least two visually distinct locations are required");
+need((doc.scenes ?? []).every(s => s.beats.every(b => !b.dialogue || ["milo","june"].includes(b.dialogue.speaker))), "dialogue", "every spoken line must belong to a named on-screen character");
 need(shotKinds.size >= 2 || (doc.scenes ?? []).some(s => (s.camera?.coverage ?? []).length >= 2), "camera", "use varied shot coverage across the episode");
 need(actionKinds.size >= 4, "performance", "use at least four kinds of character actions to avoid static staging");
 if (errors.length) {

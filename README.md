@@ -21,6 +21,10 @@ The migration workflow proves that the screenplay can be compiled and rendered b
 - Deterministic frame-based animation and repeatable renders.
 - Keep API keys and bot tokens out of source files.
 
+## Separate character voices
+
+The voice generator routes each dialogue line by its `speaker`: Milo uses `ELEVENLABS_MILO_VOICE_ID` (or the existing `ELEVENLABS_VOICE_ID` fallback), while June uses `ELEVENLABS_JUNE_VOICE_ID` or a distinct multilingual preset voice. The generator refuses identical voice IDs, preventing both characters from silently sharing one voice. You can override June's preset by adding the `ELEVENLABS_JUNE_VOICE_ID` repository variable.
+
 ## Configure ElevenLabs
 
 In GitHub, open **Settings → Secrets and variables → Actions** and configure:

@@ -8,23 +8,24 @@ const source = JSON.parse(fs.readFileSync(input, "utf8"));
 const expressionMap = {
   disbelief: "shocked", focused: "thinking", surprised: "shocked",
   desperate: "worried", skeptical: "skeptical", worried: "worried", confused: "confused", defeated: "sad",
-  neutral: "neutral", happy: "happy", angry: "angry"
+  embarrassed: "cringe", deadpan: "deadpan", neutral: "neutral", happy: "happy", angry: "angry"
 };
 const poseMap = {
   "lean-forward": "lean-in", determined: "point", pleading: "hold-out",
   inspect: "think", slump: "slump", "caught-in-motion": "recoil",
-  "cross-arms": "arms-crossed", recoil: "recoil"
+  "cross-arms": "arms-crossed", recoil: "recoil", "arms-crossed": "arms-crossed", point: "point"
 };
 const settingMap = {
-  "office-kitchen": { setting: "kitchen", features: ["table", "shelf", "window"], description: "A compact office kitchen with a counter, coffee station and daylight." },
-  "office-hallway": { setting: "living-room", features: ["door", "shelf", "rug"], description: "A shared office lounge and corridor, visibly distinct from the kitchen." },
-  kitchen: { setting: "kitchen" },
-  hallway: { setting: "living-room", features: ["door", "shelf"] }
+  "office-kitchen": { set: "kitchen-1" },
+  "office-hallway": { set: "office-1" },
+  "cafe-counter": { set: "cafe-1" },
+  kitchen: { set: "kitchen-1" },
+  hallway: { set: "office-1" }
 };
 const transitionMap = { opening: undefined, "motivated-location-change": "slide", "match-cut": "cut" };
-const sfxMap = { "cup-tap": "clack", "small-reveal-whoosh": "whoosh", "ceramic-tick": "click", "tiny-fail-sting": "buzzer" };
+const sfxMap = { "cup-tap": "clack", "small-reveal-whoosh": "whoosh", "ceramic-tick": "click", "tiny-fail-sting": "buzzer", "record-scratch": "record-scratch" };
 const anchor = ms => ({ ms: Math.max(0, Math.round(ms)) });
-const propMap = { "empty-cup": "cup", cup: "cup", "coffee-cup": "cup" };
+const propMap = { "empty-cup": "cup", cup: "cup", "coffee-cup": "cup", phone: "phone" };
 function propFor(action, beat) {
   const prop = action.prop ?? propMap[action.target];
   if (!prop) throw new Error(`No StickStage prop mapping for "${action.target ?? action.prop ?? "unspecified"}" in beat ${beat.id}.`);
@@ -142,11 +143,11 @@ const doc = {
     const place = settingMap[scene.location];
     if (!place) throw new Error(`Unsupported location "${scene.location}" in scene ${scene.id}; add an explicit StickStage set mapping instead of falling back to kitchen.`);
     if (scene.transitionIn && !(scene.transitionIn in transitionMap)) throw new Error(`Unsupported transition "${scene.transitionIn}" in scene ${scene.id}.`);
-    if (scene.ambience?.length) console.warn(`NOVA warning: scene ${scene.id} requests ambience [${scene.ambience.join(", ")}], but the current StickStage adapter has no ambience-bed adapter; these cues are not rendered.`);
+    if (scene.ambience?.length) console.warn(`NOVA note: ambience beds are not supported by the pinned StickStage schema; use authored SFX cues for audible environmental events.`);
     if (scene.camera?.movement) console.warn(`NOVA warning: scene ${scene.id} camera movement "${scene.camera.movement}" is descriptive only; native camera movement is not compiled yet.`);
     return {
       id: scene.id,
-      place: { ...place, time: scene.timeOfDay === "night" ? "night" : scene.timeOfDay === "sunset" ? "sunset" : "day", seed: scene.setSeed ?? source.episode.seed + index * 7919, look: scene.look ?? "pastel" },
+      set: place.set,
       cast: scene.cast.map((id, i) => ({ id, mark: i === 0 ? "left" : "right" })),
       transition: index === 0 ? undefined : { type: transitionMap[scene.transitionIn] ?? "fade", durationMs: scene.transitionDurationMs ?? 520 },
       beats: scene.beats.map((beat, beatIndex) => ({

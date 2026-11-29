@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "episode": {
-    "id": "nova-demo-coffee-crisis",
-    "title": "The Last Cup",
+    "id": "nova-phone-mystery",
+    "title": "گوشی کجاست؟",
     "language": "fa",
     "fps": 30,
     "aspectRatio": "9:16",
-    "seed": 28471,
-    "targetSeconds": 24,
+    "seed": 73192,
+    "targetSeconds": 32,
     "music": false,
     "captions": false
   },
@@ -15,23 +15,24 @@
     {
       "id": "milo",
       "role": "protagonist",
-      "visualProfile": "StickStage toon character; preserve identity across scenes"
+      "visualProfile": "Milo: impulsive, expressive, overconfident until panic; preserve same character design."
     },
     {
       "id": "june",
-      "role": "foil",
-      "visualProfile": "StickStage toon character; preserve identity across scenes"
+      "role": "straight-person",
+      "visualProfile": "June: calm, observant, dry humour; preserve same character design."
     }
   ],
   "scenes": [
     {
       "id": "scene-01",
-      "purpose": "Establish Milo's urgent need for coffee and the empty cup.",
+      "purpose": "Introduce a clear urgent problem: Milo cannot find his phone and is convinced it has been stolen.",
       "location": "office-kitchen",
       "timeOfDay": "morning",
       "transitionIn": "opening",
       "cast": [
-        "milo"
+        "milo",
+        "june"
       ],
       "camera": {
         "opening": "wide",
@@ -39,55 +40,55 @@
           "medium",
           "close-up"
         ],
-        "movement": "slow-push"
+        "movement": "track-with-milo"
       },
-      "ambience": [
-        "office-room-tone"
-      ],
+      "ambience": [],
       "beats": [
         {
           "id": "b01",
-          "intent": "Show the problem before explaining it.",
-          "cause": "Milo enters the kitchen expecting coffee.",
-          "result": "He discovers the coffee pot is empty.",
+          "intent": "Hook: Milo bursts in searching frantically.",
+          "cause": "Milo is late and cannot find his phone.",
+          "result": "The audience immediately understands the phone is missing.",
           "focus": "milo",
-          "durationMs": 2600,
+          "durationMs": 3200,
           "performance": {
             "actions": [
               {
                 "actor": "milo",
                 "action": "walkTo",
-                "target": "coffee-machine",
-                "atMs": 468
+                "target": "center",
+                "mark": "center",
+                "speed": "run",
+                "atMs": 200
+              },
+              {
+                "actor": "milo",
+                "action": "gesture",
+                "target": "self",
+                "atMs": 850
               },
               {
                 "actor": "milo",
                 "action": "look",
-                "target": "empty-pot",
-                "atMs": 1222
-              },
-              {
-                "actor": "milo",
-                "action": "expression",
-                "value": "disbelief",
-                "atMs": 1976
+                "target": "exit",
+                "atMs": 2050
               }
             ],
-            "gaze": "empty-pot",
-            "pose": "lean-forward",
-            "expression": "disbelief"
+            "pose": "recoil",
+            "expression": "worried",
+            "gaze": "june"
           },
           "dialogue": {
             "speaker": "milo",
-            "text": "نه... فقط همین امروز کم آورده؟",
-            "delivery": "quiet disbelief"
+            "text": "گوشیم نیست! همین الان دستم بود!",
+            "delivery": "panicked, fast"
           },
           "audio": {
             "sfx": [
               {
-                "id": "cup-tap",
-                "atMs": 1650,
-                "cause": "Milo sets the empty cup down"
+                "id": "small-reveal-whoosh",
+                "atMs": 250,
+                "cause": "Milo rushes into the room"
               }
             ]
           },
@@ -97,34 +98,39 @@
         },
         {
           "id": "b02",
-          "intent": "Turn the problem into a comic decision.",
-          "cause": "The empty pot offers no solution.",
-          "result": "Milo decides to search for coffee.",
-          "focus": "milo",
-          "durationMs": 1800,
+          "intent": "June calmly asks a practical question while Milo spirals.",
+          "cause": "Milo claims he has searched everywhere.",
+          "result": "June offers to call the missing phone.",
+          "focus": "june",
+          "durationMs": 2600,
           "performance": {
             "actions": [
               {
-                "actor": "milo",
-                "action": "pickUp",
-                "target": "empty-cup",
-                "atMs": 324
+                "actor": "june",
+                "action": "cross-arms",
+                "atMs": 500
               },
               {
-                "actor": "milo",
-                "action": "turn",
-                "target": "exit",
-                "atMs": 1250
+                "actor": "june",
+                "action": "look",
+                "target": "milo",
+                "atMs": 1000
               }
             ],
-            "gaze": "exit",
-            "pose": "determined",
-            "expression": "focused"
+            "pose": "arms-crossed",
+            "expression": "skeptical",
+            "gaze": "milo"
+          },
+          "listenerReaction": {
+            "actor": "milo",
+            "expression": "worried",
+            "pose": "recoil",
+            "atMs": 1250
           },
           "dialogue": {
-            "speaker": "milo",
-            "text": "عملیات نجات قهوه شروع می‌شه.",
-            "delivery": "overconfident"
+            "speaker": "june",
+            "text": "آروم باش. زنگ بزنیم بهش؟",
+            "delivery": "calm, dry"
           },
           "audio": {
             "sfx": []
@@ -134,12 +140,12 @@
           }
         }
       ],
-      "setSeed": 28784,
-      "transitionDurationMs": 420
+      "setSeed": 73193,
+      "transitionDurationMs": 350
     },
     {
       "id": "scene-02",
-      "purpose": "Escalate the search with an unexpected obstacle.",
+      "purpose": "Escalate the search in a visually distinct cafe; June calls the phone while Milo checks everywhere except the obvious place.",
       "location": "office-hallway",
       "timeOfDay": "morning",
       "transitionIn": "motivated-location-change",
@@ -148,67 +154,65 @@
         "june"
       ],
       "camera": {
-        "opening": "tracking-wide",
+        "opening": "two-shot",
         "coverage": [
-          "two-shot",
+          "wide",
+          "medium",
           "close-up"
         ],
         "movement": "track-with-milo"
       },
-      "ambience": [
-        "office-hallway-room-tone"
-      ],
+      "ambience": [],
       "beats": [
         {
           "id": "b03",
-          "intent": "Reveal June has the last coffee sachet.",
-          "cause": "Milo spots June holding it.",
-          "result": "Milo's plan is interrupted.",
+          "intent": "June takes out her phone and starts calling Milo's number.",
+          "cause": "Milo agrees to the call.",
+          "result": "Both listen for the ringtone.",
           "focus": "june",
-          "durationMs": 2400,
+          "durationMs": 2800,
           "performance": {
             "actions": [
               {
-                "actor": "milo",
-                "action": "stop-short",
-                "target": "june",
-                "atMs": 432,
-                "speed": "run"
+                "actor": "june",
+                "action": "pickUp",
+                "target": "phone",
+                "atMs": 300
               },
               {
                 "actor": "june",
-                "action": "raise",
-                "target": "coffee-sachet",
-                "atMs": 1128
+                "action": "look",
+                "target": "milo",
+                "atMs": 900
               },
               {
                 "actor": "milo",
                 "action": "look",
-                "target": "coffee-sachet",
-                "atMs": 1824
+                "target": "exit",
+                "atMs": 1550
               }
             ],
-            "gaze": "coffee-sachet",
-            "pose": "caught-in-motion",
-            "expression": "surprised",
-            "listenerReaction": {
-              "actor": "milo",
-              "expression": "surprised",
-              "pose": "caught-in-motion",
-              "atMs": 1560
-            }
+            "pose": "focused",
+            "expression": "focused",
+            "gaze": "milo"
+          },
+          "listenerReaction": {
+            "actor": "milo",
+            "expression": "confused",
+            "pose": "lean-forward",
+            "atMs": 1450
           },
           "dialogue": {
             "speaker": "june",
-            "text": "دنبال این می‌گردی؟ آخریشه.",
-            "delivery": "casual tease"
+            "text": "خب، زنگ می‌زنم. فقط گوش کن.",
+            "delivery": "matter-of-fact"
           },
           "audio": {
             "sfx": [
               {
                 "id": "small-reveal-whoosh",
-                "atMs": 500,
-                "cause": "June reveals the sachet"
+                "atMs": 350,
+                "cause": "June raises her phone to call"
               }
             ]
           },
@@ -218,196 +222,255 @@
         },
         {
           "id": "b04",
-          "intent": "Create a negotiation beat with contrasting reactions.",
-          "cause": "June refuses to hand over the sachet immediately.",
-          "result": "Milo offers an absurd trade.",
+          "intent": "Milo searches frantically as the ringtone starts nearby.",
+          "cause": "The phone begins ringing while Milo searches.",
+          "result": "Milo becomes more confused because the sound seems very close.",
           "focus": "milo",
-          "durationMs": 2500,
+          "durationMs": 3200,
           "performance": {
             "actions": [
               {
                 "actor": "milo",
-                "action": "gesture",
-                "target": "self",
-                "value": "pleading",
+                "action": "look",
+                "target": "empty-cup",
                 "atMs": 450
               },
               {
-                "actor": "june",
-                "action": "cross-arms",
-                "atMs": 1175
+                "actor": "milo",
+                "action": "turn",
+                "target": "june",
+                "atMs": 1200
               },
               {
                 "actor": "milo",
-                "action": "offer",
-                "target": "empty-cup",
-                "atMs": 1900
+                "action": "hop",
+                "atMs": 2050
               }
             ],
-            "gaze": "june",
-            "pose": "pleading",
-            "expression": "desperate",
-            "listenerReaction": {
-              "actor": "june",
-              "expression": "skeptical",
-              "pose": "cross-arms",
-              "atMs": 1420
-            }
+            "pose": "recoil",
+            "expression": "confused",
+            "gaze": "june"
+          },
+          "listenerReaction": {
+            "actor": "june",
+            "expression": "skeptical",
+            "pose": "arms-crossed",
+            "atMs": 1600
           },
           "dialogue": {
             "speaker": "milo",
-            "text": "در عوضش... این لیوان ارزشمند رو می‌دم.",
-            "delivery": "serious-salesman"
+            "text": "صداش از همین‌جاست! پس چرا پیداش نمی‌کنم؟",
+            "delivery": "increasingly confused"
           },
-          "audio": {
-            "sfx": []
-          },
-          "camera": {
-            "framing": "close-up"
-          }
-        }
-      ],
-      "setSeed": 29097,
-      "transitionDurationMs": 560
-    },
-    {
-      "id": "scene-03",
-      "purpose": "Pay off the negotiation with a visual gag.",
-      "location": "office-kitchen",
-      "timeOfDay": "morning",
-      "transitionIn": "match-cut",
-      "cast": [
-        "milo",
-        "june"
-      ],
-      "camera": {
-        "opening": "medium-two-shot",
-        "coverage": [
-          "close-up",
-          "wide"
-        ],
-        "movement": "quick-push-on-reveal"
-      },
-      "ambience": [
-        "office-room-tone"
-      ],
-      "beats": [
-        {
-          "id": "b05",
-          "intent": "Let the audience see the joke before the characters react.",
-          "cause": "June accepts the trade and inspects the cup.",
-          "result": "The cup is revealed to have a huge crack.",
-          "focus": "empty-cup",
-          "durationMs": 1800,
-          "performance": {
-            "actions": [
-              {
-                "actor": "june",
-                "action": "take",
-                "target": "empty-cup",
-                "atMs": 324
-              },
-              {
-                "actor": "june",
-                "action": "inspect",
-                "target": "empty-cup",
-                "atMs": 846
-              },
-              {
-                "actor": "june",
-                "action": "expression",
-                "value": "confused",
-                "atMs": 1368
-              }
-            ],
-            "gaze": "crack-in-cup",
-            "pose": "inspect",
-            "expression": "confused",
-            "listenerReaction": {
-              "actor": "milo",
-              "expression": "confused",
-              "pose": "lean-forward",
-              "atMs": 1120
-            }
-          },
-          "dialogue": null,
           "audio": {
             "sfx": [
               {
                 "id": "ceramic-tick",
-                "atMs": 900,
-                "cause": "June taps the cracked cup"
+                "atMs": 1900,
+                "cause": "The ringtone vibrates against a nearby hard surface"
               }
             ]
           },
           "camera": {
             "framing": "close-up",
             "punchIn": true,
-            "punchInAtMs": 650
+            "punchInAtMs": 2050
           }
-        },
+        }
+      ],
+      "setSeed": 73194,
+      "transitionDurationMs": 420
+    },
+    {
+      "id": "scene-03",
+      "purpose": "Pay off the mystery in a bright outdoor street set with a clear visual reveal and character-specific punchline.",
+      "location": "cafe-counter",
+      "timeOfDay": "day",
+      "transitionIn": "match-cut",
+      "cast": [
+        "milo",
+        "june"
+      ],
+      "camera": {
+        "opening": "wide",
+        "coverage": [
+          "two-shot",
+          "close-up",
+          "medium"
+        ],
+        "movement": "quick-push-on-reveal"
+      },
+      "ambience": [],
+      "beats": [
         {
-          "id": "b06",
-          "intent": "Land the punchline and end on a readable reaction.",
-          "cause": "June notices the cup is unusable.",
-          "result": "Milo loses the coffee and the deal.",
-          "focus": "milo",
-          "durationMs": 2200,
+          "id": "b05",
+          "intent": "June notices Milo has been holding his own phone the entire time.",
+          "cause": "June finally looks directly at Milo's hand.",
+          "result": "She points out the obvious without saying it yet.",
+          "focus": "june",
+          "durationMs": 2400,
           "performance": {
             "actions": [
               {
                 "actor": "june",
-                "action": "hand-back",
+                "action": "look",
+                "target": "milo",
+                "atMs": 350
+              },
+              {
+                "actor": "june",
+                "action": "gesture",
+                "target": "milo",
+                "atMs": 950
+              },
+              {
+                "actor": "june",
+                "action": "expression",
+                "value": "skeptical",
+                "atMs": 1500
+              }
+            ],
+            "pose": "point",
+            "expression": "skeptical",
+            "gaze": "milo"
+          },
+          "listenerReaction": {
+            "actor": "milo",
+            "expression": "confused",
+            "pose": "lean-forward",
+            "atMs": 1250
+          },
+          "dialogue": {
+            "speaker": "june",
+            "text": "میلـو... اون چیزی که توی دستته چیه؟",
+            "delivery": "slow, deadpan"
+          },
+          "audio": {
+            "sfx": [
+              {
+                "id": "tiny-fail-sting",
+                "atMs": 1700,
+                "cause": "June points at the phone in Milo's hand"
+              }
+            ]
+          },
+          "camera": {
+            "framing": "medium"
+          }
+        },
+        {
+          "id": "b06",
+          "intent": "Milo looks down and realizes he has been holding the phone all along.",
+          "cause": "June points directly at Milo's hand.",
+          "result": "Milo freezes in embarrassment.",
+          "focus": "milo",
+          "durationMs": 2600,
+          "performance": {
+            "actions": [
+              {
+                "actor": "milo",
+                "action": "look",
                 "target": "empty-cup",
-                "receiver": "milo",
-                "atMs": 396
+                "atMs": 350
               },
               {
                 "actor": "milo",
                 "action": "freeze",
-                "atMs": 1034
+                "atMs": 900
               },
               {
                 "actor": "milo",
                 "action": "expression",
-                "value": "defeated",
-                "atMs": 1672
+                "value": "embarrassed",
+                "atMs": 1450
               }
             ],
-            "gaze": "empty-cup",
-            "pose": "slump",
+            "pose": "recoil",
+            "expression": "embarrassed",
+            "gaze": "empty-cup"
+          },
+          "listenerReaction": {
+            "actor": "june",
+            "expression": "deadpan",
+            "pose": "arms-crossed",
+            "atMs": 1250
+          },
+          "dialogue": {
+            "speaker": "milo",
+            "text": "این؟! من فکر کردم چراغ‌قوه‌ست...",
+            "delivery": "awkward whisper"
+          },
+          "audio": {
+            "sfx": [
+              {
+                "id": "record-scratch",
+                "atMs": 1350,
+                "cause": "Milo realizes the phone was in his hand"
+              }
+            ]
+          },
+          "camera": {
+            "framing": "close-up",
+            "punchIn": true,
+            "punchInAtMs": 1050
+          }
+        },
+        {
+          "id": "b07",
+          "intent": "End with June's dry punchline and a final reaction.",
+          "cause": "Milo tries to justify the mistake.",
+          "result": "June delivers the final joke; Milo has no comeback.",
+          "focus": "june",
+          "durationMs": 2800,
+          "performance": {
+            "actions": [
+              {
+                "actor": "june",
+                "action": "look",
+                "target": "milo",
+                "atMs": 350
+              },
+              {
+                "actor": "june",
+                "action": "turn",
+                "target": "exit",
+                "atMs": 1700
+              }
+            ],
+            "pose": "arms-crossed",
+            "expression": "deadpan",
+            "gaze": "milo"
+          },
+          "listenerReaction": {
+            "actor": "milo",
             "expression": "defeated",
-            "listenerReaction": {
-              "actor": "milo",
-              "expression": "defeated",
-              "pose": "slump",
-              "atMs": 1480
-            }
+            "pose": "slump",
+            "atMs": 1450
           },
           "dialogue": {
             "speaker": "june",
-            "text": "قبوله... ولی فکر کنم اول باید لیوانو نجات بدیم!",
+            "text": "پس دفعه بعد به جای گم‌شدن، خاموشش کن!",
             "delivery": "dry punchline"
           },
           "audio": {
             "sfx": [
               {
                 "id": "tiny-fail-sting",
-                "atMs": 1850,
-                "cause": "Punchline lands"
+                "atMs": 1900,
+                "cause": "June lands the final punchline"
               }
             ]
           },
           "camera": {
-            "framing": "medium",
-            "shake": 0.32,
-            "shakeAtMs": 1750,
-            "shakeDurationMs": 260
+            "framing": "two-shot",
+            "shake": 0.18,
+            "shakeAtMs": 1900,
+            "shakeDurationMs": 180
           }
         }
       ],
-      "setSeed": 29410,
-      "transitionDurationMs": 420
+      "setSeed": 73195,
+      "transitionDurationMs": 380
     }
   ]
 }
