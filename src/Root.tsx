@@ -5,9 +5,22 @@ import {NovaRigTest} from './episode/NovaRigTest';
 import {NovaCinematicGate} from './episode/NovaCinematicGate';
 import {ExamNightMotion} from './episode/ExamNightMotion';
 import {VisualDirectorEpisode, EXAM_NIGHT_DURATION_FRAMES} from './episode/VisualDirectorEpisode';
+import {DynamicScenarioEpisode, dynamicScenarioDefaultProps} from './episode/DynamicScenarioEpisode';
 
 export const RemotionRoot: React.FC = () => (
   <>
+  <Composition
+    id="DynamicScenario"
+    component={DynamicScenarioEpisode}
+    defaultProps={dynamicScenarioDefaultProps}
+    durationInFrames={dynamicScenarioDefaultProps.scenario.durationSeconds * 30}
+    fps={30}
+    width={1080}
+    height={1920}
+    calculateMetadata={({props}) => ({
+      durationInFrames: props.scenario.durationSeconds * 30,
+    })}
+  />
   <Composition
     id="VisualDirectorExamNight"
     component={VisualDirectorEpisode}
