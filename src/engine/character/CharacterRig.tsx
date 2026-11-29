@@ -15,14 +15,14 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
 }) => {
   const j = frame.joints;
   const face = EXPRESSION_SHAPES[frame.expression as FaceExpression];
-  const direction = frame.facing === "right" ? 1 : -1;
+  const actorTransform = frame.facing === "left" ? `translate(${2 * j.root.x} 0) scale(-1 1)` : undefined;
   const segment = (a: {x:number;y:number}, b: {x:number;y:number}, width: number, color: string) => (
     <line x1={a.x} y1={a.y} x2={b.x} y2={b.y}
       stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
   );
 
   return (
-    <g transform={`scale(${scale * direction} ${scale})`}>
+    <g transform={actorTransform} style={{transformBox: "fill-box", transformOrigin: "center"}}>
       <ellipse cx={j.root.x} cy={j.root.y + 12} rx="43" ry="9" fill="#07111d" opacity=".22" />
       {segment(j.hipL, j.kneeL, 20, "#f0eee9")}
       {segment(j.kneeL, j.footL, 17, "#f0eee9")}
@@ -48,11 +48,11 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
       <path d={`M${j.head.x - 38} ${j.head.y - 7} Q${j.head.x - 35} ${j.head.y - 48} ${j.head.x + 4} ${j.head.y - 43} Q${j.head.x + 39} ${j.head.y - 41} ${j.head.x + 37} ${j.head.y - 8} Q${j.head.x + 9} ${j.head.y - 29} ${j.head.x - 8} ${j.head.y - 25}Z`}
         fill="#202b3c" />
       <g transform={`translate(${j.head.x} ${j.head.y})`}>
-        <ellipse cx={direction * 14} cy="-2" rx="4" ry={5 * face.eyeScaleY} fill="#172638" />
-        <ellipse cx={direction * -11} cy="-2" rx="4" ry={5 * face.eyeScaleY} fill="#172638" />
-        <path d={`M${direction * 5} 15 Q${direction * 13} ${15 + face.mouthCurve * 7} ${direction * 21} 15`}
+        <ellipse cx={14} cy="-2" rx="4" ry={5 * face.eyeScaleY} fill="#172638" />
+        <ellipse cx={-11} cy="-2" rx="4" ry={5 * face.eyeScaleY} fill="#172638" />
+        <path d={`M5 15 Q13 ${15 + face.mouthCurve * 7} 21 15`}
           fill="none" stroke="#9e6655" strokeWidth={3 + face.mouthOpen * 2} strokeLinecap="round" />
-        <path d={`M${direction * 5} -13 l${direction * 8} ${-face.browTilt / 3}`}
+        <path d={`M5 -13 l8 ${-face.browTilt / 3}`}
           stroke="#493b37" strokeWidth="3" strokeLinecap="round" />
       </g>
     </g>
