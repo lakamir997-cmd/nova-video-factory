@@ -1,0 +1,49 @@
+import type {ScenarioBrief, ScenarioDocument} from "./types";
+import {validateScenario} from "./validate";
+export interface ScenarioModelConfig { apiKey: string; baseUrl?: string; model: string; temperature?: number; }
+function extractJson(content: string): unknown {
+  const trimmed = content.trim().replace(/^\uFEFF/, "");
+  const unfenced = trimmed.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const start = unfenced.indexOf("{"); const end = unfenced.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("مدل خروجی JSON معتبر برنگرداند.");
+  return JSON.parse(unfenced.slice(start, end + 1));
+}
+function assertScenarioShape(value: unknown): ScenarioDocument {
+  if (!value || typeof value !== "object") throw new Error("ساختار سناریو نامعتبر است.");
+  const doc = value as ScenarioDocument;
+  if (doc.schemaVersion !== 1 || !Array.isArray(doc.beats) || !doc.voice || !Array.isArray(doc.editorialNotes) || !Array.isArray(doc.factualGuardrails)) {
+    throw new Error("ساختار خروجی مدل با قرارداد سناریوی NOVA سازگار نیست.");
+  }
+  return doc;
+}
+export async function generateScenarioWithLLM(brief: ScenarioBrief, config: ScenarioModelConfig): Promise<ScenarioDocument> {
+  if (!config.apiKey) throw new Error("کلید مدل زبانی تنظیم نشده است.");
+  if (!config.model) throw new Error("شناسه مدل زبانی تنظیم نشده است.");
+  const endpoint = (config.baseUrl ?? "https://api.openai.com/v1").replace(/\/$/, "") + "/chat/completions";
+  const system = [
+    "You are NOVA, a senior creative director and Persian-Iranian short-form motion-graphics scriptwriter.",
+    "Return ONLY one valid JSON object matching ScenarioDocument schemaVersion 1. No markdown.",
+    "Write audience-facing text in natural contemporary Iranian Persian (fa-IR), never Dari/Afghan phrasing or literal translated Persian.",
+    "Avoid generic filler, repeated hooks, empty motivational claims, template-like card scenes, and lists disguised as storytelling.",
+    "Every beat needs a specific visual idea, tangible metaphor, subject action, camera movement, motivated transition and sound cue.",
+    "Mix at least three relevant visual styles across the whole video; style changes must be motivated and art direction coherent.",
+    "Narration must sound spoken by a native Iranian presenter: short natural sentences, varied rhythm, no stiff bookish language.",
+    "Never invent statistics, research, quotes, or facts. Use only supplied keyPoints/sourceFacts; flag missing evidence for review.",
+    "Use exactly six roles in order: hook, problem, insight, demonstration, takeaway, cta. Times contiguous and sum exactly to duration.",
+    "No background music by default. Specify restrained sound effects tied to visible actions.",
+    "Document keys: schemaVersion,title,topic,format,audience,objective,durationSeconds,creativePremise,voice,beats,editorialNotes,factualGuardrails.",
+    "Beat keys: id,role,startSecond,durationSeconds,purpose,narration,visualConcept,subjectAction,camera,visualStyles,transitionOut,soundDesign,onScreenText.",
+    "Voice: language fa-IR, accent iranian-persian, delivery conversational|energetic|calm|serious, pace measured|natural|brisk, notes array.",
+    "Allowed styles: kinetic-type, flat-illustration, ui-motion, isometric-infographic, paper-cutout, cinematic-metaphor, geometric-motion."
+  ].join("\n");
+  const user = {task:"Create an original production-ready motion-graphics scenario. Think of a surprising visual premise before writing; avoid generic advice.",brief,outputConstraints:{schemaVersion:1,durationSeconds:Math.max(20,Math.min(90,Math.round(brief.durationSeconds??45))),requiredBeatRoles:["hook","problem","insight","demonstration","takeaway","cta"],audienceLanguage:"natural Iranian Persian",factsPolicy:"No unsupported factual claims"}};
+  const response = await fetch(endpoint,{method:"POST",headers:{"Authorization":"Bearer "+config.apiKey,"Content-Type":"application/json"},body:JSON.stringify({model:config.model,temperature:config.temperature??0.85,response_format:{type:"json_object"},messages:[{role:"system",content:system},{role:"user",content:JSON.stringify(user)}]})});
+  if (!response.ok) throw new Error("درخواست مدل سناریونویس ناموفق بود ("+response.status+"): "+(await response.text()).slice(0,500));
+  const payload = await response.json() as {choices?:Array<{message?:{content?:string|null}}>} ;
+  const content = payload.choices?.[0]?.message?.content;
+  if (!content) throw new Error("مدل متن سناریو را برنگرداند.");
+  const scenario = assertScenarioShape(extractJson(content));
+  const errors = validateScenario(scenario);
+  if (errors.length) throw new Error("سناریوی تولیدشده از کنترل کیفیت عبور نکرد: "+errors.join(" | "));
+  return scenario;
+}
