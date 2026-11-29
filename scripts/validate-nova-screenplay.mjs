@@ -43,6 +43,7 @@ for (const [si, scene] of (doc.scenes ?? []).entries()) {
   need(scene.transitionIn === undefined || supportedTransitions.has(scene.transitionIn), at + ".transitionIn", "unsupported transition type");
   need(["day", "morning", "afternoon", "sunset", "night"].includes(scene.timeOfDay), at + ".timeOfDay", "use a supported time-of-day label");
   need(Array.isArray(scene.cast) && scene.cast.length > 0, at, "scene cast is required");
+  const sceneCast = new Set(scene.cast ?? []);
   for (const actor of scene.cast ?? []) need(cast.has(actor), at + ".cast", `unknown actor "${actor}"`);
   need(scene.camera?.opening && Array.isArray(scene.camera?.coverage), at + ".camera", "opening and coverage are required");
   need(supportedFramings.has(scene.camera?.opening), at + ".camera.opening", "unsupported opening framing");
