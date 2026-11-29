@@ -48,7 +48,7 @@ export const SceneVisual:React.FC<{scene:VisualScene;index:number}> = ({scene,in
    <Label color={p}>NOVA · MINDORA</Label><div style={{width:12,height:12,borderRadius:20,background:p,boxShadow:`0 0 24px ${p}`}}/>
   </div>
   <div style={{position:"absolute",top:270,left:80,right:80,transform:`translateY(${(1-enter)*35}px)`,opacity:enter}}>
-   <Label color={p}>{["ورود به برج مراقبت","ترافیکِ شب امتحان","روش درست مرور","عملیات فرود","پایان شیفت","اقدام بعدی"][index]}</Label>
+   <Label color={p}>{{hook:"شروع ماجرا",problem:"چالش اصلی",insight:"نکته کلیدی",demonstration:"راهکار عملی",takeaway:"جمع‌بندی",cta:"قدم بعدی"}[scene.role]}</Label>
    <div style={{marginTop:24}}><Heading size={index===0?68:58}>{scene.onScreenText[0]??scene.semanticAnchor}</Heading></div>
   </div>
   {isTower&&<div style={{position:"absolute",left:190,top:650,width:700,height:700,opacity:.95,transform:`scale(${.88+enter*.12})`}}><Radar accent={p}/></div>}
@@ -76,7 +76,7 @@ export const SceneVisual:React.FC<{scene:VisualScene;index:number}> = ({scene,in
     <svg viewBox="0 0 500 300" width="500"><Plane x={250} y={150} color="#ffc777" scale={1.8}/></svg>
    </div>}
   <div style={{position:"absolute",bottom:170,left:90,right:90,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-   <div style={{fontFamily:font,color:"#b8cbd2",fontSize:22}}>برج مراقبتِ شب امتحان</div>
+   <div dir="rtl" style={{fontFamily:font,color:"#b8cbd2",fontSize:22}}>{scene.semanticAnchor}</div>
    <div style={{width:100,height:4,background:p,borderRadius:5,opacity:.8}}/>
   </div>
  </AbsoluteFill>;
