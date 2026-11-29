@@ -119,3 +119,10 @@ Added an independent deterministic articulated rig foundation:
 - The rig uses local coordinates and deterministic frame sampling so later shots can replay identically and characters can interact with props.
 
 Next integration gate: run the repository TypeScript check and Remotion bundle preflight, then create a dedicated rig test composition with two actors and a prop interaction before replacing the current prototype. Visual review is required before accepting the art direction.
+
+
+### Rig test composition
+
+- Added `src/episode/NovaRigTest.tsx`, a separate 6-second test scene with two independently sampled characters, gait entry/exit, facial expression changes, a glowing prop and a reach interaction using two-bone IK.
+- Registered it in `src/Root.tsx` as `NovaRigTest`. The production `NovaEpisode` composition and its existing render command remain unchanged.
+- This test composition is a technical integration checkpoint, not yet approved as the final visual style. The next required check is a successful TypeScript/Remotion preflight and visual inspection of the rendered test.
