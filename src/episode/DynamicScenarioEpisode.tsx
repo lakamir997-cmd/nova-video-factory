@@ -4,6 +4,7 @@ import {createVisualDirection} from "../engine/visual-director";
 import type {ScenarioDocument} from "../engine/scenario/types";
 import {SceneVisual} from "./VisualDirectorEpisode";
 import {examNightScenario} from "./fixtures/examNightScenario";
+import {SemanticActionVisual} from "./SemanticActionVisual";
 
 export type DynamicScenarioProps = {scenario: ScenarioDocument};
 export const dynamicScenarioDefaultProps: DynamicScenarioProps = {scenario: examNightScenario};
@@ -22,7 +23,10 @@ export const DynamicScenarioEpisode: React.FC<DynamicScenarioProps> = ({scenario
           from={scene.startSecond * direction.fps}
           durationInFrames={scene.durationSeconds * direction.fps}
         >
-          <SceneVisual scene={scene} index={index}/>
+          <>
+            <SceneVisual scene={scene} index={index}/>
+            <SemanticActionVisual scene={scene}/>
+          </>
         </Sequence>
       ))}
     </AbsoluteFill>
