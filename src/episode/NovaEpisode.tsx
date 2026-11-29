@@ -37,7 +37,7 @@ const Character: React.FC<{frame: number; fps: number}> = ({frame, fps}) => {
         {/* reaching arm, articulated */}
         <g transform={`rotate(${-12 - armReach * 50} 54 -198)`}>
           <path d="M54 -198 Q91 -177 102 -139 L${108 + armReach * 76} ${-118 - armReach * 60}` fill="none" stroke="#263b55" strokeWidth="32" strokeLinecap="round" />
-          <path d="M${108 + armReach * 76} ${-118 - armReach * 60} l17 -8 q12 4 9 17 l-18 12 q-12 0 -15 -11Z" fill="#f2eee8" stroke="#172638" strokeWidth="6" />
+          <path d={`M${108 + armReach * 76} ${-118 - armReach * 60} l17 -8 q12 4 9 17 l-18 12 q-12 0 -15 -11Z`} fill="#f2eee8" stroke="#172638" strokeWidth="6" />
         </g>
         {/* neck and head */}
         <path d="M-19 -247 L-18 -224 Q0 -208 18 -224 L19 -247" fill="#e8c7aa" />
