@@ -67,6 +67,7 @@ function actionsFor(beat, scene) {
     else if (a.action === "freeze") out.push({ do: "pose", who: a.actor, pose: "idle", at });
     else if (a.action === "highFive" && a.target) out.push({ do: "highFive", who: a.actor, with: a.target, at });
     else if (a.action === "shove" && a.target) out.push({ do: "shove", who: a.actor, target: a.target, at, distance: 0.1 });
+    else throw new Error(`Unsupported screenplay action "${a.action}" in beat ${beat.id}; refusing to silently omit it.`);
   });
   const focusActor = ["milo", "june"].includes(beat.focus) ? beat.focus : raw.find(a => ["milo", "june"].includes(a.actor))?.actor ?? beat.dialogue?.speaker;
   const p = beat.performance ?? {};
@@ -91,7 +92,7 @@ function shotFor(scene, beat, index) {
     : (cast.length > 1 ? "two" : "medium");
   const result = { framing: ["close", "medium", "extreme"].includes(framing) && focus && cast.includes(focus) ? framing : (framing === "two" && cast.length > 1 ? "two" : "wide"), cut: true };
   if (["close", "medium", "extreme"].includes(result.framing) && focus && cast.includes(focus)) result.on = focus;
-  if (beat.camera?.punchIn && focus && cast.includes(focus)) result.punchIn = { on: focus, at: anchor(beat.camera.punchInAtMs ?? 450) };
+  if (beat.camera?.punchIn && focus) result.punchIn = { on: focus, at: anchor(beat.camera.punchInAtMs ?? 450) };
   if (beat.camera?.shake) result.shake = { at: anchor(beat.camera.shakeAtMs ?? 0), durationMs: beat.camera.shakeDurationMs ?? 300, intensity: beat.camera.shake };
   return result;
 }
@@ -108,7 +109,11 @@ const doc = {
   style: "classic",
   coldOpen: "none",
   scenes: source.scenes.map((scene, index) => {
-    const place = settingMap[scene.location] ?? settingMap.kitchen;
+    const place = settingMap[scene.location];
+    if (!place) throw new Error(`Unsupported location "${scene.location}" in scene ${scene.id}; add an explicit StickStage set mapping instead of falling back to kitchen.`);
+    if (scene.transitionIn && !(scene.transitionIn in transitionMap)) throw new Error(`Unsupported transition "${scene.transitionIn}" in scene ${scene.id}.`);
+    if (scene.ambience?.length) console.warn(`NOVA warning: scene ${scene.id} requests ambience [${scene.ambience.join(", ")}], but the current StickStage adapter has no ambience-bed adapter; these cues are not rendered.`);
+    if (scene.camera?.movement) console.warn(`NOVA warning: scene ${scene.id} camera movement "${scene.camera.movement}" is descriptive only; native camera movement is not compiled yet.`);
     return {
       id: scene.id,
       place: { ...place, time: scene.timeOfDay === "night" ? "night" : scene.timeOfDay === "sunset" ? "sunset" : "day", seed: scene.setSeed ?? source.episode.seed + index * 7919, look: scene.look ?? "pastel" },
@@ -122,7 +127,11 @@ const doc = {
         punchline: beat.id === lastSpokenId,
         shot: shotFor(scene, beat, beatIndex),
         actions: actionsFor(beat, scene),
-        sfx: (beat.audio?.sfx ?? []).flatMap(cue => sfxMap[cue.id] ? [{ id: sfxMap[cue.id], at: anchor(cue.atMs ?? 0), volume: cue.id === "tiny-fail-sting" ? 0.55 : 0.42 }] : [])
+        sfx: (beat.audio?.sfx ?? []).map(cue => {
+          const id = sfxMap[cue.id];
+          if (!id) throw new Error(`Unsupported SFX cue "${cue.id}" in beat ${beat.id}; refusing to silently omit it.`);
+          return { id, at: anchor(cue.atMs ?? 0), volume: cue.id === "tiny-fail-sting" ? 0.55 : 0.42 };
+        })
       }))
     };
   })
