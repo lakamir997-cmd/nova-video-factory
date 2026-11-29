@@ -11,6 +11,11 @@ on:
       - "scripts/validate-nova-screenplay.mjs"
       - "scripts/compile-nova-screenplay.mjs"
       - "scripts/generate-stickstage-voice.mjs"
+      - "scripts/generate-elevenlabs.mjs"
+      - "scripts/generate-sfx.mjs"
+      - "src/**"
+      - "package.json"
+      - "tsconfig.json"
 
 permissions:
   contents: read
@@ -23,8 +28,25 @@ jobs:
       - name: Checkout NOVA migration branch
         uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install NOVA project dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck NOVA-owned engine
+        run: npm run typecheck
+
+      - name: Validate NOVA episode data
+        run: npm run validate:episodes
+
       - name: Validate NOVA screenplay contract
-        run: node scripts/validate-nova-screenplay.mjs episodes/nova-demo.screenplay.json
+        run: npm run validate:nova
+
+      - name: Verify NOVA Remotion compositions
+        run: npx remotion compositions src/index.ts
 
       - name: Checkout pinned StickStage source
         uses: actions/checkout@v4
@@ -32,11 +54,6 @@ jobs:
           repository: tamtree-ai/stick-stage
           ref: 0adcd765c9ac6eb048b7ff60072a0f1284f93f7a
           path: vendor/stick-stage
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
 
       - name: Enable pnpm
         run: corepack enable
