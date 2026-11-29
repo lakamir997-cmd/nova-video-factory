@@ -24,6 +24,12 @@ const settingMap = {
 const transitionMap = { opening: undefined, "motivated-location-change": "slide", "match-cut": "cut" };
 const sfxMap = { "cup-tap": "clack", "small-reveal-whoosh": "whoosh", "ceramic-tick": "click", "tiny-fail-sting": "buzzer" };
 const anchor = ms => ({ ms: Math.max(0, Math.round(ms)) });
+const propMap = { "empty-cup": "cup", cup: "cup", "coffee-cup": "cup" };
+function propFor(action, beat) {
+  const prop = action.prop ?? propMap[action.target];
+  if (!prop) throw new Error(`No StickStage prop mapping for "${action.target ?? action.prop ?? "unspecified"}" in beat ${beat.id}.`);
+  return prop;
+}
 
 function actionsFor(beat, scene) {
   const out = [];
@@ -47,17 +53,22 @@ function actionsFor(beat, scene) {
     else if (a.action === "sit") out.push({ do: "sit", who: a.actor, at });
     else if (a.action === "stand") out.push({ do: "stand", who: a.actor, at });
     else if (a.action === "drop") out.push({ do: "drop", who: a.actor, hand: "R", at });
-    else if (a.action === "pickUp") out.push({ do: "hold", who: a.actor, prop: "cup", hand: "R", at });
+    else if (a.action === "pickUp") out.push({ do: "hold", who: a.actor, prop: propFor(a, beat), hand: "R", at });
     else if (a.action === "take") {
       const giver = raw.find(x => x.action === "offer" && x.target === a.target) ?? { actor: a.actor === "june" ? "milo" : "june" };
       out.push({ do: "putAway", who: giver.actor, hand: "R", at });
-      out.push({ do: "hold", who: a.actor, prop: "cup", hand: "R", at });
-    } else if (a.action === "offer") out.push({ do: "hold", who: a.actor, prop: "cup", hand: "R", at });
+      out.push({ do: "hold", who: a.actor, prop: propFor(a, beat), hand: "R", at });
+    } else if (a.action === "offer") {
+      out.push({ do: "hold", who: a.actor, prop: propFor(a, beat), hand: "R", at });
+      out.push({ do: "pose", who: a.actor, pose: "hold-out", at, durationFrames: 12 });
+    }
     else if (a.action === "inspect") out.push({ do: "look", who: a.actor, to: { x: 0.5, y: 0.56 }, at });
     else if (a.action === "hand-back") {
       out.push({ do: "putAway", who: a.actor, hand: "R", at });
-      const receiver = raw.find(x => x.action === "freeze")?.actor;
-      if (receiver) out.push({ do: "hold", who: receiver, prop: "cup", hand: "R", at });
+      const receiver = a.receiver ?? raw.find(x => x.action === "freeze" && x.actor !== a.actor)?.actor;
+      if (!receiver || !scene.cast.includes(receiver) || receiver === a.actor)
+        throw new Error(`hand-back in beat ${beat.id} needs a different in-scene receiver (set receiver).`);
+      out.push({ do: "hold", who: receiver, prop: propFor(a, beat), hand: "R", at });
     } else if (a.action === "gesture") out.push({ do: "pose", who: a.actor, pose: "hold-out", at, durationFrames: 10 });
     else if (a.action === "cross-arms") out.push({ do: "pose", who: a.actor, pose: "arms-crossed", at, durationFrames: 10 });
     else if (a.action === "stop-short") {

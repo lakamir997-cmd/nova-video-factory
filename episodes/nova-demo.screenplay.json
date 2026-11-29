@@ -359,6 +359,7 @@
                 "actor": "june",
                 "action": "hand-back",
                 "target": "empty-cup",
+                "receiver": "milo",
                 "atMs": 396
               },
               {

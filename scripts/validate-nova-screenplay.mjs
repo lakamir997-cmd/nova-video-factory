@@ -75,6 +75,10 @@ for (const [si, scene] of (doc.scenes ?? []).entries()) {
     for (const [ai, action] of (beat.performance?.actions ?? []).entries()) {
       need(supportedActions.has(action.action), `${p}.performance.actions[${ai}].action`, `unsupported action "${action.action}"`);
       need(sceneCast.has(action.actor), `${p}.performance.actions[${ai}].actor`, `actor "${action.actor}" is not present in this scene`);
+      if (action.receiver !== undefined) {
+        need(sceneCast.has(action.receiver), `${p}.performance.actions[${ai}].receiver`, `receiver "${action.receiver}" is not present in this scene`);
+        need(action.receiver !== action.actor, `${p}.performance.actions[${ai}].receiver`, "receiver must differ from the acting character");
+      }
       actionKinds.add(action.action);
       need(Number.isFinite(action.atMs ?? 0) && (action.atMs ?? 0) >= 0 && (action.atMs ?? 0) <= beat.durationMs, `${p}.performance.actions[${ai}].atMs`, "action anchor must fall inside its beat");
     }
