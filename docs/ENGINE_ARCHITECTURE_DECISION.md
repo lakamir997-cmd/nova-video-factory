@@ -107,3 +107,15 @@ This document is an architecture and source audit, not a claim that StickStage h
 
 ## Reference revision pin
 The StickStage source audit above was performed against upstream `main` at commit `0adcd765c9ac6eb048b7ff60072a0f1284f93f7a` (retrieved 2026-11-29). Re-check upstream changes deliberately; do not track an unpinned moving branch as a build dependency.
+
+
+## Character rig implementation progress — 2026-11-29 (second pass)
+
+Added an independent deterministic articulated rig foundation:
+
+- `src/engine/character/rig.ts`: two-arm/two-leg joint model, configurable proportions, gait sampling, reach-target blending through two-bone IK, facing direction and six facial-expression parameter sets.
+- `src/engine/character/CharacterRig.tsx`: reusable SVG actor renderer driven by rig joint data. It is a first renderer component, not yet the final art direction.
+- The rig is intentionally separate from `NovaEpisode.tsx`; it has not yet replaced the existing prototype character or been connected to episode JSON.
+- The rig uses local coordinates and deterministic frame sampling so later shots can replay identically and characters can interact with props.
+
+Next integration gate: run the repository TypeScript check and Remotion bundle preflight, then create a dedicated rig test composition with two actors and a prop interaction before replacing the current prototype. Visual review is required before accepting the art direction.
