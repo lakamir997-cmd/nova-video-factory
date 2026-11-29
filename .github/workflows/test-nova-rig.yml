@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - 'src/engine/**'
-      - 'src/episode/NovaRigTest.tsx'
+      - 'src/episode/**'
       - 'src/Root.tsx'
       - 'package.json'
       - 'tsconfig.json'
@@ -38,12 +38,12 @@ jobs:
         run: npm run validate:episodes
       - name: Verify Remotion compositions
         run: npx remotion compositions src/index.ts
-      - name: Render two-character rig test
-        run: npx remotion render src/index.ts NovaRigTest out/nova-rig-test.mp4
-      - name: Upload rig test video
+      - name: Render cinematic quality gate
+        run: npx remotion render src/index.ts NovaCinematicGate out/nova-cinematic-gate.mp4
+      - name: Upload cinematic quality gate
         uses: actions/upload-artifact@v4
         with:
-          name: nova-rig-test-${{ github.run_number }}
-          path: out/nova-rig-test.mp4
+          name: nova-cinematic-gate-${{ github.run_number }}
+          path: out/nova-cinematic-gate.mp4
           if-no-files-found: error
           retention-days: 7
