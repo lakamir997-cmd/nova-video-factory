@@ -103,3 +103,7 @@ This document is an architecture and source audit, not a claim that StickStage h
 - Added `scripts/validate-episodes.mjs` and `npm run validate:episodes`: checks episode JSON structure and NOVA's audio/text constraints.
 - Updated the render workflow to run typecheck, episode validation and a Remotion composition/bundle preflight before calling ElevenLabs. This should catch code/data/bundle failures before audio generation, but the workflow itself still needs a successful run to prove the checks pass in CI.
 - The existing `NovaEpisode.tsx` remains the current prototype and fallback. Do not claim the new rig, JSON episode or facial/lip-sync system is integrated until a later migration and render review.
+
+
+## Reference revision pin
+The StickStage source audit above was performed against upstream `main` at commit `0adcd765c9ac6eb048b7ff60072a0f1284f93f7a` (retrieved 2026-11-29). Re-check upstream changes deliberately; do not track an unpinned moving branch as a build dependency.
