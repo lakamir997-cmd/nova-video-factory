@@ -22,7 +22,11 @@ need(Array.isArray(doc.scenes) && doc.scenes.length > 0, "scenes", "at least one
 const cast = new Set((doc.cast ?? []).map(x => x.id));
 unique((doc.cast ?? []).map(x => x.id), "cast");
 unique((doc.scenes ?? []).map(x => x.id), "scenes");
-const beatIds = [];\nconst locationIds = new Set();\nconst shotKinds = new Set();\nconst actionKinds = new Set();\nconst actionSequenceKeys = new Set();
+const beatIds = [];
+const locationIds = new Set();
+const shotKinds = new Set();
+const actionKinds = new Set();
+const actionSequenceKeys = new Set();
 for (const [si, scene] of (doc.scenes ?? []).entries()) {
   const at = `scenes[${si}]`;
   need(scene.id && scene.purpose, at, "id and narrative purpose are required");
