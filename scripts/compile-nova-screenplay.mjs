@@ -41,7 +41,7 @@ function actionsFor(beat) {
     else if (a.action === "pickUp") actions.push({ do: "hold", who: a.actor, prop: "cup", hand: "R", at });
     else if (a.action === "take") {
       // A hand-off is a state change for both actors, not two unrelated cup poses.
-      const giver = raw.find(x => x.action === "offer" && x.target === a.target);
+      const giver = raw.find(x => x.action === "offer" && x.target === a.target) ?? { actor: a.actor === "june" ? "milo" : "june" };
       if (giver) actions.push({ do: "putAway", who: giver.actor, hand: "R", at });
       actions.push({ do: "hold", who: a.actor, prop: "cup", hand: "R", at });
     } else if (a.action === "offer") actions.push({ do: "hold", who: a.actor, prop: "cup", hand: "R", at });
