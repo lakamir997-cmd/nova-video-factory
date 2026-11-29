@@ -145,7 +145,7 @@ export const sampleCharacterRig = (
       root, neck, head, shoulderL, elbowL, handL, shoulderR, elbowR, handR,
       hipL, kneeL, footL, hipR, kneeR, footR,
     },
-    bodyBob, gait: gaitSample, expression, facing,
+    bodyBob, gait: gaitSample, expression: finalExpression, facing,
   };
 };
 
