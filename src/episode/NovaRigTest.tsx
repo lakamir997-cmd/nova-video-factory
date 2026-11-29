@@ -15,6 +15,8 @@ export const NovaRigTest: React.FC = () => {
     root: { x: 300 + interpolate(frame, [0, 45], [0, 65], clampRange), y: 1450 },
     gait: frame < 45 ? "walk" : undefined,
     gaitFade: frame < 45 ? 1 : 0,
+    action: frame < 45 ? "walk" : "reach",
+    actionProgress: interpolate(frame, [45, 105], [0, 1], clampRange),
     facing: "right",
     expression: frame < 70 ? "worried" : "surprised",
     reachTarget: { x: 470, y: 1300 },
@@ -25,6 +27,8 @@ export const NovaRigTest: React.FC = () => {
     fps: 30,
     root: { x: 790, y: 1450 },
     facing: "left",
+    action: "react",
+    actionProgress: interpolate(frame, [55, 100], [0, 1], clampRange),
     expression: frame < 80 ? "neutral" : "surprised",
     phaseOffset: 0.5,
   });
