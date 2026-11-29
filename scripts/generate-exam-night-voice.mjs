@@ -1,9 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {promisify} from 'node:util';
-import {execFile} from 'node:child_process';
-
-const run = promisify(execFile);
 const apiKey = process.env.ELEVENLABS_API_KEY;
 const voiceId = process.env.ELEVENLABS_VOICE_ID;
 if (!apiKey || !voiceId) throw new Error('Missing ELEVENLABS_API_KEY secret or ELEVENLABS_VOICE_ID variable.');
@@ -28,7 +24,5 @@ if (!response.ok) throw new Error(`ElevenLabs error ${response.status}: ${await 
 const dir=path.resolve('public/audio');
 fs.mkdirSync(dir,{recursive:true});
 const mp3=path.join(dir,'exam-night-voice.mp3');
-const wav=path.join(dir,'exam-night-voice.wav');
 fs.writeFileSync(mp3,Buffer.from(await response.arrayBuffer()));
-await run('ffmpeg',['-y','-i',mp3,'-ar','44100','-ac','2',wav]);
-console.log('Persian narration generated and converted:',wav);
+console.log('Persian narration generated:',mp3);
