@@ -45,7 +45,8 @@ function artDirection(scenario: VisualDirectorInput["scenario"], characterId: st
 }
 
 function compileScene(beat: ScenarioBeat, previous?: ScenarioBeat, characterId="nova-main", environmentId="story-world"): VisualScene {
-  const [style,...supportingStyles] = beat.visualStyles;
+  const style = beat.visualStyles[0] ?? "flat-illustration";
+  const supportingStyles = beat.visualStyles.slice(1);
   return {
     id:beat.id,role:beat.role,startSecond:beat.startSecond,durationSeconds:beat.durationSeconds,
     style,supportingStyles,environmentId,subjectId:characterId,
