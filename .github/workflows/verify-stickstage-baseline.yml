@@ -9,6 +9,7 @@ on:
       - ".github/workflows/verify-stickstage-baseline.yml"
       - "episodes/**"
       - "scripts/validate-nova-screenplay.mjs"
+      - "scripts/compile-nova-screenplay.mjs"
 
 permissions:
   contents: read
@@ -42,6 +43,13 @@ jobs:
       - name: Install StickStage dependencies
         working-directory: vendor/stick-stage
         run: pnpm install --frozen-lockfile
+
+      - name: Compile NOVA screenplay into native StickStage skit
+        run: node scripts/compile-nova-screenplay.mjs episodes/nova-demo.screenplay.json vendor/stick-stage/public/skits/nova-demo/skit.json
+
+      - name: Validate native StickStage skit with upstream compiler
+        working-directory: vendor/stick-stage
+        run: pnpm compile nova-demo
 
       - name: Typecheck upstream engine
         working-directory: vendor/stick-stage
