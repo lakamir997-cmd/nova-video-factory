@@ -192,7 +192,7 @@
                 "atMs": 1550
               }
             ],
-            "pose": "focused",
+            "pose": "inspect",
             "expression": "focused",
             "gaze": "milo"
           },
