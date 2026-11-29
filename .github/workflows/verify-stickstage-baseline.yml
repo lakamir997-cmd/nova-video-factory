@@ -79,14 +79,14 @@ jobs:
         working-directory: vendor/stick-stage
         run: pnpm exec remotion compositions src/app/index.ts
 
-      - name: Render StickStage baseline
+      - name: Render NOVA demo with StickStage
         working-directory: vendor/stick-stage
-        run: pnpm exec remotion render src/app/index.ts Skit out/stickstage-baseline.mp4 --frames=0-149
+        run: pnpm exec remotion render src/app/index.ts Skit out/nova-demo.mp4 --props='{"skit":"nova-demo","showLabels":false}'
 
-      - name: Upload baseline video
+      - name: Upload NOVA demo video
         uses: actions/upload-artifact@v4
         with:
-          name: stickstage-baseline-${{ github.run_number }}
-          path: vendor/stick-stage/out/stickstage-baseline.mp4
+          name: nova-demo-${{ github.run_number }}
+          path: vendor/stick-stage/out/nova-demo.mp4
           if-no-files-found: error
           retention-days: 7
