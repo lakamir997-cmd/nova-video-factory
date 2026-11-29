@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "validate:episodes": "node scripts/validate-episodes.mjs",
     "scenario:generate": "tsx scripts/generate-scenario.ts",
-    "validate:visual-director": "tsx scripts/validate-visual-director.ts"
+    "validate:visual-director": "tsx scripts/validate-visual-director.ts",
+    "validate:visual-renderer": "tsx scripts/validate-visual-renderer.ts",
+    "render:visual-director:smoke": "remotion render src/index.ts VisualDirectorExamNight /tmp/nova-visual-director-smoke.mp4 --frames=0-149"
   },
   "dependencies": {
     "@remotion/cli": "4.0.332",
