@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - "src/engine/scenario/**"
+      - "src/engine/visual-director/**"
+      - "scripts/validate-visual-director.ts"
       - "docs/SCENARIO_WRITER_ENGINE.md"
       - ".github/workflows/scenario-engine-check.yml"
       - ".github/workflows/generate-scenario.yml"
@@ -19,3 +21,4 @@ jobs:
       - run: npm install
       - run: npm run typecheck
       - run: npm run validate:episodes
+      - run: npm run validate:visual-director
