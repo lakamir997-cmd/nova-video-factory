@@ -8,7 +8,8 @@
     "render": "remotion render src/index.ts NovaEpisode out/nova-episode.mp4",
     "typecheck": "tsc --noEmit",
     "validate:episodes": "node scripts/validate-episodes.mjs",
-    "scenario:generate": "tsx scripts/generate-scenario.ts"
+    "scenario:generate": "tsx scripts/generate-scenario.ts",
+    "validate:visual-director": "tsx scripts/validate-visual-director.ts"
   },
   "dependencies": {
     "@remotion/cli": "4.0.332",
