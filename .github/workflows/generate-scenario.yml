@@ -1,0 +1,88 @@
+name: Generate NOVA scenario
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Video topic
+        required: true
+        type: string
+      audience:
+        description: Target audience
+        required: true
+        default: "مخاطب عمومی فارسی‌زبان"
+        type: string
+      duration:
+        description: Duration in seconds (20-90)
+        required: true
+        default: "45"
+        type: string
+      key_points:
+        description: Verified key points, one per line
+        required: false
+        type: string
+      tone:
+        description: Narration tone
+        required: true
+        default: "friendly"
+        type: choice
+        options:
+          - friendly
+          - energetic
+          - serious
+          - warm
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build scenario brief
+        env:
+          TOPIC: ${{ inputs.topic }}
+          AUDIENCE: ${{ inputs.audience }}
+          DURATION: ${{ inputs.duration }}
+          KEY_POINTS: ${{ inputs.key_points }}
+          TONE: ${{ inputs.tone }}
+        run: |
+          mkdir -p input out
+          node --input-type=module <<'NODE'
+          import {writeFileSync} from 'node:fs';
+          const points = (process.env.KEY_POINTS || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+          const brief = {
+            topic: process.env.TOPIC,
+            audience: process.env.AUDIENCE,
+            audienceLevel: 'general',
+            objective: 'Create a useful, engaging motion-graphics video for the specified audience.',
+            format: 'educational',
+            durationSeconds: Number(process.env.DURATION || 45),
+            keyPoints: points,
+            tone: process.env.TONE || 'friendly',
+            sourceFacts: []
+          };
+          writeFileSync('input/scenario-brief.json', JSON.stringify(brief, null, 2));
+          NODE
+      - name: Generate and validate scenario
+        env:
+          NOVA_LLM_API_KEY: ${{ secrets.NOVA_LLM_API_KEY }}
+          NOVA_LLM_MODEL: ${{ vars.NOVA_LLM_MODEL }}
+          NOVA_LLM_BASE_URL: ${{ vars.NOVA_LLM_BASE_URL }}
+        run: npm run scenario:generate -- input/scenario-brief.json out/scenario.json
+      - name: Upload scenario JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-scenario-${{ github.run_number }}
+          path: out/scenario.json
+          if-no-files-found: error
+          retention-days: 14
