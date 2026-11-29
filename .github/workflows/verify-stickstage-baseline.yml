@@ -10,6 +10,7 @@ on:
       - "episodes/**"
       - "scripts/validate-nova-screenplay.mjs"
       - "scripts/compile-nova-screenplay.mjs"
+      - "scripts/generate-stickstage-voice.mjs"
 
 permissions:
   contents: read
@@ -47,9 +48,20 @@ jobs:
       - name: Compile NOVA screenplay into native StickStage skit
         run: node scripts/compile-nova-screenplay.mjs episodes/nova-demo.screenplay.json vendor/stick-stage/public/skits/nova-demo/skit.json
 
+      - name: Generate Persian dialogue with ElevenLabs
+        run: node scripts/generate-stickstage-voice.mjs
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_MODEL_ID: eleven_v3
+
       - name: Validate native StickStage skit with upstream compiler
         working-directory: vendor/stick-stage
         run: pnpm compile nova-demo
+
+      - name: Prepare dialogue audio and lip-sync metadata
+        working-directory: vendor/stick-stage
+        run: pnpm prep nova-demo
 
       - name: Typecheck upstream engine
         working-directory: vendor/stick-stage
