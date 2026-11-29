@@ -153,7 +153,7 @@ export const ExamNightMotion:React.FC=()=>{
  const fade=interpolate(f,[0,12,1338,1349],[0,1,1,0],clamp);
  return <AbsoluteFill style={{background:C.bg,opacity:fade,overflow:'hidden'}}>
   {scenes.map(({from,duration,component:Comp},i)=><Sequence key={i} from={from} durationInFrames={duration}><Comp/></Sequence>)}
-  <Audio src={staticFile('audio/exam-night-voice.wav')} volume={1}/>
+  <Audio src={staticFile('audio/exam-night-voice.mp3')} volume={1}/>
   <div style={{position:'absolute',top:55,left:70,right:70,display:'flex',justifyContent:'space-between',opacity:.55}}>
    <div style={{fontFamily:fa,fontSize:20,color:'#d9e7eb',fontWeight:800}}>MINDORA</div>
    <div style={{width:140,height:4,background:'rgba(255,255,255,.2)',borderRadius:5,overflow:'hidden'}}><div style={{height:'100%',width:`${f/1350*100}%`,background:C.mint}}/></div>
