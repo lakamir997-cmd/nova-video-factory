@@ -91,7 +91,8 @@ export const sampleGait = (
   phaseOffset = 0,
 ): GaitSample => {
   const config = GAIT_CONFIG[kind];
-  const timeScaledFrame = frame * (fps > 0 ? 30 / fps : 1);\n  const phase = ((timeScaledFrame / config.cycleFrames + phaseOffset) % 1) * Math.PI * 2;
+  const timeScaledFrame = frame * (fps > 0 ? 30 / fps : 1);
+  const phase = ((timeScaledFrame / config.cycleFrames + phaseOffset) % 1) * Math.PI * 2;
   const amount = clamp(fade);
   const swing = Math.sin(phase) * amount;
   const liftL = Math.max(0, Math.sin(phase + Math.PI / 2)) * amount;
