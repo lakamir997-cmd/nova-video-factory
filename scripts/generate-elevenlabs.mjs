@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const apiKey = process.env.ELEVENLABS_API_KEY;
 const voiceId = process.env.ELEVENLABS_VOICE_ID;
-const modelId = process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2';
+const modelId = process.env.ELEVENLABS_MODEL_ID || 'eleven_v3';
 if (!apiKey) throw new Error('Missing ELEVENLABS_API_KEY GitHub secret.');
 if (!voiceId) throw new Error('Missing ELEVENLABS_VOICE_ID GitHub variable.');
 
@@ -14,6 +14,7 @@ const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voic
   body: JSON.stringify({
     text,
     model_id: modelId,
+    language_code: 'fa',
     voice_settings: {stability: 0.48, similarity_boost: 0.78, style: 0.25, use_speaker_boost: true}
   })
 });
