@@ -5,11 +5,12 @@ import type {ScenarioDocument} from "../engine/scenario/types";
 import {SceneVisual} from "./VisualDirectorEpisode";
 import {examNightScenario} from "./fixtures/examNightScenario";
 import {SemanticActionVisual} from "./SemanticActionVisual";
+import type {AlignedWord} from "../engine/narration-sync/timeline";
 
-export type DynamicScenarioProps = {scenario: ScenarioDocument};
+export type DynamicScenarioProps = {scenario: ScenarioDocument; narrationAlignment?: Record<string, AlignedWord[]>};
 export const dynamicScenarioDefaultProps: DynamicScenarioProps = {scenario: examNightScenario};
 
-export const DynamicScenarioEpisode: React.FC<DynamicScenarioProps> = ({scenario}) => {
+export const DynamicScenarioEpisode: React.FC<DynamicScenarioProps> = ({scenario, narrationAlignment}) => {
   const direction = createVisualDirection({
     scenario,
     characterId: "nova-main-character",
@@ -25,7 +26,7 @@ export const DynamicScenarioEpisode: React.FC<DynamicScenarioProps> = ({scenario
         >
           <>
             <SceneVisual scene={scene} index={index}/>
-            <SemanticActionVisual scene={scene}/>
+            <SemanticActionVisual scene={scene} alignedWords={narrationAlignment?.[scene.id]}/>
           </>
         </Sequence>
       ))}

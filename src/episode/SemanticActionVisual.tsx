@@ -1,7 +1,7 @@
 import React from "react";
 import {interpolate, useCurrentFrame} from "remotion";
 import type {VisualScene} from "../engine/visual-director";
-import {buildNarrationTimeline, getActiveNarrationSegment} from "../engine/narration-sync/timeline";
+import {buildAlignedNarrationTimeline, buildNarrationTimeline, getActiveNarrationSegment, type AlignedWord} from "../engine/narration-sync/timeline";
 
 type Motif = "time" | "question" | "book" | "priority" | "sleep" | "path" | "speech" | "focus";
 
@@ -23,10 +23,10 @@ const titles: Record<Motif, string> = {
   speech: "توضیح با صدای بلند", focus: "تمرکز روی مفهوم",
 };
 
-export const SemanticActionVisual: React.FC<{scene: VisualScene}> = ({scene}) => {
+export const SemanticActionVisual: React.FC<{scene: VisualScene; alignedWords?: AlignedWord[]}> = ({scene, alignedWords}) => {
   const frame = useCurrentFrame();
   const motif = chooseMotif(scene);
-  const narrationTimeline = buildNarrationTimeline(scene.narrationCue, scene.durationSeconds);
+  const narrationTimeline = (alignedWords?.length ? buildAlignedNarrationTimeline(scene.narrationCue, scene.durationSeconds, alignedWords) : undefined) ?? buildNarrationTimeline(scene.narrationCue, scene.durationSeconds);
   const activeNarration = getActiveNarrationSegment(narrationTimeline, frame / 30);
   const phrasePulse = activeNarration ? 1 + Math.sin((frame - activeNarration.startSeconds * 30) / 5) * 0.025 * activeNarration.emphasis : 1;
   const progress = interpolate(frame, [0, 18], [0, 1], {extrapolateLeft:"clamp", extrapolateRight:"clamp"});
