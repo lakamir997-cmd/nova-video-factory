@@ -1,0 +1,54 @@
+name: Render Mindora exam-night motion graphic
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - motion-graphics-factory
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mindora-exam-night-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Verify Remotion composition
+        run: npx remotion compositions src/index.ts
+
+      - name: Generate Persian narration
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_MODEL_ID: ${{ vars.ELEVENLABS_MODEL_ID }}
+        run: node scripts/generate-exam-night-voice.mjs
+
+      - name: Render 45-second vertical video
+        run: npx remotion render src/index.ts ExamNightMotion out/mindora-exam-night.mp4 --codec=h264
+
+      - name: Upload finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: mindora-exam-night-${{ github.run_number }}
+          path: out/mindora-exam-night.mp4
+          if-no-files-found: error
+          retention-days: 7
