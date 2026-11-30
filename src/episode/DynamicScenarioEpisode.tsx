@@ -7,6 +7,7 @@ import {SemanticActionVisual} from "./SemanticActionVisual";
 import type {AlignedWord} from "../engine/narration-sync/timeline";
 import {SceneActor} from "./SceneActor";
 import {GenericSceneVisual} from "./GenericSceneVisual";
+import {deriveSceneComposition} from "../engine/composition/scene-layout";
 
 export type DynamicScenarioProps = {scenario: ScenarioDocument; narrationAlignment?: Record<string, AlignedWord[]>};
 export const dynamicScenarioDefaultProps: DynamicScenarioProps = {scenario: examNightScenario};
@@ -19,19 +20,22 @@ export const DynamicScenarioEpisode: React.FC<DynamicScenarioProps> = ({scenario
   });
   return (
     <AbsoluteFill style={{background: direction.artDirection.palette.background}}>
-      {direction.scenes.map((scene, index) => (
+      {direction.scenes.map((scene, index) => {
+        const composition = deriveSceneComposition(scene);
+        return (
         <Sequence
           key={scene.id}
           from={scene.startSecond * direction.fps}
           durationInFrames={scene.durationSeconds * direction.fps}
         >
           <>
-            <GenericSceneVisual scene={scene} index={index} artDirection={direction.artDirection}/>
-            <SemanticActionVisual scene={scene} alignedWords={narrationAlignment?.[scene.id]}/>
-            <SceneActor scene={scene}/>
+            <GenericSceneVisual scene={scene} index={index} artDirection={direction.artDirection} composition={composition}/>
+            <SemanticActionVisual scene={scene} alignedWords={narrationAlignment?.[scene.id]} composition={composition}/>
+            <SceneActor scene={scene} composition={composition}/>
           </>
         </Sequence>
-      ))}
+        );
+      })}
     </AbsoluteFill>
   );
 };
