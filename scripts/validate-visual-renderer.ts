@@ -1,7 +1,7 @@
 import {EXAM_NIGHT_DURATION_FRAMES,EXAM_NIGHT_VISUAL_DIRECTION} from "../src/episode/VisualDirectorEpisode";
 import {createVisualDirection,validateVisualDirection} from "../src/engine/visual-director";
 import {examNightScenario} from "../src/episode/fixtures/examNightScenario";
-import {chooseMotif} from "../src/episode/SemanticActionVisual";
+import {chooseMotif,shouldRenderSemanticMotif} from "../src/episode/SemanticActionVisual";
 const errors=validateVisualDirection(EXAM_NIGHT_VISUAL_DIRECTION);
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
 if(EXAM_NIGHT_DURATION_FRAMES!==1350) throw new Error("Expected a 45-second / 1350-frame composition.");
@@ -13,4 +13,8 @@ dynamicScenes.forEach((scene,index)=>{
   if(actual!==expectedMotifs[index]) throw new Error(`Scene ${scene.id}: expected ${expectedMotifs[index]} motif, received ${actual}.`);
 });
 console.log("✓ Visual Director fixture: six scenes, 45 seconds, 1350 frames.");
+if(shouldRenderSemanticMotif(dynamicScenes[1])) throw new Error("UI-motion cards must not receive a colliding semantic overlay.");
+if(shouldRenderSemanticMotif(dynamicScenes[3])) throw new Error("Isometric infographic must not receive a colliding semantic overlay.");
+if(shouldRenderSemanticMotif(dynamicScenes[4])) throw new Error("Paper-cutout layers must not receive a colliding semantic overlay.");
 console.log("✓ Semantic motifs: radar, radar, question, priority, sleep, question.");
+console.log("✓ Dedicated UI, isometric and paper-cutout stages avoid duplicate overlays.");
