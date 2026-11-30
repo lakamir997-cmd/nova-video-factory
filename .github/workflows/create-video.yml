@@ -121,7 +121,7 @@ jobs:
           };
           writeFileSync(process.env.RUN_DIR + '/output/run-manifest.json', JSON.stringify(manifest, null, 2));
           NODE
-      - name: Upload scenario, audit manifest and video
+      - name: Upload final video and operational receipt
         if: always()
         uses: actions/upload-artifact@v4
         with:
