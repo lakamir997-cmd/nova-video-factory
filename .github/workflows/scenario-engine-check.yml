@@ -29,6 +29,8 @@ on:
       - "docs/FONTS_LICENSES.md"
       - "scripts/validate-production-run.mjs"
       - "scripts/test-production-run-validator.mjs"
+      - "scripts/ensure-production-title.mjs"
+      - "scripts/test-ensure-production-title.mjs"
       - "scripts/cleanup-run.mjs"
       - "scripts/test-cleanup-run.mjs"
       - "docs/SCENARIO_WRITER_ENGINE.md"
@@ -52,6 +54,7 @@ jobs:
       - run: npm run validate:narration-timeline
       - run: npm run validate:scene-acting
       - run: node scripts/test-production-run-validator.mjs
+      - run: node scripts/test-ensure-production-title.mjs
       - run: node scripts/test-cleanup-run.mjs
       - run: npx tsx scripts/validate-generic-scene-renderer.ts
       - run: npx tsx scripts/validate-typography.ts

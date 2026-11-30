@@ -48,6 +48,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Test production title alignment
+        run: node scripts/test-ensure-production-title.mjs
       - name: Create isolated production workspace
         env:
           RUN_ID: ${{ github.run_id }}
@@ -87,6 +89,8 @@ jobs:
           NOVA_LLM_MODEL: ${{ vars.NOVA_LLM_MODEL }}
           NOVA_LLM_BASE_URL: ${{ vars.NOVA_LLM_BASE_URL }}
         run: npm run scenario:generate -- "$RUN_DIR/input/scenario-brief.json" "$RUN_DIR/output/scenario.json"
+      - name: Align generated title with the requested topic (no extra model call)
+        run: node scripts/ensure-production-title.mjs "$RUN_DIR/input/scenario-brief.json" "$RUN_DIR/output/scenario.json"
       - name: Reject topic contamination before rendering
         run: node scripts/validate-production-run.mjs "$RUN_DIR/input/scenario-brief.json" "$RUN_DIR/output/scenario.json"
       - name: Prepare Remotion props
