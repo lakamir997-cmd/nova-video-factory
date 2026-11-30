@@ -133,10 +133,4 @@ jobs:
           retention-days: 14
       - name: Wipe temporary generation context
         if: always()
-        run: |
-          if [ -n "${RUN_DIR:-}" ] && [[ "$RUN_DIR" == out/runs/* ]]; then
-            rm -rf -- "$RUN_DIR"
-            echo "Temporary scenario, prompt, props and render workspace removed."
-          else
-            echo "RUN_DIR missing or outside out/runs; refusing unsafe cleanup."
-          fi
+        run: node scripts/cleanup-run.mjs video
