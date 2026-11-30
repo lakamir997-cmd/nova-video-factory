@@ -14,7 +14,7 @@ const scenario=planScenario({
     "خواب کافی را فدای ساعت‌های بی‌کیفیت مطالعه نکن."
   ]
 });
-const direction=createVisualDirection({scenario,characterId:"nova-controller",environmentId:"exam-control-tower"});
+const direction=createVisualDirection({scenario,environmentId:"graphic-space"});
 const errors=validateVisualDirection(direction);
 if(errors.length){
   console.error("Visual Director validation failed:\n"+errors.map(e=>"- "+e).join("\n"));
@@ -22,4 +22,4 @@ if(errors.length){
 }
 const styleCount=new Set(direction.scenes.map(s=>s.style)).size;
 console.log(`✓ Visual Director: ${direction.scenes.length} scenes, ${scenario.durationSeconds}s, ${styleCount} dominant styles.`);
-console.log("✓ Stable character/environment, semantic layers, and continuous timing.");
+console.log("✓ Consistent graphic environment, semantic layers, and continuous timing.");

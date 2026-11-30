@@ -1,20 +1,18 @@
 {
-  "name": "nova-cinematic-factory",
+  "name": "nova-motion-graphics-factory",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts NovaEpisode out/nova-episode.mp4",
+    "render": "remotion render src/index.ts DynamicScenario out/nova-motion-graphics.mp4",
     "typecheck": "tsc --noEmit",
-    "validate:episodes": "node scripts/validate-episodes.mjs",
     "scenario:generate": "tsx scripts/generate-scenario.ts",
     "validate:visual-director": "tsx scripts/validate-visual-director.ts",
     "validate:visual-renderer": "tsx scripts/validate-visual-renderer.ts",
     "render:visual-director:smoke": "remotion render src/index.ts VisualDirectorExamNight /tmp/nova-visual-director-smoke.mp4 --frames=0-149",
     "render:dynamic-scenario:smoke": "remotion render src/index.ts DynamicScenario /tmp/nova-dynamic-scenario-smoke.mp4 --frames=0-149",
     "validate:narration-timeline": "tsx scripts/validate-narration-timeline.ts",
-    "validate:scene-acting": "tsx scripts/validate-scene-acting.ts",
     "render:dynamic-scenario:acceptance": "remotion render src/index.ts DynamicScenario /tmp/nova-dynamic-scenario-acceptance.mp4"
   },
   "dependencies": {

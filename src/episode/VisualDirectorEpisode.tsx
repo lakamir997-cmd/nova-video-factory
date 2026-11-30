@@ -7,7 +7,6 @@ import {deriveMotionCameraPlan} from "../engine/motion-camera/director";
 
 export const EXAM_NIGHT_VISUAL_DIRECTION=createVisualDirection({
   scenario:examNightScenario,
-  characterId:"nova-night-controller",
   environmentId:"exam-control-tower",
 });
 export const EXAM_NIGHT_DURATION_FRAMES=EXAM_NIGHT_VISUAL_DIRECTION.durationSeconds*30;

@@ -1,7 +1,7 @@
 # NOVA Video Factory — Master Integration & Connection Plan
 
 Last reviewed: 2026-11-30
-Strategic direction: **motion-graphics-first**. Characters are optional supporting elements, never the default visual center.
+Strategic direction: **motion-graphics-only**. This repository does not contain or invoke story animation, character rigs, character acting, cinematic environments or dialogue-led episodes. A separate story-animation engine/repository may be built in the future.
 
 ## Delivery principle
 
@@ -18,8 +18,8 @@ Each run receives a unique ID and a fresh workspace. No scenario, prompt, narrat
 | Order | Connection | Input → output | Current state | First integration milestone |
 |---:|---|---|---|---|
 | 1 | Scenario LLM provider | Brief → validated scenario JSON | PARTIAL / connected | One request per run, configurable endpoint/model, strict timeout/error handling, no cross-run memory |
-| 2 | Scenario → Motion Graphics Director | Scenario beats → scene-level visual plans | PARTIAL / internal | Pass meaning, narration cues, style, layout, graphic layers and timing into a stable contract |
-| 3 | Motion Graphics Director → Remotion | Visual plan → rendered frames/MP4 | PARTIAL / internal | Make graphic layers, kinetic type, charts, UI, shapes and transitions data-driven; character opt-in |
+| 2 | Scenario → Motion Graphics Director | Scenario beats → scene-level visual plans | PARTIAL / internal | Pass meaning, narration cues, style, layout, graphic layers and timing into a stable contract; no character/story beats |
+| 3 | Motion Graphics Director → Remotion | Visual plan → rendered frames/MP4 | PARTIAL / internal | Make graphic layers, kinetic type, charts, UI, shapes and transitions data-driven; character/story animation excluded |
 | 4 | Asset/font resolver | Scene asset requests → licensed local assets | PARTIAL | Use bundled Vazirmatn first; add an explicit asset manifest and missing-asset fallback |
 | 5 | Voice provider interface | Narration text → voice file + metadata | NOT CONNECTED in generic workflow | Silent mode remains default; test free/local Persian option first; paid ElevenLabs requires per-run approval |
 | 6 | Sound-effects provider/library | Sound cues → SFX/ambience files | PARTIAL / scripts exist | Connect cue IDs to reusable/local sound assets; no background music unless separately requested |
@@ -49,7 +49,7 @@ Each run receives a unique ID and a fresh workspace. No scenario, prompt, narrat
 - Composition director: asymmetry, negative space, collision detection, hierarchy and scene-to-scene visual variety.
 - Transition director: match cuts, directional continuity, shape/typography transitions and pace variation.
 - Narration synchronization: use actual voice duration and word/phrase timestamps where available.
-- Character layer: optional, scene-specific and subordinate to the graphic message.
+- Character layer: excluded from this repository. Do not add character rigs, acting, dialogue scenes or story animation.
 
 ### Phase 3 — Production polish and reliability
 - Persian voice listening tests and pronunciation controls.
@@ -73,7 +73,7 @@ Each run receives a unique ID and a fresh workspace. No scenario, prompt, narrat
 - Preserve permanent source code, licensed fonts, approved reusable templates and final user deliverables; wipe temporary generation context.
 - Keep a manifest with non-content operational metadata only (run ID, commit, audio mode, completion status).
 - A green CI run proves technical checks, not visual quality. Visual acceptance requires inspection of the actual MP4.
-- The generic production path is motion-graphics-first. Character animation remains opt-in.
+- The production path is motion-graphics-only. Character/story animation is excluded entirely and belongs in a separate future engine.
 
 ## D. Current verified baseline
 
@@ -81,8 +81,8 @@ Each run receives a unique ID and a fresh workspace. No scenario, prompt, narrat
 - Generic `create-video.yml` produces a silent MP4; voice, SFX and mixing are not connected in that workflow.
 - ElevenLabs workflows have explicit approval gates; do not bypass them.
 - Telegram delivery is not implemented in this repository.
-- The renderer has initial style-specific compositions, but the supplied motion-graphics reference language is not yet fully realized.
-- Per-run unique workspaces already exist. A shared, allowlisted cleanup utility is wired into the generic video, scenario-only, approved-audio, StickStage demo and rig-test workflows. The cleanup suite now exercises all profiles, idempotency, absent paths, simulated failure cleanup, two independent run workspaces, permanent asset preservation, and symlinked target/parent rejection. CI verifies the suite when cleanup code changes. A real production video workflow run is still required to prove runner-level cleanup after an actual render failure and success; until then, run cleanup remains IN PROGRESS.
+- The renderer has initial style-specific compositions, but the supplied motion-graphics reference language is not yet fully realized. Character/cinematic compositions are not part of this product.
+- Per-run unique workspaces already exist. A shared, allowlisted cleanup utility is wired into the generic video, scenario-only, approved-audio, StickStage demo and rig-test workflows. The generic motion-graphics cleanup utility is tested for idempotency, absent paths, simulated failure cleanup, independent run workspaces, permanent asset preservation, and symlink rejection. A real production video workflow run is still required to prove runner-level cleanup after actual render failure and success; until then, run cleanup remains IN PROGRESS.
 - No complete end-to-end video for a fresh non-exam topic has yet been visually accepted.
 
 
