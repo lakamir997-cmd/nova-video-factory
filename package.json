@@ -21,7 +21,8 @@
     "@remotion/media-utils": "4.0.332",
     "remotion": "4.0.332",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "@fontsource-variable/vazirmatn": "5.2.7"
   },
   "devDependencies": {
     "@types/react": "19.1.8",
