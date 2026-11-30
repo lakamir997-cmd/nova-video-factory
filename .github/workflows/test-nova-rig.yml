@@ -47,3 +47,6 @@ jobs:
           path: out/nova-cinematic-gate.mp4
           if-no-files-found: error
           retention-days: 7
+      - name: Wipe temporary render output
+        if: always()
+        run: node scripts/cleanup-run.mjs video

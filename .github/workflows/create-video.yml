@@ -109,34 +109,28 @@ jobs:
         if: always()
         run: |
           node --input-type=module <<'NODE'
-          import {existsSync, readFileSync, writeFileSync} from 'node:fs';
-          import {createHash} from 'node:crypto';
-          const briefPath = process.env.RUN_DIR + '/input/scenario-brief.json';
-          const scenarioPath = process.env.RUN_DIR + '/output/scenario.json';
-          const brief = existsSync(briefPath) ? JSON.parse(readFileSync(briefPath, 'utf8')) : null;
-          const scenarioBytes = existsSync(scenarioPath) ? readFileSync(scenarioPath) : null;
+          import {writeFileSync} from 'node:fs';
           const manifest = {
             schemaVersion: 1,
             runId: process.env.GITHUB_RUN_ID,
             runAttempt: process.env.GITHUB_RUN_ATTEMPT,
             commit: process.env.GITHUB_SHA,
-            topic: brief?.topic ?? null,
-            scenarioSha256: scenarioBytes ? createHash('sha256').update(scenarioBytes).digest('hex') : null,
-            workspace: process.env.RUN_DIR,
+            workspaceId: process.env.GITHUB_RUN_ID + '-' + process.env.GITHUB_RUN_ATTEMPT,
             audioMode: 'silent',
             paidVoiceGeneration: false
           };
           writeFileSync(process.env.RUN_DIR + '/output/run-manifest.json', JSON.stringify(manifest, null, 2));
           NODE
-      - name: Upload scenario, audit manifest and video
+      - name: Upload final video and operational receipt
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nova-video-${{ github.run_number }}-attempt-${{ github.run_attempt }}
           path: |
-            ${{ env.RUN_DIR }}/input/scenario-brief.json
-            ${{ env.RUN_DIR }}/output/scenario.json
-            ${{ env.RUN_DIR }}/output/run-manifest.json
             ${{ env.RUN_DIR }}/output/nova-video.mp4
+            ${{ env.RUN_DIR }}/output/run-manifest.json
           if-no-files-found: warn
           retention-days: 14
+      - name: Wipe temporary generation context
+        if: always()
+        run: node scripts/cleanup-run.mjs video

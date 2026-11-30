@@ -55,3 +55,6 @@ jobs:
             stickstage-commit.txt
           if-no-files-found: warn
           retention-days: 7
+      - name: Wipe cloned renderer and generated output
+        if: always()
+        run: node scripts/cleanup-run.mjs stickstage

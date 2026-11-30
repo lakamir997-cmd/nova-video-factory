@@ -56,3 +56,6 @@ jobs:
           path: out/mindora-exam-night.mp4
           if-no-files-found: error
           retention-days: 7
+      - name: Wipe temporary voice and render files
+        if: always()
+        run: node scripts/cleanup-run.mjs audio
