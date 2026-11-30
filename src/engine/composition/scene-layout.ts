@@ -27,17 +27,17 @@ const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"sa
   },
   "ui-motion":{
     kind:"ui-stack",title:rect(.1,.16,.8,.19),subtitle:rect(.1,.83,.8,.07),
-    actor:rect(.06,.57,.23,.27),semantic:rect(.34,.43,.58,.36),decoration:rect(.32,.4,.6,.4),
+    actor:rect(.08,.57,.21,.27),semantic:rect(.34,.43,.58,.36),decoration:rect(.32,.4,.6,.4),
     alignment:"right",movementAxis:"y",
   },
   "isometric-infographic":{
     kind:"isometric-stage",title:rect(.08,.14,.84,.19),subtitle:rect(.1,.83,.8,.07),
-    actor:rect(.05,.59,.22,.25),semantic:rect(.34,.4,.6,.39),decoration:rect(.32,.38,.62,.42),
+    actor:rect(.08,.59,.19,.25),semantic:rect(.34,.4,.6,.39),decoration:rect(.32,.38,.62,.42),
     alignment:"right",movementAxis:"y",
   },
   "paper-cutout":{
     kind:"paper-layers",title:rect(.08,.16,.84,.2),subtitle:rect(.1,.83,.8,.07),
-    actor:rect(.06,.58,.23,.27),semantic:rect(.34,.43,.58,.36),decoration:rect(.32,.4,.6,.4),
+    actor:rect(.08,.58,.21,.27),semantic:rect(.34,.43,.58,.36),decoration:rect(.32,.4,.6,.4),
     alignment:"right",movementAxis:"y",
   },
   "cinematic-metaphor":{
@@ -47,12 +47,12 @@ const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"sa
   },
   "flat-illustration":{
     kind:"illustration-stage",title:rect(.08,.17,.84,.2),subtitle:rect(.1,.83,.8,.07),
-    actor:rect(.06,.56,.25,.29),semantic:rect(.39,.45,.53,.34),decoration:rect(.36,.42,.58,.38),
+    actor:rect(.08,.56,.23,.29),semantic:rect(.39,.45,.53,.34),decoration:rect(.36,.42,.58,.38),
     alignment:"right",movementAxis:"x",
   },
   "geometric-motion":{
     kind:"geometric-grid",title:rect(.1,.2,.8,.23),subtitle:rect(.1,.83,.8,.07),
-    actor:rect(.07,.56,.24,.28),semantic:rect(.43,.48,.48,.31),decoration:rect(.4,.44,.54,.36),
+    actor:rect(.08,.56,.23,.28),semantic:rect(.43,.48,.48,.31),decoration:rect(.4,.44,.54,.36),
     alignment:"right",movementAxis:"radial",
   },
 };
