@@ -17,7 +17,6 @@ export interface VisualScene {
   style: VisualStyle;
   supportingStyles: VisualStyle[];
   environmentId: string;
-  subjectId: string;
   semanticAnchor: string;
   narrationCue: string;
   action: string;
@@ -31,7 +30,6 @@ export interface VisualScene {
 export interface ArtDirection {
   palette: {background: string; surface: string; primary: string; secondary: string; highlight: string};
   typography: {family: string; direction: "rtl"; hierarchy: "expressive"; maxLines: number};
-  characterId: string;
   environmentId: string;
   continuityRules: string[];
 }
@@ -46,6 +44,5 @@ export interface VisualDirectorDocument {
 }
 export interface VisualDirectorInput {
   scenario: ScenarioDocument;
-  characterId?: string;
   environmentId?: string;
 }
