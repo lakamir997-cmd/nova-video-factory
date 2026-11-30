@@ -2,6 +2,7 @@ import React from "react";
 import {interpolate, useCurrentFrame} from "remotion";
 import type {VisualScene} from "../engine/visual-director";
 import {PERSIAN_FONT_FAMILY} from "../engine/typography/config";
+import type {SceneCompositionPlan} from "../engine/composition/scene-layout";
 import {buildAlignedNarrationTimeline, buildNarrationTimeline, getActiveNarrationSegment, type AlignedWord} from "../engine/narration-sync/timeline";
 
 type Motif = "time" | "question" | "book" | "priority" | "sleep" | "path" | "speech" | "focus";
@@ -24,7 +25,7 @@ const titles: Record<Motif, string> = {
   speech: "توضیح با صدای بلند", focus: "تمرکز روی مفهوم",
 };
 
-export const SemanticActionVisual: React.FC<{scene: VisualScene; alignedWords?: AlignedWord[]}> = ({scene, alignedWords}) => {
+export const SemanticActionVisual: React.FC<{scene: VisualScene; alignedWords?: AlignedWord[]; composition: SceneCompositionPlan}> = ({scene, alignedWords, composition}) => {
   const frame = useCurrentFrame();
   const motif = chooseMotif(scene);
   const narrationTimeline = (alignedWords?.length ? buildAlignedNarrationTimeline(scene.narrationCue, scene.durationSeconds, alignedWords) : undefined) ?? buildNarrationTimeline(scene.narrationCue, scene.durationSeconds);
@@ -32,8 +33,8 @@ export const SemanticActionVisual: React.FC<{scene: VisualScene; alignedWords?: 
   const phrasePulse = activeNarration ? 1 + Math.sin((frame - activeNarration.startSeconds * 30) / 5) * 0.025 * activeNarration.emphasis : 1;
   const progress = interpolate(frame, [0, 18], [0, 1], {extrapolateLeft:"clamp", extrapolateRight:"clamp"});
   const accent = motif === "sleep" ? "#a9a0f5" : motif === "time" ? "#ffc777" : motif === "book" ? "#65dfc0" : "#77b8f2";
-  return <div style={{position:"absolute",right:90,bottom:330,width:330,height:300,opacity:progress,transform:`translateY(${(1-progress)*35}px) scale(${phrasePulse})`,pointerEvents:"none"}}>
-    <svg viewBox="0 0 330 250" width="330" height="250" fill="none" aria-label={titles[motif]}>
+  return <div style={{position:"absolute",left:`${composition.semantic.x * 100}%`,top:`${composition.semantic.y * 100}%`,width:`${composition.semantic.width * 100}%`,height:`${composition.semantic.height * 100}%`,opacity:progress,transform:`translateY(${(1-progress)*35}px) scale(${phrasePulse})`,pointerEvents:"none"}}>
+    <svg viewBox="0 0 330 250" width="100%" height="82%" fill="none" aria-label={titles[motif]}>
       {motif === "time" && <g transform="translate(165 120)"><circle r="91" stroke={accent} strokeWidth="9"/><circle r="7" fill={accent}/><path d="M0 0V-57 M0 0L48 28" stroke="#fff" strokeWidth="10" strokeLinecap="round"/>{[0,1,2,3,4,5,6,7].map(i=><circle key={i} cx={Math.cos(i*Math.PI/4)*72} cy={Math.sin(i*Math.PI/4)*72} r="4" fill={accent}/>)}</g>}
       {motif === "question" && <g><path d="M72 55Q72 25 110 25H225Q260 25 260 62V130Q260 165 225 165H150L105 205V165H110Q72 165 72 130Z" fill={accent} fillOpacity=".16" stroke={accent} strokeWidth="8"/><text x="166" y="133" textAnchor="middle" fontSize="105" fontWeight="900" fill="#fff">؟</text></g>}
       {motif === "book" && <g stroke={accent} strokeWidth="8" strokeLinejoin="round"><path d="M35 62Q100 42 160 75V213Q95 180 35 202Z" fill={accent} fillOpacity=".18"/><path d="M295 62Q230 42 170 75V213Q235 180 295 202Z" fill={accent} fillOpacity=".18"/><path d="M165 75V215"/><path d="M58 105Q105 92 137 110 M58 140Q105 127 137 145 M193 110Q230 92 272 105 M193 145Q230 127 272 140" strokeWidth="5"/></g>}
