@@ -57,5 +57,4 @@ jobs:
           retention-days: 7
       - name: Wipe cloned renderer and generated output
         if: always()
-        run: |
-          rm -rf -- engine stickstage-commit.txt out
+        run: node scripts/cleanup-run.mjs stickstage
