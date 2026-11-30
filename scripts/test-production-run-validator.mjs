@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {mkdtempSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import {spawnSync} from "node:child_process";
@@ -62,7 +62,36 @@ try {
   assert.notEqual(longText.status, 0);
   assert.match(longText.stderr, /On-screen text must contain/);
 
-  console.log("Production-run validator tests passed: valid input accepted; topic drift, audience mismatch, missing topic anchors, missing key-point coverage and oversized on-screen text rejected.");
+  const abstractBrief = {topic: "انسانیت", audience: "مخاطب عمومی فارسی‌زبان", keyPoints: []};
+  const abstractBeats = [
+    ["در لحظه بحران، به فرد آسیب‌دیده کمک می‌کنیم.", "نمای دست یاری‌رسان", "کمک به فرد آسیب‌دیده", "تبدیل همدلی به عمل"],
+    ["گوش دادن بدون قضاوت، اعتماد می‌سازد.", "دو نفر در گفت‌وگو", "گوش دادن فعال", "ایجاد احساس امنیت"],
+    ["تقسیم منابع، فشار را از دوش دیگران کم می‌کند.", "تقسیم آب و غذا", "تقسیم منابع", "پاسخ به نیاز واقعی"],
+    ["بی‌تفاوتی می‌تواند رنج را طولانی‌تر کند.", "زنجیره‌ای از افراد بی‌تفاوت", "عبور از کنار درخواست کمک", "نمایش پیامد بی‌تفاوتی"],
+    ["یک رفتار کوچک می‌تواند امید ایجاد کند.", "روشن شدن چراغ‌ها در یک جمع", "انجام یک کار داوطلبانه", "تقویت امید جمعی"],
+    ["جامعه با مسئولیت‌پذیری اعضایش قوی‌تر می‌شود.", "شبکه‌ای از افراد همکار", "همکاری برای حل مسئله", "جمع‌بندی مسئولیت مشترک"]
+  ].map(([narration, visualConcept, subjectAction, purpose]) => ({
+    narration, visualConcept, subjectAction, purpose, onScreenText: ["یک رفتار انسانی"], soundDesign: "صدای محیط", camera: "حرکت آرام"
+  }));
+  writeFileSync(briefPath, JSON.stringify(abstractBrief));
+  writeFileSync(scenarioPath, JSON.stringify({
+    title: "انسانیت در رفتارهای روزمره",
+    topic: "انسانیت",
+    audience: abstractBrief.audience,
+    beats: abstractBeats
+  }));
+  const abstractTopic = run();
+  assert.equal(abstractTopic.status, 0, abstractTopic.stderr || abstractTopic.stdout);
+  assert.match(abstractTopic.stdout, /"sceneCount": 6/);
+
+  const incomplete = {...scenario, beats: [{...scenario.beats[0], purpose: ""}]};
+  writeFileSync(briefPath, JSON.stringify(brief));
+  writeFileSync(scenarioPath, JSON.stringify(incomplete));
+  const missingPurpose = run();
+  assert.notEqual(missingPurpose.status, 0);
+  assert.match(missingPurpose.stderr, /Beat content is incomplete/);
+
+  console.log("Production-run validator tests passed: topic/audience isolation, aggregate topic relevance, key-point coverage, abstract-topic beat coverage, required beat fields and on-screen text limits.");
 } finally {
   rmSync(root, {recursive: true, force: true});
 }
