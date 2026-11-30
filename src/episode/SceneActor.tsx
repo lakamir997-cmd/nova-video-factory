@@ -25,7 +25,7 @@ export const SceneActor: React.FC<{scene: VisualScene; composition: SceneComposi
     opacity:entrance,transform:`translateY(${(1-entrance)*28+bob}px) scale(${0.96+entrance*0.04})`,
     transformOrigin:"bottom center",pointerEvents:"none",filter:"drop-shadow(0 18px 24px #0006)",
   }}>
-    <svg viewBox="0 0 500 650" width="100%" height="100%" overflow="visible">
+    <svg viewBox="110 70 280 560" width="100%" height="100%" overflow="visible">
       <CharacterRigV2 frame={rig} time={frame/fps} accent="#65dfc0"/>
     </svg>
   </div>;
