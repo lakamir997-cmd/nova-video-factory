@@ -1,134 +1,126 @@
 # NOVA Video Factory — Master Integration & Connection Plan
 
-Last reviewed: 2026-11-30
-Strategic direction: **motion-graphics-only**. This repository does not contain or invoke story animation, character rigs, character acting, cinematic environments or dialogue-led episodes. A separate story-animation engine/repository may be built in the future.
+Last reviewed: 2026-11-30  
+Baseline commit: `69016b35d3a05fd89d101f666f1d7cee6c8ad9a5` (PR #34)
+
+## Product scope
+
+This repository is an educational **motion-graphics-only** production system. It communicates through typography, diagrams, charts, icons, UI panels, geometric forms, cards and designed graphic objects. Story animation, character rigs, acting, dialogue scenes and cinematic story production are excluded and belong in a separate future project/repository.
 
 ## Delivery principle
 
-Connect the complete production chain first, using provider interfaces and safe fallbacks. Once every major stage passes data to the next stage, improve the quality and detail of each engine. A connection is not considered complete merely because a secret or API key exists: it must pass a real integration test and produce a usable output.
+A connection is complete only when real data flows through the upstream and downstream stages, failure behavior is handled, tests pass, and the output is inspected where appropriate. A secret or an isolated helper does not count as a completed integration.
 
-## End-to-end target flow
+## A. Target production flow
 
-`Topic/Brief → Scenario LLM → Scenario Validator → Motion Graphics Director → Asset Resolver → Remotion Renderer → Voice Provider (optional) → SFX/Ambience → Audio Mixer → Technical & Visual QA → Final MP4 → Telegram Delivery → Run Cleanup`
+`Topic/Brief → Scenario LLM → Scenario Validator → Motion Graphics Director → Composition Planner → Asset/Font Resolver → Remotion Renderer → Technical/Visual QA → Final MP4 → Artifact/Telegram Delivery → Run Cleanup`
 
-Each run receives a unique ID and a fresh workspace. No scenario, prompt, narration, asset selection, or intermediate file from a previous run may be read as input to the next run. Permanent engine code, licensed fonts, reusable templates, and explicitly approved reusable assets are not run data.
+Optional audio is a separate, explicitly enabled branch:
 
-## A. Connections to establish first
+`Narration Text → Approved Voice Provider → Voice Asset → Optional SFX → Audio Mixer/Muxer → QA`
 
-| Order | Connection | Input → output | Current state | First integration milestone |
+The generic production default remains silent. No paid or credit-consuming provider may be called without explicit approval for that specific run.
+
+Every run must have a unique ID and isolated workspace. A later run must not read prompts, scenarios, generated media or temporary assets from an earlier run.
+
+## B. Live integration inventory
+
+| Order | Connection | Current state | What exists now | Remaining acceptance |
 |---:|---|---|---|---|
-| 1 | Scenario LLM provider | Brief → validated scenario JSON | PARTIAL / connected | One request per run, configurable endpoint/model, strict timeout/error handling, no cross-run memory |
-| 2 | Scenario → Motion Graphics Director | Scenario beats → scene-level visual plans | PARTIAL / internal | Pass meaning, narration cues, style, layout, graphic layers and timing into a stable contract; no character/story beats |
-| 3 | Motion Graphics Director → Remotion | Visual plan → rendered frames/MP4 | PARTIAL / internal | Make graphic layers, kinetic type, charts, UI, shapes and transitions data-driven; character/story animation excluded |
-| 4 | Asset/font resolver | Scene asset requests → licensed local assets | PARTIAL | Use bundled Vazirmatn first; add an explicit asset manifest and missing-asset fallback |
-| 5 | Voice provider interface | Narration text → voice file + metadata | NOT CONNECTED in generic workflow | Silent mode remains default; test free/local Persian option first; paid ElevenLabs requires per-run approval |
-| 6 | Sound-effects provider/library | Sound cues → SFX/ambience files | PARTIAL / scripts exist | Connect cue IDs to reusable/local sound assets; no background music unless separately requested |
-| 7 | Audio mixer / muxer | Voice + SFX + rendered video → final MP4 | NOT CONNECTED | Add gain, ducking, fades, duration alignment and silent fallback |
-| 8 | QA/report connection | Scenario + render + media metadata → pass/fail report | PARTIAL | Verify dimensions, fps, duration, file integrity, audio streams, text bounds and scene coverage |
-| 9 | Artifact/storage output | Final MP4 + minimal run receipt → downloadable artifact | CONNECTED for GitHub Actions artifact | Keep final MP4; do not retain prompts/scenario/intermediate production context in the delivery artifact |
-| 10 | Telegram delivery | Approved final MP4 → NOVA review chat/channel | NOT CONNECTED | Send only after QA; return delivery status and artifact link; never expose bot token |
-| 11 | Run cleanup | Temporary run workspace → wiped | IN PROGRESS (PR #24/#25 merged) | Shared allowlisted cleanup utility is wired into relevant workflows and its regression suite passes; still prove cleanup on real production runner after actual render success and failure |
-| 12 | Orchestration/queue | User request → one isolated workflow run | PARTIAL / manual dispatch | Add a single entry point, concurrency/idempotency, clear run status and safe retry |
+| 1 | Manual brief intake | PARTIAL / connected | `create-video.yml` accepts topic, audience, duration, key points and tone via workflow dispatch. | Validate input bounds and provide a user-friendly request/status interface. |
+| 2 | Scenario LLM provider | PARTIAL / connected | Generic workflow calls the scenario generator once using repository secret/variables. | Verify configured provider credentials and a real fresh-topic run; preserve timeout/error handling and no hidden second call. |
+| 3 | Scenario validator | DONE (engine/CI; production path wired) | Scenario generation and production-run validators execute before render. | Keep regression coverage for malformed, irrelevant and contaminated scenarios. |
+| 4 | Scenario → Motion Graphics Director | PARTIAL / internal | Scenario beats compile into visual scenes, semantic anchors and art direction. | Improve semantic visual-grammar selection and prove it with diverse topics. |
+| 5 | Director → Composition Planner | PARTIAL / internal | Seven style-driven composition presets, role offsets and safe-area/overlap checks exist. | Expand adaptive layouts, dynamic object placement and collision-aware composition; inspect real renders. |
+| 6 | Composition → Remotion | PARTIAL / connected | Generic workflow renders `DynamicScenario` using generated scenario props. | Improve visual quality, transitions, object choreography and scene variety; obtain human visual acceptance. |
+| 7 | Asset/font resolver | PARTIAL | Vazirmatn Variable is bundled and shared typography configuration exists. | Complete a formal asset manifest, font usage migration and deterministic missing-asset fallback. |
+| 8 | Persian typography | PARTIAL | RTL configuration, shared tokens, line-aware behavior and typography validation exist. | Verify shaping, mixed-script text, hierarchy, line wrapping, safe bounds and animated readability in actual video. |
+| 9 | Optional voice provider | PARTIAL / isolated workflow | A separate Mindora exam-night workflow has an explicit boolean approval gate for ElevenLabs. | Do not treat it as generic production integration. Add a provider interface and real approved integration only after user approval; silent mode must remain default. |
+| 10 | SFX and audio mixer | NOT CONNECTED to generic workflow | SFX helper script exists; generic render has no SFX or mixer stage. | Connect local/reusable sound assets, voice, gain/ducking, duration alignment and muxing behind explicit audio settings. |
+| 11 | Technical QA | PARTIAL | CI runs typecheck, validators, smoke renders and a full 45-second fixture render. | Add a production QA report and explicit checks for resolution, fps, duration, file integrity and audio mode. |
+| 12 | Visual QA | NOT STARTED | CI uploads fixture videos as artifacts. | Generate contact sheets, inspect representative frames and complete videos, record human approval. Artifact existence alone is not acceptance. |
+| 13 | Artifact storage | CONNECTED | Generic workflow uploads final MP4 and a minimal operational manifest as a GitHub Actions artifact. | Retention and download UX can be improved; ensure temporary prompt/scenario data is not uploaded. |
+| 14 | Telegram delivery | NOT CONNECTED | No Telegram delivery step exists in the active generic workflow. | Deliver only after QA, keep bot token in secrets and return delivery status. |
+| 15 | Run isolation | DONE (implementation/CI) | Generic workflow creates `out/runs/<run-id>-<attempt>`; production validator checks brief/scenario consistency. | Verify isolation in two consecutive real production runs with different topics. |
+| 16 | Run cleanup | PARTIAL | Cleanup utility is called in generic workflow under `if: always()`; scenario and approved-audio workflows also invoke cleanup profiles. | Prove runner-level cleanup after actual render success and failure while retaining only intended final artifact/receipt. |
+| 17 | Orchestration and retry | PARTIAL / manual | GitHub Actions workflow dispatch is the current entry point. | Add clear run status, cancellation, idempotency, concurrency and safe retry semantics. |
+| 18 | Dependency installation | TODO | Workflows currently use `npm install`; no `package-lock.json` exists at the baseline. | Commit and maintain a lockfile, then migrate workflows to `npm ci`. |
 
-## B. Build order: connect first, refine second
+## C. Implementation sequence
 
-### Phase 1 — Close the production plumbing
-1. Freeze the shared data contracts: brief, scenario, visual plan, asset manifest, narration manifest, audio mix manifest, QA report and delivery receipt.
-2. Connect the Scenario LLM to the Motion Graphics Director and renderer without adding extra model calls by default.
-3. Connect the asset resolver and bundled font pipeline.
-4. Connect the audio-provider interface in silent-safe mode, then connect voice and SFX outputs to a mixer.
-5. Connect QA, final artifact storage and Telegram delivery.
-6. Add run cleanup and verify clean-run behavior with two consecutive different topics.
+### Phase 1 — Complete the visual production core
+1. Define the visual-plan contract for graphic layers, semantic objects, typography, composition, transitions and timing.
+2. Upgrade the composition planner so scene layouts are meaningfully varied and collision-aware.
+3. Build reusable graphic primitives and object choreography.
+4. Implement transitions that preserve directional/semantic continuity rather than generic scene changes.
+5. Complete Persian typography and inspect actual rendered text at playback speed.
+6. Run representative renders and review the actual MP4/contact sheets.
 
-**Exit gate:** one manual run can travel from brief to final MP4 and QA report; optional audio and Telegram delivery can be switched on independently; run 2 cannot see run 1's prompt/scenario/intermediates.
+**Exit gate:** multiple distinct educational topics produce readable, varied, coherent motion graphics with accepted Persian typography and no major overlap/clipping defects.
 
-### Phase 2 — Upgrade the core engines
-- Motion Graphics Director: decide the visual grammar per beat, not merely a color/style label.
-- Kinetic Persian typography: phrase/word emphasis, RTL shaping, line breaks, timing, safe bounds and readable motion.
-- Graphic motion primitives: paths, lines, shapes, charts, diagrams, cards, UI panels, 2.5D objects, parallax and depth.
-- Composition director: asymmetry, negative space, collision detection, hierarchy and scene-to-scene visual variety.
-- Transition director: match cuts, directional continuity, shape/typography transitions and pace variation.
-- Narration synchronization: use actual voice duration and word/phrase timestamps where available.
-- Character layer: excluded from this repository. Do not add character rigs, acting, dialogue scenes or story animation.
+### Phase 2 — Production QA and reliability
+1. Add technical media validation and a machine-readable QA report.
+2. Add visual contact sheets and a mandatory human review step.
+3. Make dependency installation reproducible with a lockfile.
+4. Verify cleanup on real production success and failure.
+5. Prove that two consecutive runs with different topics remain isolated.
 
-### Phase 3 — Production polish and reliability
-- Persian voice listening tests and pronunciation controls.
-- Sound design mix quality, ducking and clipping checks.
-- Render performance, retries, caching of permanent assets only, and deterministic dependency installs.
-- Automated visual contact sheets and human approval gate.
-- Rebuild the phone-overuse sample with the generic motion-graphics pipeline and inspect the complete MP4.
+**Exit gate:** the same workflow reliably produces a technically valid, visually reviewable artifact and leaves no temporary run context behind.
 
-### Phase 4 — Automation
-- Telegram request intake and delivery.
-- Job queue, status updates, cancellation and safe retries.
-- Optional scheduled production only after manual runs are reliable.
-- Usage limits, provider quota handling and cost/credit guardrails.
+### Phase 3 — Optional audio
+1. Define narration and audio manifests/provider contracts.
+2. Test no-cost/local Persian voice options with actual listening review.
+3. Add approved voice generation only when explicitly requested for a specific run.
+4. Connect SFX, mixing, ducking, fades, duration alignment and muxing.
+5. Keep silent mode selectable and default.
 
-## C. Connection rules and safeguards
+**Exit gate:** silent and audio-enabled outputs both pass technical QA; paid services remain gated by explicit per-run approval.
 
-- No paid API or ElevenLabs call without explicit approval for that run.
-- Keep provider keys only in GitHub Actions secrets; never write them to source, logs, manifests or artifacts.
-- Default to one LLM request for scenario generation; do not add a second model call unless a measured quality need justifies it.
-- Never reuse prior run prompts, scenario JSON, generated voice, or intermediate media as hidden context.
-- Preserve permanent source code, licensed fonts, approved reusable templates and final user deliverables; wipe temporary generation context.
-- Keep a manifest with non-content operational metadata only (run ID, commit, audio mode, completion status).
-- A green CI run proves technical checks, not visual quality. Visual acceptance requires inspection of the actual MP4.
-- The production path is motion-graphics-only. Character/story animation is excluded entirely and belongs in a separate future engine.
+### Phase 4 — Delivery and automation
+1. Add Telegram delivery after QA approval.
+2. Add status updates, cancellation, idempotency and safe retry.
+3. Keep secrets out of logs, source, artifacts and manifests.
+4. Consider scheduled/queued production only after manual production runs are reliable.
 
-## D. Current verified baseline
+**Exit gate:** one user request can be tracked from intake through final artifact delivery, with clear success/failure status and safe cleanup.
 
-- Scenario generation, validation, visual direction, composition planning, Remotion rendering and GitHub artifact upload exist in partial form. PR #27 (merged at `9c1a021845d6a7ee5f9f6b003d47a488a7739877`) fixes abstract-topic validation: topic relevance is checked across the scenario, while each beat must still provide narration, visual concept, subject action and purpose. CI run `46366635546` passed.
-- Generic `create-video.yml` produces a silent MP4; voice, SFX and mixing are not connected in that workflow.
-- ElevenLabs workflows have explicit approval gates; do not bypass them.
-- Telegram delivery is not implemented in this repository.
-- The renderer has initial style-specific compositions, but the supplied motion-graphics reference language is not yet fully realized. Character/cinematic compositions are not part of this product.
-- Per-run unique workspaces already exist. A shared, allowlisted cleanup utility is wired into the generic video, scenario-only, approved-audio, StickStage demo and rig-test workflows. The generic motion-graphics cleanup utility is tested for idempotency, absent paths, simulated failure cleanup, independent run workspaces, permanent asset preservation, and symlink rejection. A real production video workflow run is still required to prove runner-level cleanup after actual render failure and success; until then, run cleanup remains IN PROGRESS.
-- No complete end-to-end video for a fresh non-exam topic has yet been visually accepted.
+## D. Security, isolation and provider safeguards
 
+- Store provider keys only in GitHub Actions secrets; never commit them or print them in logs.
+- Do not call ElevenLabs or another paid/credit-consuming service without explicit approval for that specific run.
+- Default generic output to silent; optional audio must not silently activate.
+- Use one scenario-generation request by default. Do not add a second model call without a demonstrated need and explicit design review.
+- Keep each run's prompts, scenario JSON, generated voice and intermediate media inside its own workspace.
+- Preserve source code, licensed fonts, reusable templates and final user deliverables; remove temporary generation context.
+- Upload only the final MP4 and a content-free operational receipt from the generic production workflow.
+- CI success and artifact upload are not visual acceptance. Visual acceptance requires inspection of the actual rendered video.
 
-## F. Mandatory completion policy — no half-finished work
+## E. Current verified baseline and limitations
 
-Effective immediately, **no connection, engine upgrade, or integration may be reported as complete or treated as closed while any required part remains unfinished**. Time and number of implementation steps are not reasons to lower the acceptance bar.
+- The generic `create-video.yml` path accepts a new brief, generates one scenario, aligns its title without another model request, validates it, renders `DynamicScenario` silently, uploads the MP4 plus a minimal manifest, and invokes cleanup in an `always()` step.
+- Scenario generation requires configured repository secret/variables. The workflow source proves the integration path exists; a fresh-topic production run is still required to prove the configured provider and full runtime behavior.
+- PR #32 added a full 45-second fixture render to CI. This validates rendering of the fixture, not a new generated topic and not human visual acceptance.
+- PR #33 added semantic radar motif behavior and tests.
+- PR #34 removed story/character workflows, registrations and source modules. The separate Mindora exam-night voice demo remains a standalone workflow with explicit ElevenLabs approval; it is not part of the generic production chain.
+- Composition presets and shared Persian typography configuration exist, but actual video-level quality acceptance remains incomplete.
+- Generic production output is silent. The generic workflow has no connected voice provider, SFX stage or audio mixer.
+- CI uploads fixture MP4 artifacts, but no complete fresh-topic production MP4 has yet been visually accepted.
+- Cleanup utility regression tests cover idempotency, missing paths, simulated failures, separate workspaces, preservation of permanent assets and symlink rejection. Real production-run cleanup after actual success and failure is not yet evidenced.
+- GitHub Actions artifact delivery exists; Telegram delivery does not.
+- Workflows use `npm install`; `package-lock.json` is absent at this baseline.
 
-For every work item, use this lifecycle:
+## F. Mandatory completion policy
 
-1. **Inspect** the real code, workflow, provider contract, credentials requirements and downstream dependencies.
-2. **Specify** the complete input/output contract, failure behavior, retry behavior, security boundary and acceptance tests before implementation.
-3. **Implement** the entire agreed scope, including the production workflow wiring—not just an interface, stub, placeholder, documentation entry or isolated helper.
-4. **Integrate** it with the immediately upstream and downstream stages.
-5. **Test** unit/contract tests, validators, CI and failure paths. For external providers, run a real integration test only when credentials and user approval are available; otherwise mark the item BLOCKED, not DONE.
-6. **Inspect output** where the result is visual or audio. A successful build or smoke render is not visual/audio acceptance.
-7. **Verify cleanup and isolation** with consecutive runs and a failure-path run wherever run data is involved.
-8. **Document evidence**: commit, PR, CI result, test evidence, artifact inspected, and any remaining limitations.
-9. **Close the item only when every acceptance criterion passes.** If one criterion is missing, keep it IN PROGRESS or BLOCKED and do not start dependent work that assumes it is complete.
+For every connection or engine upgrade:
 
-### Status definitions (strict)
-- **DONE:** every acceptance criterion passed, integration is active in the production path, and evidence is recorded.
-- **IN PROGRESS:** implementation or verification remains; this is not a usable completed connection.
-- **BLOCKED:** requires a credential, approval, external service, or user-provided decision.
-- **NOT STARTED:** no implementation has begun.
+1. Inspect the real code, workflow, provider contract and dependencies.
+2. Specify input/output contracts, failure behavior, retry behavior, security boundary and acceptance tests.
+3. Implement the full scope, including production workflow wiring—not just an interface or helper.
+4. Integrate with the immediate upstream and downstream stages.
+5. Run unit/contract tests, validators, CI and failure-path tests.
+6. Inspect actual visual/audio output when the work affects video or sound.
+7. Verify isolation and cleanup where run data is involved.
+8. Record branch, PR, commit, CI evidence, artifact inspection and remaining limitations.
+9. Mark DONE only when every required criterion passes. Otherwise keep PARTIAL or BLOCKED.
 
-Do not use percentages to disguise incomplete integration. Report completed subcomponents separately, and state plainly what remains. Preserve working features; upgrades must be additive unless a deliberate replacement is tested and approved. Do not merge a PR with failing, pending, or unverified required checks.
-
-## E. Definition of done for the connection-first stage
-
-A single manual run must:
-1. Accept a new topic, audience, duration and key points.
-2. Generate and validate a scenario for exactly that brief.
-3. produce a motion-graphics visual plan and render the requested vertical MP4.
-4. Optionally add approved narration and sound effects, then mux them correctly.
-5. Pass technical QA and provide a clear QA result.
-6. Deliver the final MP4 as an artifact and, when enabled, to Telegram.
-7. Wipe all temporary generation context even on failure.
-8. Pass a second run with a different topic without any content leakage from the first run.
-
-Only after this gate should we spend most effort on fine visual details and advanced effects.
-
-
-## E. Recent verified changes
-
-- PR #24: connection-first integration plan and run-context cleanup policy merged.
-- PR #25: cleanup utility hardening and regression tests merged. The suite covers all cleanup profiles, idempotency, absent paths, simulated failure, separate run workspaces, preservation of permanent assets, and symlink rejection. Actual production-run success/failure cleanup remains unverified.
-- PR #26: production title anchoring for broad topics merged.
-- PR #27: abstract-topic beat validation fixed and merged. The validator no longer requires the literal topic keyword in every beat; aggregate topic relevance, key-point coverage, audience/topic isolation and on-screen text limits remain. Every beat requires narration, visual concept, subject action and purpose. CI run `46366635546` passed all checks and smoke renders. No production MP4 visual acceptance is implied.
-- PR #28 and #29 were temporary automated-review configuration/verification work; that reviewer integration is no longer part of the active project.
+Do not use percentages to disguise incomplete integration. Do not merge a PR with failing, pending or unverified required checks.

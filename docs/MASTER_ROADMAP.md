@@ -1,122 +1,114 @@
 # NOVA Video Factory — Master Roadmap
 
-Last reviewed: 2026-11-30
-Default branch: main
+Last reviewed: 2026-11-30  
+Baseline branch: `main`  
+Baseline commit: `69016b35d3a05fd89d101f666f1d7cee6c8ad9a5` (PR #34)
 
-## Working rules
+## Product boundary
 
-1. Preserve every working engine already merged; upgrades are additive, not replacements.
-2. Work on a feature branch and open a pull request. Do not push feature work directly to main.
-3. A task is not complete until its acceptance checks pass. Distinguish implemented, CI-tested, and visually reviewed.
-4. Never call ElevenLabs or any paid voice/API service without explicit approval for that specific run.
-5. Keep each production run isolated. Preserve final deliverables and audit logs; clean only temporary run data.
-6. Do not start another full video render until the generic visual renderer, typography, and topic-isolation safeguards are ready.
-7. No claim of visual quality based on a successful TypeScript build or smoke render alone.
+This repository builds **educational motion graphics** for vertical short-form videos. Its visual language is typography, diagrams, charts, icons, UI panels, geometric forms, cards, labels and designed objects. Characters are not the default visual subject.
 
-## Status legend
+Story animation, character rigs, acting, dialogue scenes and cinematic story production are explicitly outside this repository. Any future story-animation product must be a separate project/repository.
 
-- DONE: implemented and merged.
-- PARTIAL: foundation exists; the required end-to-end behavior is incomplete.
-- TODO: not implemented yet.
-- BLOCKED: requires user approval, external credential, or a real sample review.
+## Non-negotiable engineering rules
 
-## Master task table
+1. Preserve working engines; changes are additive unless a replacement is deliberately tested and approved.
+2. Develop on a feature branch and use a pull request. Never push feature work directly to `main`.
+3. A green build proves only the checks that ran. It does not prove visual or audio quality.
+4. Do not mark an item DONE until implementation, production-path integration, failure behavior, tests and required output inspection all pass.
+5. Never call ElevenLabs or another paid/credit-consuming provider without explicit approval for that specific run.
+6. Silent output remains the generic production default.
+7. Every production run must use an isolated workspace. Preserve the final deliverable and minimal operational receipt; remove temporary generation context.
+8. Keep this roadmap and the integration plan aligned with the actual code and workflows after every major merge.
 
-| Order | Workstream | Task / deliverable | Current status | Acceptance criteria |
+## Status definitions
+
+- **DONE** — implementation and required acceptance evidence are complete.
+- **PARTIAL** — a real foundation or subcomponent exists, but integration or acceptance is incomplete.
+- **TODO** — not implemented.
+- **BLOCKED** — cannot be completed without a credential, explicit approval, external dependency or user decision.
+- **OUT OF SCOPE** — intentionally excluded from this repository.
+
+## Master work table
+
+| Order | Workstream | Deliverable | Status | Evidence / remaining acceptance |
 |---:|---|---|---|---|
-| 1 | Baseline & governance | Keep this roadmap current; record branch, PR, commit, CI and visual-review status | PARTIAL | Every work item has an owner/status/evidence; no untracked scope changes |
-| 2 | Existing foundations | Scenario writer, schema, planner and validation | DONE | Existing scenario checks continue to pass |
-| 3 | Existing foundations | Visual Director scene planning and semantic anchors | DONE | Scene plans validate and remain scenario-driven |
-| 4 | Existing foundations | Dynamic scenario → Remotion pipeline and manual GitHub Actions workflow | DONE | Workflow consumes generated scenario JSON and creates an artifact |
-| 5 | Existing foundations | Semantic visual motifs | DONE | Motifs derive from scene cues rather than a fixed topic |
-| 6 | Existing foundations | Motion/camera director | PARTIAL | Camera moves exist; richer object choreography and layout-aware motion remain |
-| 7 | Existing foundations | Narration rhythm and external alignment ingestion | PARTIAL | Estimated timing and timestamp ingestion exist; no audio waveform/forced alignment engine |
-| 8 | Scope boundary | Story animation / character rig engine | OUT OF SCOPE — separate future project | No character-led storytelling, character rigs, acting systems or cinematic episode pipeline in this motion-graphics repository |
-| 9 | Existing foundations | Explicit ElevenLabs approval gate | DONE | No voice call unless a manual run explicitly approves it |
-| 10 | Production reliability | Inspect current main branch, workflows, scripts, test coverage and paid-provider paths | DONE (initial audit) | Initial baseline recorded; repeat before each major architecture change |
-| 11 | Production isolation | Create a unique per-run workspace and run ID | DONE (PR #17) | Every workflow attempt reads/writes only `out/runs/<run-id>-<attempt>` |
-| 12 | Production isolation | Separate permanent engine assets from temporary scenario/media/render files | PARTIAL (PR #17/#18) | Per-run data is isolated and generic art is decoupled; the exam-night scenario remains only as a Remotion preview default fixture |
-| 13 | Production isolation | Confirm cleanup and retention boundaries | PARTIAL (PR #25 merged) | Cleanup tests cover profiles, idempotency, absent paths, simulated failures, independent workspaces, permanent assets and symlink rejection; real production-run cleanup after actual success/failure remains to be verified |
-| 14 | Production isolation | Add cross-run contamination checks and topic-consistency validation | PARTIAL (PR #17/#18) | Topic/audience/key-point/text guards run before rendering; visual layout/actor overlap checks remain |
-| 15 | Scenario quality | Strengthen scenario prompt and validate topic/audience/key-point adherence | DONE (PR #19 and #27; code/CI verified) | Exact topic/audience, related title, aggregate topic relevance, every key point, required per-beat content fields and concise on-screen text are checked; abstract themes do not need a repeated literal keyword in every beat |
-| 16 | Generic visual renderer | Remove exam-night-specific artwork from the generic DynamicScenario path | DONE (PR #18) | DynamicScenario uses GenericSceneVisual; exam-night-specific SceneVisual remains only in its demo composition |
-| 17 | Generic visual renderer | Build scene-role-independent, data-driven visual compositions | PARTIAL (PR #18) | Initial style-driven compositions exist; advanced layout selection, more varied object choreography and collision-aware placement remain |
-| 18 | Visual reference implementation | Translate the supplied Claude motion-graphics references into a reusable visual design system | TODO | Kinetic typography, asymmetric layouts, deliberate negative space, floating objects, UI motion and varied pacing appear in actual renders |
-| 19 | Visual reference implementation | Add composition templates and a scene composition selector | TODO | Different scenes can choose distinct layouts; no repetitive single template |
-| 20 | Visual reference implementation | Add object choreography, transitions, depth/parallax and controlled camera/object motion | TODO | Motion is motivated by narration and remains readable |
-| 21 | Visual reference implementation | Keep all scenes character-free by default | DONE — scope decision | Motion graphics communicate through typography, shapes, diagrams, charts, UI, icons and designed objects; no character animation subsystem |
-| 22 | Visual reference implementation | Evaluate 2.5D depth/parallax for graphic layers only | TODO | Any depth effect serves graphic composition; no character/world/story-animation engine is introduced |
-| 23 | Persian typography | Audit open-font licenses and select embeddable Persian fonts | DONE (PR #20) | Vazirmatn Variable selected under SIL OFL 1.1; provenance/license documented; commercial fonts excluded absent proof |
-| 24 | Persian typography | Create a centralized font and typography configuration | PARTIAL (PR #20) | Shared tokens and central font config are in place; remaining legacy components still need migration |
-| 25 | Persian typography | Implement Persian RTL shaping, hierarchy, weights, line breaks, spacing, alignment and safe margins | PARTIAL (PR #20) | Bundled font, RTL hierarchy, line wrapping and animated title lines added; full composition review and other text layers remain |
-| 26 | Persian typography | Add kinetic type animation presets tied to narration phrases | TODO | Words/phrases animate intentionally without clipping or unreadable speed |
-| 27 | Audio production | Audit every workflow and script that can call ElevenLabs or another paid provider | DONE (PR #14 and #16) | Both active ElevenLabs workflows require explicit approval (default false); legacy Edge TTS workflow is disabled |
-| 28 | Audio production | Compare zero-cost/open-source Persian TTS options and test Iranian Persian pronunciation | TODO | Real listening review; no unsupported claims about naturalness |
-| 29 | Audio production | Add an audio provider interface with local/free option first and explicit paid-provider gate | TODO | Silent mode remains available; paid calls cannot run implicitly |
-| 30 | Audio production | Generate narration assets, validate duration/format and mux audio with rendered video | TODO | Final MP4 has audible narration when enabled; silent output remains selectable |
-| 31 | Audio production | Add sound effects/ambience layers and narration ducking/mix controls | TODO | Sound design is synchronized, balanced and never masks speech |
-| 32 | Audio synchronization | Add real waveform/word alignment after an approved narration asset exists | TODO | Measured timing drives captions, kinetic type and scene events |
-| 33 | Quality assurance | Add scenario linting, scene relevance checks, text overflow checks and asset validation | TODO | Pipeline fails early with actionable diagnostics |
-| 34 | Quality assurance | Add automated technical render tests (dimensions, fps, duration, audio stream, file integrity) | PARTIAL | CI verifies expected video properties and audio presence/absence |
-| 35 | Quality assurance | Add a visual-review gate with representative contact sheets and human approval | TODO | No release described as visually approved until frames/video are actually inspected |
-| 36 | End-to-end test | Rebuild the phone-overuse test using isolated production data after the engines are ready | BLOCKED | No exam-night remnants; topic, narration, visuals and audio all match the brief |
-| 37 | Release | Merge only after CI, artifact inspection and documented acceptance checks | TODO | PR review complete; main branch stable; final artifact reviewed |
+| 1 | Governance | Keep roadmap, integration plan and PR evidence synchronized | PARTIAL | This reconciliation records the post-PR #34 baseline; update after each major merge. |
+| 2 | Scenario engine | Brief → scenario generation, schema validation and topic/key-point checks | DONE (engine/CI) | Scenario writer and validators are present; production use still depends on configured LLM secrets/variables. |
+| 3 | Visual direction | Scenario beats → scene-level visual direction and semantic anchors | DONE (engine/CI) | Visual Director and semantic motif validators run in CI. This does not certify visual quality. |
+| 4 | Renderer | DynamicScenario → Remotion MP4 and GitHub artifact | PARTIAL | Generic workflow and full 45-second fixture render exist. A fresh-topic production run and human visual acceptance are still missing. |
+| 5 | Composition | Style/role-driven scene composition presets and safe-area checks | PARTIAL | Seven composition kinds and scene-composition validation exist; richer adaptive layouts, collision-aware placement and rendered variety remain. |
+| 6 | Motion language | Camera/object choreography, meaningful transitions, depth and pacing | PARTIAL | Basic role-based entrances, camera metadata and semantic motifs exist. A complete transition/object choreography system has not passed visual acceptance. |
+| 7 | Visual reference system | Translate supplied motion-graphics references into a reusable professional design system | TODO | Build distinct composition families, kinetic type, graphic objects, hierarchy, negative space, depth and pacing, then inspect representative renders. |
+| 8 | Persian typography | Licensed font, shared RTL configuration, text hierarchy and layout validation | PARTIAL | Vazirmatn Variable and shared typography configuration are present; migrate remaining components, verify shaping/line breaks/safe bounds in actual renders, and complete visual acceptance. |
+| 9 | Narration timing | Rhythm timeline and external word-timestamp ingestion | PARTIAL | Timing model and timestamp ingestion exist; no automatic forced-alignment engine or audio-driven timing proof. |
+| 10 | Audio | Optional Persian voice, SFX, mixing and muxing in generic production workflow | PARTIAL | Separate explicitly approved ElevenLabs demo workflow and SFX helper scripts exist. Generic `create-video.yml` is silent and has no voice/SFX/mixer stage. No paid call without per-run approval. |
+| 11 | Technical QA | Validate dimensions, frame rate, duration, integrity, audio mode and render completeness | PARTIAL | CI runs validators and renders a 45-second fixture; production QA report and complete output-property gate are not yet integrated. |
+| 12 | Visual QA | Contact sheets/video inspection and documented human approval | TODO | No full fresh-topic production MP4 has been visually accepted. |
+| 13 | Production isolation | Unique run/attempt workspace and topic-contamination validation | DONE (implementation/CI) | Generic production workflow uses `out/runs/<run-id>-<attempt>`; brief/scenario guards run before render. |
+| 14 | Cleanup | Preserve deliverable/receipt while wiping temporary run context on success and failure | PARTIAL | Cleanup utility and regression tests exist; generic production workflow calls it with `if: always()`. Real runner-level success/failure cleanup evidence remains outstanding. |
+| 15 | Dependency reproducibility | Commit lockfile and use deterministic dependency installation | TODO | `package-lock.json` is absent in the baseline; workflows use `npm install`, not `npm ci`. |
+| 16 | Orchestration | One reliable entry point, status, cancellation, idempotency and safe retries | PARTIAL | Generic video creation is manually dispatched through GitHub Actions; no complete request queue/status/retry layer. |
+| 17 | Delivery | Deliver approved final MP4 to Telegram | TODO | GitHub Actions artifact upload works; Telegram delivery is not implemented. |
+| 18 | End-to-end acceptance | Two different fresh topics, isolated runs, QA, optional audio and final delivery | TODO | No complete fresh-topic production chain has passed visual acceptance; second-run isolation and real cleanup proof are still required. |
+| 19 | Scope boundary | Keep story/character production out of this codebase | DONE — product decision | PR #34 removed the story/character pipeline and its registrations/workflows from the active repository. |
 
-| 38 | Reliability | Add a committed npm dependency lockfile and use reproducible installs | TODO | CI uses `npm ci`; dependency graph is deterministic |\n\n## Implementation sequence
+## Verified repository baseline after PR #34
 
-The connection-first integration order and acceptance gates are documented in [INTEGRATION_MASTER_PLAN.md](./INTEGRATION_MASTER_PLAN.md). This repository is exclusively an educational motion-graphics factory. Story animation, character rigs, acting, cinematic environments and dialogue-led episodes are excluded and will be built later as a completely separate engine/repository.
+- Main is based on merge commit `69016b35d3a05fd89d101f666f1d7cee6c8ad9a5`.
+- Active workflows at this baseline: `create-video.yml`, `generate-scenario.yml`, `render-mindora-exam-night.yml`, and `scenario-engine-check.yml`. The Mindora exam-night workflow is a separate, explicitly approved voice/demo workflow; it is not the generic production path.
+- Generic `create-video.yml` accepts a topic, audience, duration, key points and tone; makes one scenario-generation request; aligns the title without another model call; validates the run; renders `DynamicScenario` silently; uploads the MP4 plus a minimal manifest; and invokes run cleanup in an `always()` step.
+- The generic production workflow therefore has a connected brief-to-render/artifact path, but it is not yet a visually accepted end-to-end product. It requires configured LLM credentials and has no Telegram, generic audio mixer or integrated production QA report.
+- PR #32 added a full 45-second `DynamicScenario` fixture acceptance render to CI. This is render/CI evidence, not visual approval of a newly generated topic.
+- PR #33 added semantic radar motif behavior and related validation. Semantic motifs are graphic devices, not a story-animation subsystem.
+- PR #34 removed story/character source modules, story workflows and registrations from the active product.
+- The generic renderer uses `DynamicScenario`; its default preview props still reference the exam-night fixture. The generic production workflow passes the generated scenario as props.
+- Composition presets exist for seven visual styles. They are a foundation, not proof of varied, collision-free professional layouts in final video.
+- Shared Persian typography configuration and the bundled Vazirmatn Variable font exist. Remaining migration and visual review are incomplete.
+- The generic production workflow is silent by default. A separate Mindora demo workflow can call ElevenLabs only when its explicit approval input is true.
+- Cleanup regression tests cover idempotency, absent paths, simulated failures, separate workspaces, permanent asset preservation and symlink rejection. A real production runner success/failure cleanup test has not yet been evidenced.
+- `package-lock.json` is absent at this baseline; active workflows install with `npm install`.
+- GitHub Actions artifact upload is available. Telegram delivery is absent.
+- No full fresh-topic production MP4 has been visually accepted by a human reviewer.
 
-### Phase A — Baseline and production safety
-- Recheck main branch and current CI.
-- Audit every workflow/script for paid provider calls.
-- Implement per-run workspace isolation, cleanup policy and anti-leak validation.
-- Strengthen scenario topic adherence.
+## Execution order
 
-### Phase B — Generic visual foundation
-- Decouple the generic renderer from the exam-night demo.
-- Create scene-driven composition/layout selection.
-- Add the visual reference design system: kinetic typography, asymmetric composition, floating objects, UI motion, depth and varied pacing.
-- Keep character rigs, acting, story scenes and cinematic animation out of this project.
+### Phase 1 — Documentation and baseline integrity
+- Keep the roadmap and integration plan synchronized with actual files/workflows.
+- Record evidence separately for implementation, CI, production integration and visual/audio review.
 
-### Phase C — Persian typography
-- Verify font licensing and embedding.
-- Centralize fonts and typography tokens.
-- Implement RTL layout, hierarchy and kinetic typography.
-- Render and visually inspect a typography test sheet.
+### Phase 2 — Professional motion-graphics visual system
+- Audit the actual renderer, composition presets, typography and semantic visual components.
+- Define reusable composition families and clear rules for hierarchy, negative space, balance and scene variety.
+- Implement meaningful transitions and object choreography rather than relying on generic fades/slides.
+- Add graphic depth/parallax only where it improves comprehension.
+- Render representative scenes and inspect the actual video/contact sheets before acceptance.
 
-### Phase D — Audio production
-- Test no-cost Persian TTS candidates with real listening review.
-- Implement provider abstraction and explicit paid-service gates.
-- Generate/mix narration and sound design.
-- Add true audio alignment.
+### Phase 3 — Persian typography acceptance
+- Finish centralizing typography and migrate remaining components.
+- Verify RTL shaping, mixed Persian/Latin text, line breaks, font weights, spacing and safe margins.
+- Inspect animated text at normal playback speed and at frame level.
 
-### Phase E — End-to-end validation and release
-- Run technical and visual QA.
-- Rebuild the phone-overuse test from a clean run workspace.
-- Inspect the actual MP4 and confirm topic, visual style, Persian typography, narration and sound.
-- Merge only after acceptance.
+### Phase 4 — Motion Director and QA
+- Improve semantic selection of visual grammar, composition and movement.
+- Add collision/overflow/readability checks and technical media validation.
+- Add contact sheets and a human visual-approval gate.
 
-## Current verified gaps (baseline)
+### Phase 5 — Production reliability and integrations
+- Add deterministic dependency installation.
+- Prove production cleanup after both successful and failed real runs.
+- Add complete run status/error/retry behavior and Telegram delivery.
+- Keep audio optional, silent-safe and separately approved.
 
-- The generic renderer has been decoupled from exam-night artwork in PR #18. The dedicated exam-night demo and its default preview fixture remain intentionally available.
-- The generic render workflow currently produces a silent MP4; it has no TTS, audio mux or sound-mix stage.
-- Typography still uses a hard-coded Vazirmatn/Tahoma stack in the visual episode; there is no centralized typography engine.
-- Story-animation/character-acting code is not part of the active product scope; it is reserved for a separate future engine/repository.
-- The supplied Claude motion-graphics references have been analyzed, but their full requested visual system has not yet been implemented. PR #18 is only the generic renderer foundation, not the reference-style upgrade.
-- The phone-overuse brief branch is only a brief; it has not yet been rendered as a correct end-to-end video.\n- The 5-second dynamic smoke artifact was visually inspected after PR #18. It confirms the generic component renders, but it is only the first scene of the exam-night preview fixture; it does not validate the full visual style or multi-scene variety. The preview exposed graphic-layer collision and text-safe-area issues; composition-aware layout validation remains required.\n- `package-lock.json` is absent; workflows use `npm install`, so dependency resolution is not fully reproducible.\n- GitHub-hosted Actions jobs already run on disposable runners; the previous fixed `out/` paths were the primary workspace-organization weakness, not a persistent cross-run disk. PR #17 now gives every attempt a dedicated directory.\n- Story-animation workflows and cinematic architecture documents have been removed from this repository's active scope. No character/story renderer is registered in `src/Root.tsx`.\n- Legacy StickStage and cinematic character-animation workflows are being removed from the active project scope; the motion-graphics pipeline must not invoke them.
+### Phase 6 — End-to-end acceptance
+- Run at least two different fresh topics through the generic pipeline.
+- Verify topic isolation, final MP4 properties, visual quality, cleanup and artifact delivery.
+- Only then mark the generic production chain accepted.
 
 ## Change log
 
-- 2026-11-30: Initial master roadmap created after reviewing main branch workflows, DynamicScenarioEpisode, VisualDirectorEpisode, scenario types, package dependencies and recent merged PR history.
-- 2026-11-30: Scope reset requested: this repository is motion-graphics-only. Story animation and character engine are explicitly deferred to a separate future project; their workflows and active Remotion registrations are removed/disabled.\n- 2026-11-30: Initial repository audit completed. Merged PR #16 to gate the second ElevenLabs workflow. Merged PR #17 to isolate each production attempt and add pre-render topic/key-point guards; CI passed typecheck, all existing validators, new validator tests, and both smoke renders.\n- 2026-11-30: Merged PR #18 to remove exam-night-specific art from the generic DynamicScenario path. CI passed typecheck, all validators, new isolation tests, generic-renderer guard and both smoke renders. The 5-second smoke artifact was visually inspected; only the first fixture scene was reviewed. Main includes PR #18 at commit `a1f71797f873121d9d0aa3d41d697f1375646444`.\n- 2026-11-30: PR #19 adds stricter scenario quality requirements for exact audience/topic, related title, coverage of every supplied key point, per-beat topic relevance and concise Persian on-screen text; CI is pending.
-
-- 2026-11-30: PR #19 merged at `24fbce88d1a3c480f03d6384274c73ad69b1cabb`; exact topic/audience, title relation, key-point coverage and on-screen text guards passed CI.
-- 2026-11-30: Added a connection-first master integration plan. The generic production workflow now uploads only the final MP4 and a content-free operational receipt, then wipes its isolated temporary workspace even after failures; CI/PR verification is pending.
-- 2026-11-30: PR #20 opened for centralized Persian typography. Vazirmatn Variable is bundled under OFL-1.1; shared RTL typography tokens and line-aware animation are implemented. CI is running; no visual acceptance yet.
-
-
-- 2026-11-30: PR #24 merged at `0ab169687c9d333c9e4ae570f40d9540c3a3699c`; connection-first integration plan and run-context cleanup policy added.
-- 2026-11-30: PR #25 merged; cleanup utility hardening and regression coverage now include all profiles, idempotency, missing paths, simulated failure, independent workspaces, permanent asset preservation and symlink rejection. Production-run cleanup evidence remains outstanding.
-- 2026-11-30: PR #26 merged at `819f24c2eea265de84f967e63dbd75c658835723`; production title anchoring for broad topics added.
-- 2026-11-30: PR #27 merged at `9c1a021845d6a7ee5f9f6b003d47a488a7739877`; abstract-topic validation now checks aggregate topic relevance rather than requiring the literal topic keyword in every beat. Every beat must still include narration, visual concept, subject action and purpose. CI run `46366635546` passed all checks and smoke renders. CodeRabbit reviewed head `5329779fc76a98691cbc288d73f6fc2c6b76303e` with no actionable comments; the earlier finding was resolved.
-- 2026-11-30: Automated reviewer configuration was subsequently removed; it is not part of the active project workflow.
+- 2026-11-30 — PR #31: production cleanup was scoped to the current run workspace.
+- 2026-11-30 — PR #32: full 45-second DynamicScenario fixture acceptance render and artifact upload added to CI.
+- 2026-11-30 — PR #33: semantic radar motif and validation added.
+- 2026-11-30 — PR #34: repository scope narrowed to motion graphics; story/character workflows, registrations and modules removed.
+- 2026-11-30 — Post-PR #34 audit: this roadmap was reconciled against the live main branch, active workflows, package scripts, Visual Director, composition planner and typography/QA workflow. Outstanding visual, production and cleanup acceptance gaps are explicitly retained.
