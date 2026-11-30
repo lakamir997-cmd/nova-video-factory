@@ -120,9 +120,7 @@ jobs:
             runId: process.env.GITHUB_RUN_ID,
             runAttempt: process.env.GITHUB_RUN_ATTEMPT,
             commit: process.env.GITHUB_SHA,
-            topic: brief?.topic ?? null,
-            scenarioSha256: scenarioBytes ? createHash('sha256').update(scenarioBytes).digest('hex') : null,
-            workspace: process.env.RUN_DIR,
+            workspaceId: process.env.GITHUB_RUN_ID + '-' + process.env.GITHUB_RUN_ATTEMPT,
             audioMode: 'silent',
             paidVoiceGeneration: false
           };
@@ -134,9 +132,16 @@ jobs:
         with:
           name: nova-video-${{ github.run_number }}-attempt-${{ github.run_attempt }}
           path: |
-            ${{ env.RUN_DIR }}/input/scenario-brief.json
-            ${{ env.RUN_DIR }}/output/scenario.json
-            ${{ env.RUN_DIR }}/output/run-manifest.json
             ${{ env.RUN_DIR }}/output/nova-video.mp4
+            ${{ env.RUN_DIR }}/output/run-manifest.json
           if-no-files-found: warn
           retention-days: 14
+      - name: Wipe temporary generation context
+        if: always()
+        run: |
+          if [ -n "${RUN_DIR:-}" ] && [[ "$RUN_DIR" == out/runs/* ]]; then
+            rm -rf -- "$RUN_DIR"
+            echo "Temporary scenario, prompt, props and render workspace removed."
+          else
+            echo "RUN_DIR missing or outside out/runs; refusing unsafe cleanup."
+          fi
