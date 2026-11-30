@@ -5,6 +5,7 @@ on:
       - "src/engine/scenario/**"
       - "src/engine/typography/**"
       - "src/engine/composition/**"
+      - "src/engine/graphics/**"
       - "src/assets.d.ts"
       - "src/engine/visual-director/**"
       - "src/engine/narration-sync/**"
@@ -18,6 +19,7 @@ on:
       - ".github/workflows/create-video.yml"
       - "src/episode/fixtures/**"
       - "scripts/validate-visual-renderer.ts"
+      - "scripts/validate-graphic-motion.ts"
       - "scripts/validate-visual-director.ts"
       - "scripts/validate-generic-scene-renderer.ts"
       - "scripts/validate-typography.ts"
@@ -46,6 +48,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run validate:visual-director
       - run: npm run validate:visual-renderer
+      - run: npm run validate:graphic-motion
       - run: npm run validate:narration-timeline
       - run: node scripts/test-production-run-validator.mjs
       - run: node scripts/test-ensure-production-title.mjs
