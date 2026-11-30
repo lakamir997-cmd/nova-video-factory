@@ -1,6 +1,7 @@
 import React from "react";
 import {interpolate, useCurrentFrame} from "remotion";
 import type {VisualScene} from "../engine/visual-director";
+import {PERSIAN_FONT_FAMILY} from "../engine/typography/config";
 import {buildAlignedNarrationTimeline, buildNarrationTimeline, getActiveNarrationSegment, type AlignedWord} from "../engine/narration-sync/timeline";
 
 type Motif = "time" | "question" | "book" | "priority" | "sleep" | "path" | "speech" | "focus";
@@ -42,6 +43,6 @@ export const SemanticActionVisual: React.FC<{scene: VisualScene; alignedWords?: 
       {motif === "speech" && <g><path d="M30 45H215Q250 45 250 80V145Q250 180 215 180H100L55 215V180H65Q30 180 30 145Z" fill={accent} fillOpacity=".18" stroke={accent} strokeWidth="8"/><path d="M105 90H220 M105 125H195" stroke="#fff" strokeWidth="9" strokeLinecap="round"/></g>}
       {motif === "focus" && <g><circle cx="165" cy="125" r="95" stroke={accent} strokeWidth="8" strokeDasharray="14 12"/><circle cx="165" cy="125" r="55" stroke="#fff" strokeWidth="7"/><circle cx="165" cy="125" r="17" fill={accent}/></g>}
     </svg>
-    <div dir="rtl" style={{fontFamily:'Vazirmatn,Tahoma,sans-serif',textAlign:"center",fontSize:25,fontWeight:800,color:"#fff",textShadow:"0 3px 12px #000"}}>{titles[motif]}</div>
+    <div dir="rtl" style={{fontFamily:PERSIAN_FONT_FAMILY,textAlign:"center",fontSize:25,fontWeight:800,color:"#fff",textShadow:"0 3px 12px #000"}}>{titles[motif]}</div>
   </div>;
 };
