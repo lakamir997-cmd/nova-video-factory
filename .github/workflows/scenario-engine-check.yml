@@ -4,6 +4,7 @@ on:
     paths:
       - "src/engine/scenario/**"
       - "src/engine/typography/**"
+      - "src/engine/composition/**"
       - "src/assets.d.ts"
       - "src/engine/visual-director/**"
       - "src/engine/narration-sync/**"
@@ -24,6 +25,7 @@ on:
       - "scripts/validate-visual-director.ts"
       - "scripts/validate-generic-scene-renderer.ts"
       - "scripts/validate-typography.ts"
+      - "scripts/validate-scene-composition.ts"
       - "docs/FONTS_LICENSES.md"
       - "scripts/validate-production-run.mjs"
       - "scripts/test-production-run-validator.mjs"
@@ -50,6 +52,7 @@ jobs:
       - run: node scripts/test-production-run-validator.mjs
       - run: npx tsx scripts/validate-generic-scene-renderer.ts
       - run: npx tsx scripts/validate-typography.ts
+      - run: npx tsx scripts/validate-scene-composition.ts
       - run: npm run render:visual-director:smoke
       - run: npm run render:dynamic-scenario:smoke
       - uses: actions/upload-artifact@v4
