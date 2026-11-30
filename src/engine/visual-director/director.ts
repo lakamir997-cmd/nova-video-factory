@@ -1,4 +1,5 @@
 import type {ScenarioBeat, VisualStyle} from "../scenario/types";
+import {PERSIAN_FONT_FAMILY} from "../typography/config";
 import type {ArtDirection, VisualDirectorDocument, VisualDirectorInput, VisualLayer, VisualScene} from "./types";
 
 const palettes = [
@@ -32,7 +33,7 @@ function artDirection(scenario: VisualDirectorInput["scenario"], characterId: st
   const palette = palettes[scenario.topic.length % palettes.length];
   return {
     palette:{...palette,highlight:roleColors[0] ?? palette.highlight},
-    typography:{family:'Vazirmatn, Tahoma, sans-serif',direction:"rtl",hierarchy:"expressive",maxLines:2},
+    typography:{family:PERSIAN_FONT_FAMILY,direction:"rtl",hierarchy:"expressive",maxLines:2},
     characterId,environmentId,
     continuityRules:[
       "شناسه و ویژگی‌های ظاهری سوژه اصلی در تمام صحنه‌ها ثابت بماند.",
