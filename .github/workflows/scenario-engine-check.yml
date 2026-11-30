@@ -61,10 +61,12 @@ jobs:
       - run: npx tsx scripts/validate-scene-composition.ts
       - run: npm run render:visual-director:smoke
       - run: npm run render:dynamic-scenario:smoke
+      - run: npm run render:dynamic-scenario:acceptance
       - uses: actions/upload-artifact@v4
         with:
           name: nova-visual-director-smoke
           path: |
             /tmp/nova-visual-director-smoke.mp4
             /tmp/nova-dynamic-scenario-smoke.mp4
+            /tmp/nova-dynamic-scenario-acceptance.mp4
           if-no-files-found: error
