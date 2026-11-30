@@ -49,5 +49,4 @@ jobs:
           retention-days: 7
       - name: Wipe temporary render output
         if: always()
-        run: |
-          rm -rf -- out
+        run: node scripts/cleanup-run.mjs video
