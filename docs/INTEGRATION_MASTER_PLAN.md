@@ -1,0 +1,100 @@
+# NOVA Video Factory — Master Integration & Connection Plan
+
+Last reviewed: 2026-11-30
+Strategic direction: **motion-graphics-first**. Characters are optional supporting elements, never the default visual center.
+
+## Delivery principle
+
+Connect the complete production chain first, using provider interfaces and safe fallbacks. Once every major stage passes data to the next stage, improve the quality and detail of each engine. A connection is not considered complete merely because a secret or API key exists: it must pass a real integration test and produce a usable output.
+
+## End-to-end target flow
+
+`Topic/Brief → Scenario LLM → Scenario Validator → Motion Graphics Director → Asset Resolver → Remotion Renderer → Voice Provider (optional) → SFX/Ambience → Audio Mixer → Technical & Visual QA → Final MP4 → Telegram Delivery → Run Cleanup`
+
+Each run receives a unique ID and a fresh workspace. No scenario, prompt, narration, asset selection, or intermediate file from a previous run may be read as input to the next run. Permanent engine code, licensed fonts, reusable templates, and explicitly approved reusable assets are not run data.
+
+## A. Connections to establish first
+
+| Order | Connection | Input → output | Current state | First integration milestone |
+|---:|---|---|---|---|
+| 1 | Scenario LLM provider | Brief → validated scenario JSON | PARTIAL / connected | One request per run, configurable endpoint/model, strict timeout/error handling, no cross-run memory |
+| 2 | Scenario → Motion Graphics Director | Scenario beats → scene-level visual plans | PARTIAL / internal | Pass meaning, narration cues, style, layout, graphic layers and timing into a stable contract |
+| 3 | Motion Graphics Director → Remotion | Visual plan → rendered frames/MP4 | PARTIAL / internal | Make graphic layers, kinetic type, charts, UI, shapes and transitions data-driven; character opt-in |
+| 4 | Asset/font resolver | Scene asset requests → licensed local assets | PARTIAL | Use bundled Vazirmatn first; add an explicit asset manifest and missing-asset fallback |
+| 5 | Voice provider interface | Narration text → voice file + metadata | NOT CONNECTED in generic workflow | Silent mode remains default; test free/local Persian option first; paid ElevenLabs requires per-run approval |
+| 6 | Sound-effects provider/library | Sound cues → SFX/ambience files | PARTIAL / scripts exist | Connect cue IDs to reusable/local sound assets; no background music unless separately requested |
+| 7 | Audio mixer / muxer | Voice + SFX + rendered video → final MP4 | NOT CONNECTED | Add gain, ducking, fades, duration alignment and silent fallback |
+| 8 | QA/report connection | Scenario + render + media metadata → pass/fail report | PARTIAL | Verify dimensions, fps, duration, file integrity, audio streams, text bounds and scene coverage |
+| 9 | Artifact/storage output | Final MP4 + minimal run receipt → downloadable artifact | CONNECTED for GitHub Actions artifact | Keep final MP4; do not retain prompts/scenario/intermediate production context in the delivery artifact |
+| 10 | Telegram delivery | Approved final MP4 → NOVA review chat/channel | NOT CONNECTED | Send only after QA; return delivery status and artifact link; never expose bot token |
+| 11 | Run cleanup | Temporary run workspace → wiped | IMPLEMENTING | Delete prompt, brief, scenario JSON, props and intermediate media after artifact upload, including failed runs |
+| 12 | Orchestration/queue | User request → one isolated workflow run | PARTIAL / manual dispatch | Add a single entry point, concurrency/idempotency, clear run status and safe retry |
+
+## B. Build order: connect first, refine second
+
+### Phase 1 — Close the production plumbing
+1. Freeze the shared data contracts: brief, scenario, visual plan, asset manifest, narration manifest, audio mix manifest, QA report and delivery receipt.
+2. Connect the Scenario LLM to the Motion Graphics Director and renderer without adding extra model calls by default.
+3. Connect the asset resolver and bundled font pipeline.
+4. Connect the audio-provider interface in silent-safe mode, then connect voice and SFX outputs to a mixer.
+5. Connect QA, final artifact storage and Telegram delivery.
+6. Add run cleanup and verify clean-run behavior with two consecutive different topics.
+
+**Exit gate:** one manual run can travel from brief to final MP4 and QA report; optional audio and Telegram delivery can be switched on independently; run 2 cannot see run 1's prompt/scenario/intermediates.
+
+### Phase 2 — Upgrade the core engines
+- Motion Graphics Director: decide the visual grammar per beat, not merely a color/style label.
+- Kinetic Persian typography: phrase/word emphasis, RTL shaping, line breaks, timing, safe bounds and readable motion.
+- Graphic motion primitives: paths, lines, shapes, charts, diagrams, cards, UI panels, 2.5D objects, parallax and depth.
+- Composition director: asymmetry, negative space, collision detection, hierarchy and scene-to-scene visual variety.
+- Transition director: match cuts, directional continuity, shape/typography transitions and pace variation.
+- Narration synchronization: use actual voice duration and word/phrase timestamps where available.
+- Character layer: optional, scene-specific and subordinate to the graphic message.
+
+### Phase 3 — Production polish and reliability
+- Persian voice listening tests and pronunciation controls.
+- Sound design mix quality, ducking and clipping checks.
+- Render performance, retries, caching of permanent assets only, and deterministic dependency installs.
+- Automated visual contact sheets and human approval gate.
+- Rebuild the phone-overuse sample with the generic motion-graphics pipeline and inspect the complete MP4.
+
+### Phase 4 — Automation
+- Telegram request intake and delivery.
+- Job queue, status updates, cancellation and safe retries.
+- Optional scheduled production only after manual runs are reliable.
+- Usage limits, provider quota handling and cost/credit guardrails.
+
+## C. Connection rules and safeguards
+
+- No paid API or ElevenLabs call without explicit approval for that run.
+- Keep provider keys only in GitHub Actions secrets; never write them to source, logs, manifests or artifacts.
+- Default to one LLM request for scenario generation; do not add a second model call unless a measured quality need justifies it.
+- Never reuse prior run prompts, scenario JSON, generated voice, or intermediate media as hidden context.
+- Preserve permanent source code, licensed fonts, approved reusable templates and final user deliverables; wipe temporary generation context.
+- Keep a manifest with non-content operational metadata only (run ID, commit, audio mode, completion status).
+- A green CI run proves technical checks, not visual quality. Visual acceptance requires inspection of the actual MP4.
+- The generic production path is motion-graphics-first. Character animation remains opt-in.
+
+## D. Current verified baseline
+
+- Scenario generation, validation, visual direction, composition planning, Remotion rendering and GitHub artifact upload exist in partial form.
+- Generic `create-video.yml` produces a silent MP4; voice, SFX and mixing are not connected in that workflow.
+- ElevenLabs workflows have explicit approval gates; do not bypass them.
+- Telegram delivery is not implemented in this repository.
+- The renderer has initial style-specific compositions, but the supplied motion-graphics reference language is not yet fully realized.
+- Per-run unique workspaces already exist. Explicit post-run wiping and keeping prompt/scenario files out of the final artifact are being added in this change.
+- No complete end-to-end video for a fresh non-exam topic has yet been visually accepted.
+
+## E. Definition of done for the connection-first stage
+
+A single manual run must:
+1. Accept a new topic, audience, duration and key points.
+2. Generate and validate a scenario for exactly that brief.
+3. produce a motion-graphics visual plan and render the requested vertical MP4.
+4. Optionally add approved narration and sound effects, then mux them correctly.
+5. Pass technical QA and provide a clear QA result.
+6. Deliver the final MP4 as an artifact and, when enabled, to Telegram.
+7. Wipe all temporary generation context even on failure.
+8. Pass a second run with a different topic without any content leakage from the first run.
+
+Only after this gate should we spend most effort on fine visual details and advanced effects.
