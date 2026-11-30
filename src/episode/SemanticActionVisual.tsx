@@ -23,6 +23,11 @@ export function chooseMotif(scene: VisualScene): Motif {
   return "focus";
 }
 
+export function shouldRenderSemanticMotif(scene: VisualScene): boolean {
+  // These styles already own the full concept stage; a second full-size SVG collides with their cards/layers.
+  return !["ui-motion", "isometric-infographic", "paper-cutout"].includes(scene.style);
+}
+
 const titles: Record<Motif, string> = {
   radar: "برج مراقبت", time: "مدیریت زمان", question: "بازیابی فعال", book: "محتوای درسی",
   priority: "اولویت‌بندی", sleep: "استراحت هوشمند", path: "گام‌های اجرا",
@@ -31,6 +36,7 @@ const titles: Record<Motif, string> = {
 
 export const SemanticActionVisual: React.FC<{scene: VisualScene; alignedWords?: AlignedWord[]; composition: SceneCompositionPlan}> = ({scene, alignedWords, composition}) => {
   const frame = useCurrentFrame();
+  if (!shouldRenderSemanticMotif(scene)) return null;
   const motif = chooseMotif(scene);
   const narrationTimeline = (alignedWords?.length ? buildAlignedNarrationTimeline(scene.narrationCue, scene.durationSeconds, alignedWords) : undefined) ?? buildNarrationTimeline(scene.narrationCue, scene.durationSeconds);
   const activeNarration = getActiveNarrationSegment(narrationTimeline, frame / 30);
