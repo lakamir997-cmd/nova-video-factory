@@ -19,6 +19,8 @@ on:
       - "src/episode/fixtures/**"
       - "scripts/validate-visual-renderer.ts"
       - "scripts/validate-visual-director.ts"
+      - "scripts/validate-production-run.mjs"
+      - "scripts/test-production-run-validator.mjs"
       - "docs/SCENARIO_WRITER_ENGINE.md"
       - ".github/workflows/scenario-engine-check.yml"
       - ".github/workflows/generate-scenario.yml"
@@ -39,6 +41,7 @@ jobs:
       - run: npm run validate:visual-renderer
       - run: npm run validate:narration-timeline
       - run: npm run validate:scene-acting
+      - run: node scripts/test-production-run-validator.mjs
       - run: npm run render:visual-director:smoke
       - run: npm run render:dynamic-scenario:smoke
       - uses: actions/upload-artifact@v4
