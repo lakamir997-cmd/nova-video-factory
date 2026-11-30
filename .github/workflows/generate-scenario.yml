@@ -86,3 +86,7 @@ jobs:
           path: out/scenario.json
           if-no-files-found: error
           retention-days: 14
+      - name: Wipe temporary scenario workspace
+        if: always()
+        run: |
+          rm -rf -- input out
