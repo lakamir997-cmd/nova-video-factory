@@ -75,7 +75,8 @@ export async function cleanupRun({rootDir = process.cwd(), profile}) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const profile = process.argv[2];
-  cleanupRun({profile}).then(() => {
+  const rootDir = process.argv[3] ? path.resolve(process.argv[3]) : process.cwd();
+  cleanupRun({profile, rootDir}).then(() => {
     console.log("Temporary run files cleaned (" + profile + ").");
   }).catch((error) => {
     console.error(error instanceof Error ? error.message : error);
