@@ -61,9 +61,11 @@ export const SemanticActionVisual: React.FC<{scene: VisualScene; alignedWords?: 
       {motif === "speech" && <g><path d="M30 45H215Q250 45 250 80V145Q250 180 215 180H100L55 215V180H65Q30 180 30 145Z" fill={accent} fillOpacity=".18" stroke={accent} strokeWidth="8"/><path d="M105 90H220 M105 125H195" stroke="#fff" strokeWidth="9" strokeLinecap="round"/></g>}
       
     </svg>
-    {motif === "priority" && <StackedBars color={accent} values={[1,.78,.56]} />}
-    {motif === "path" && <NodePath color={accent} points={[{x:45,y:190},{x:165,y:120},{x:285,y:48}]} />}
-    {motif === "focus" && <FocusTarget color={accent} size={250} />}
+    <div style={{position:"absolute",inset:0,pointerEvents:"none"}}>
+      {motif === "priority" && <StackedBars color={accent} values={[1,.78,.56]} />}
+      {motif === "path" && <NodePath color={accent} points={[{x:45,y:190},{x:165,y:120},{x:285,y:48}]} />}
+      {motif === "focus" && <div style={{position:"absolute",left:"50%",top:"50%",transform:"translate(-50%,-50%)"}}><FocusTarget color={accent} size={250} /></div>}
+    </div>
     <div dir="rtl" style={{fontFamily:PERSIAN_FONT_FAMILY,textAlign:"center",fontSize:25,fontWeight:800,color:"#fff",textShadow:"0 3px 12px #000"}}>{titles[motif]}</div>
   </div>;
 };
