@@ -139,7 +139,7 @@ jobs:
         if: always()
         run: |
           if [ -n "${RUN_DIR:-}" ]; then
-            node scripts/cleanup-run.mjs scenario "$RUN_DIR"
+            node scripts/cleanup-run.mjs production "$RUN_DIR"
           else
             echo "RUN_DIR was never initialized; nothing to clean."
           fi
