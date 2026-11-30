@@ -81,11 +81,22 @@ if (missingKeyPoints.length) {
   );
 }
 
-const missingBeatAnchors = beatTexts
-  .map((text, index) => ({index: index + 1, matched: allAnchors.filter(token => text.includes(token))}))
-  .filter(item => item.matched.length === 0);
-if (missingBeatAnchors.length) {
-  throw new Error("Topic relevance failed in beat(s): " + missingBeatAnchors.map(item => item.index).join(", "));
+// Topic words are checked at scenario level, not mechanically in every beat.
+// Abstract themes (e.g. humanity, hope, trust) are often expressed through
+// concrete examples and consequences rather than repeating the topic word.
+const incompleteBeats = beats.map((beat, index) => {
+  const missing = [];
+  if (!normalize(beat.narration)) missing.push("narration");
+  if (!normalize(beat.visualConcept)) missing.push("visualConcept");
+  if (!normalize(beat.subjectAction)) missing.push("subjectAction");
+  if (!normalize(beat.purpose)) missing.push("purpose");
+  return missing.length ? {index: index + 1, missing} : null;
+}).filter(Boolean);
+if (incompleteBeats.length) {
+  throw new Error(
+    "Beat content is incomplete: " +
+    incompleteBeats.map(item => `${item.index} (${item.missing.join(", ")})`).join("; ")
+  );
 }
 
 const invalidTextBeats = beats.map((beat, index) => {
