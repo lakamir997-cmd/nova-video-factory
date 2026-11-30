@@ -5,6 +5,7 @@ import {fileURLToPath} from "node:url";
 const TARGETS = Object.freeze({
   video: ["out"],
   scenario: ["input", "out"],
+  production: ["input", "output"],
   stickstage: ["engine", "stickstage-commit.txt", "out"],
   audio: ["out"],
 });
