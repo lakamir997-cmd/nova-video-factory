@@ -82,7 +82,7 @@ Each run receives a unique ID and a fresh workspace. No scenario, prompt, narrat
 - ElevenLabs workflows have explicit approval gates; do not bypass them.
 - Telegram delivery is not implemented in this repository.
 - The renderer has initial style-specific compositions, but the supplied motion-graphics reference language is not yet fully realized.
-- Per-run unique workspaces already exist. Explicit post-run wiping and keeping prompt/scenario files out of the final artifact are being added in this change.
+- Per-run unique workspaces already exist. A shared, allowlisted cleanup utility is now wired into the generic video, scenario-only, approved-audio, StickStage demo and rig-test workflows. It preserves the final uploaded artifact and the permanent `.gitkeep` audio placeholder. Automated tests cover each cleanup profile; CI and a real workflow-run cleanup verification are still pending.
 - No complete end-to-end video for a fresh non-exam topic has yet been visually accepted.
 
 
