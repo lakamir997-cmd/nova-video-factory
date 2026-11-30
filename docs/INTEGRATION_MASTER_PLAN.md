@@ -85,6 +85,31 @@ Each run receives a unique ID and a fresh workspace. No scenario, prompt, narrat
 - Per-run unique workspaces already exist. Explicit post-run wiping and keeping prompt/scenario files out of the final artifact are being added in this change.
 - No complete end-to-end video for a fresh non-exam topic has yet been visually accepted.
 
+
+## F. Mandatory completion policy — no half-finished work
+
+Effective immediately, **no connection, engine upgrade, or integration may be reported as complete or treated as closed while any required part remains unfinished**. Time and number of implementation steps are not reasons to lower the acceptance bar.
+
+For every work item, use this lifecycle:
+
+1. **Inspect** the real code, workflow, provider contract, credentials requirements and downstream dependencies.
+2. **Specify** the complete input/output contract, failure behavior, retry behavior, security boundary and acceptance tests before implementation.
+3. **Implement** the entire agreed scope, including the production workflow wiring—not just an interface, stub, placeholder, documentation entry or isolated helper.
+4. **Integrate** it with the immediately upstream and downstream stages.
+5. **Test** unit/contract tests, validators, CI and failure paths. For external providers, run a real integration test only when credentials and user approval are available; otherwise mark the item BLOCKED, not DONE.
+6. **Inspect output** where the result is visual or audio. A successful build or smoke render is not visual/audio acceptance.
+7. **Verify cleanup and isolation** with consecutive runs and a failure-path run wherever run data is involved.
+8. **Document evidence**: commit, PR, CI result, test evidence, artifact inspected, and any remaining limitations.
+9. **Close the item only when every acceptance criterion passes.** If one criterion is missing, keep it IN PROGRESS or BLOCKED and do not start dependent work that assumes it is complete.
+
+### Status definitions (strict)
+- **DONE:** every acceptance criterion passed, integration is active in the production path, and evidence is recorded.
+- **IN PROGRESS:** implementation or verification remains; this is not a usable completed connection.
+- **BLOCKED:** requires a credential, approval, external service, or user-provided decision.
+- **NOT STARTED:** no implementation has begun.
+
+Do not use percentages to disguise incomplete integration. Report completed subcomponents separately, and state plainly what remains. Preserve working features; upgrades must be additive unless a deliberate replacement is tested and approved. Do not merge a PR with failing, pending, or unverified required checks.
+
 ## E. Definition of done for the connection-first stage
 
 A single manual run must:
