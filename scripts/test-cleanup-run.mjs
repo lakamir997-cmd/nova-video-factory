@@ -23,6 +23,19 @@ try {
   assert.equal(await readFile(path.join(root, "src-placeholder.ts"), "utf8"), "permanent");
   await assert.rejects(cleanupRun({rootDir: root, profile: "unknown"}), /Unknown cleanup profile/);
 
+  await mkdir(path.join(root, "input"), {recursive: true});
+  await mkdir(path.join(root, "out"), {recursive: true});
+  await writeFile(path.join(root, "input/brief.json"), "{}");
+  await writeFile(path.join(root, "out/scenario.json"), "{}");
+  await cleanupRun({rootDir: root, profile: "scenario"});
+  await assert.rejects(readFile(path.join(root, "input/brief.json")));
+  await assert.rejects(readFile(path.join(root, "out/scenario.json")));
+
+  await mkdir(path.join(root, "out"), {recursive: true});
+  await writeFile(path.join(root, "out/render.mp4"), "temporary");
+  await cleanupRun({rootDir: root, profile: "video"});
+  await assert.rejects(readFile(path.join(root, "out/render.mp4")));
+
   await mkdir(path.join(root, "engine"), {recursive: true});
   await writeFile(path.join(root, "stickstage-commit.txt"), "sha");
   await cleanupRun({rootDir: root, profile: "stickstage"});
