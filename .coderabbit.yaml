@@ -14,9 +14,8 @@ reviews:
       instructions: |
         Review this repository as a production pipeline, not as isolated files.
         Prioritize correctness, security, data integrity, run isolation, and end-to-end behavior.
-        Treat docs/INTEGRATION_MASTER_PLAN.md, docs/ENGINE_ARCHITECTURE_DECISION.md,
-        docs/CINEMATIC_STYLE_BIBLE.md, docs/MASTER_ROADMAP.md, and
-        docs/CODE_REVIEW_GUIDELINES.md as project constraints.
+        Treat the five project documents listed in knowledge_base.code_guidelines.filePatterns
+        as authoritative constraints for every relevant production change.
         Never call a feature complete when it is only a stub, interface, fixture,
         smoke render, or documentation change. Distinguish implemented, CI-tested,
         production-run-tested, and visually/audio-reviewed behavior.
@@ -31,7 +30,7 @@ reviews:
   auto_review:
     enabled: true
     auto_incremental_review: true
-    auto_pause_after_reviewed_commits: 5
+    auto_pause_after_reviewed_commits: 0
     drafts: false
     base_branches:
       - ".*"
@@ -40,8 +39,13 @@ knowledge_base:
   code_guidelines:
     enabled: true
     filePatterns:
-      - "docs/CODE_REVIEW_GUIDELINES.md"
-      - "docs/INTEGRATION_MASTER_PLAN.md"
-      - "docs/ENGINE_ARCHITECTURE_DECISION.md"
-      - "docs/CINEMATIC_STYLE_BIBLE.md"
-      - "docs/MASTER_ROADMAP.md"
+      - files: "docs/CODE_REVIEW_GUIDELINES.md"
+        applyTo: "**/*"
+      - files: "docs/INTEGRATION_MASTER_PLAN.md"
+        applyTo: "**/*"
+      - files: "docs/ENGINE_ARCHITECTURE_DECISION.md"
+        applyTo: "**/*"
+      - files: "docs/CINEMATIC_STYLE_BIBLE.md"
+        applyTo: "**/*"
+      - files: "docs/MASTER_ROADMAP.md"
+        applyTo: "**/*"
