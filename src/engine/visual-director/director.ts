@@ -28,29 +28,29 @@ function makeLayers(beat: ScenarioBeat): VisualLayer[] {
   return layers;
 }
 
-function artDirection(scenario: VisualDirectorInput["scenario"], characterId: string, environmentId: string): ArtDirection {
+function artDirection(scenario: VisualDirectorInput["scenario"], environmentId: string): ArtDirection {
   const roleColors = scenario.beats.map(b => styleColor[b.visualStyles[0]]).filter(Boolean);
   const palette = palettes[scenario.topic.length % palettes.length];
   return {
     palette:{...palette,highlight:roleColors[0] ?? palette.highlight},
     typography:{family:PERSIAN_FONT_FAMILY,direction:"rtl",hierarchy:"expressive",maxLines:2},
-    characterId,environmentId,
+    environmentId,
     continuityRules:[
-      "شناسه و ویژگی‌های ظاهری سوژه اصلی در تمام صحنه‌ها ثابت بماند.",
-      "تغییر سبک باید از نیاز معنایی ضرباهنگ بیاید؛ پالت و هویت سوژه عوض نشود.",
-      "محیط فقط هنگام تغییر واقعی موقعیت روایت عوض شود.",
+      "هویت بصری عناصر گرافیکی مرتبط در تمام صحنه‌ها حفظ شود.",
+      "تغییر سبک باید از نیاز معنایی ضرباهنگ بیاید؛ پالت و زبان بصری منسجم بماند.",
+      "فضای گرافیکی فقط هنگام نیاز معنایی تغییر کند.",
       "حرکت هر عنصر باید معنای نریشن یا کنش را تقویت کند؛ حرکت تزئینی ممنوع.",
       "از کارت شیشه‌ای، نوار پیشرفت و متن شناور به‌عنوان الگوی پیش‌فرض استفاده نشود.",
     ],
   };
 }
 
-function compileScene(beat: ScenarioBeat, previous?: ScenarioBeat, characterId="nova-main", environmentId="story-world"): VisualScene {
+function compileScene(beat: ScenarioBeat, previous?: ScenarioBeat, environmentId="graphic-space"): VisualScene {
   const style = beat.visualStyles[0] ?? "flat-illustration";
   const supportingStyles = beat.visualStyles.slice(1);
   return {
     id:beat.id,role:beat.role,startSecond:beat.startSecond,durationSeconds:beat.durationSeconds,
-    style,supportingStyles,environmentId,subjectId:characterId,
+    style,supportingStyles,environmentId,
     semanticAnchor:beat.visualConcept,narrationCue:beat.narration,action:beat.subjectAction,camera:beat.camera,
     transitionIn:previous ? "ورود از امتداد جهت حرکت عنصر محوری صحنه قبل؛ کات فقط اگر معنا یا مکان عوض شود." : "شروع از تصویر معنادار؛ بدون لوگوی مقدماتی.",
     transitionOut:beat.transitionOut,soundCue:beat.soundDesign,onScreenText:beat.onScreenText,
@@ -60,12 +60,11 @@ function compileScene(beat: ScenarioBeat, previous?: ScenarioBeat, characterId="
 
 export function createVisualDirection(input: VisualDirectorInput): VisualDirectorDocument {
   const {scenario}=input;
-  const characterId=input.characterId ?? "nova-main";
-  const environmentId=input.environmentId ?? "story-world";
+  const environmentId=input.environmentId ?? "graphic-space";
   return {
     schemaVersion:1,sourceTitle:scenario.title,durationSeconds:scenario.durationSeconds,fps:30,
-    artDirection:artDirection(scenario,characterId,environmentId),
-    scenes:scenario.beats.map((beat,index)=>compileScene(beat,index ? scenario.beats[index-1] : undefined,characterId,environmentId)),
+    artDirection:artDirection(scenario,environmentId),
+    scenes:scenario.beats.map((beat,index)=>compileScene(beat,index ? scenario.beats[index-1] : undefined,environmentId)),
     globalRules:[
       "هر صحنه از نریشن و مفهوم خودش ساخته شود؛ از چیدمان ثابت برای همه صحنه‌ها استفاده نشود.",
       "سبک غالب هر صحنه از نخستین visualStyle همان ضرباهنگ تعیین می‌شود.",
