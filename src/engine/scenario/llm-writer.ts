@@ -29,6 +29,11 @@ export async function generateScenarioWithLLM(brief: ScenarioBrief, config: Scen
     "Mix at least three relevant visual styles across the whole video; style changes must be motivated and art direction coherent.",
     "Narration must sound spoken by a native Iranian presenter: short natural sentences, varied rhythm, no stiff bookish language.",
     "Never invent statistics, research, quotes, or facts. Use only supplied keyPoints/sourceFacts; flag missing evidence for review.",
+    "Copy brief.topic exactly into document.topic and brief.audience exactly into document.audience; do not rename, broaden, or substitute either field.",
+    "Create a concise title that clearly relates to the requested topic or one of its supplied key points; do not reuse any previous production title, metaphor, prop, label, or scene idea.",
+    "Cover EVERY supplied keyPoint across the six beats. Each beat must be recognizably about the requested topic or a supplied key point; do not fill scenes with unrelated generic advice.",
+    "Every beat must have 1 to 3 short Persian onScreenText lines, each no longer than 45 characters. Keep them concise and directly relevant to that beat.",
+    "Before returning JSON, check audience, title, narration, visualConcept, subjectAction and onScreenText against the brief; remove any unrelated material.",
     "Use exactly six roles in order: hook, problem, insight, demonstration, takeaway, cta. Times contiguous and sum exactly to duration.",
     "No background music by default. Specify restrained sound effects tied to visible actions.",
     "Document keys: schemaVersion,title,topic,format,audience,objective,durationSeconds,creativePremise,voice,beats,editorialNotes,factualGuardrails.",
@@ -36,7 +41,7 @@ export async function generateScenarioWithLLM(brief: ScenarioBrief, config: Scen
     "Voice: language fa-IR, accent iranian-persian, delivery conversational|energetic|calm|serious, pace measured|natural|brisk, notes array.",
     "Allowed styles: kinetic-type, flat-illustration, ui-motion, isometric-infographic, paper-cutout, cinematic-metaphor, geometric-motion."
   ].join("\n");
-  const user = {task:"Create an original production-ready motion-graphics scenario. Think of a surprising visual premise before writing; avoid generic advice.",brief,outputConstraints:{schemaVersion:1,durationSeconds:Math.max(20,Math.min(90,Math.round(brief.durationSeconds??45))),requiredBeatRoles:["hook","problem","insight","demonstration","takeaway","cta"],audienceLanguage:"natural Iranian Persian",factsPolicy:"No unsupported factual claims"}};
+  const user = {task:"Create an original production-ready motion-graphics scenario. Think of a surprising visual premise before writing; avoid generic advice.",brief,outputConstraints:{schemaVersion:1,durationSeconds:Math.max(20,Math.min(90,Math.round(brief.durationSeconds??45))),requiredBeatRoles:["hook","problem","insight","demonstration","takeaway","cta"],exactTopic:brief.topic,exactAudience:brief.audience,allKeyPointsMustBeCovered:true,onScreenText:{minLinesPerBeat:1,maxLinesPerBeat:3,maxCharactersPerLine:45},audienceLanguage:"natural Iranian Persian",factsPolicy:"No unsupported factual claims"}};
   const response = await fetch(endpoint,{method:"POST",headers:{"Authorization":"Bearer "+config.apiKey,"Content-Type":"application/json"},body:JSON.stringify({model:config.model,temperature:config.temperature??0.85,response_format:{type:"json_object"},messages:[{role:"system",content:system},{role:"user",content:JSON.stringify(user)}]})});
   if (!response.ok) throw new Error("درخواست مدل سناریونویس ناموفق بود ("+response.status+"): "+(await response.text()).slice(0,500));
   const payload = await response.json() as {choices?:Array<{message?:{content?:string|null}}>} ;

@@ -8,10 +8,13 @@ const root = mkdtempSync(join(tmpdir(), "nova-run-validator-"));
 const validator = resolve("scripts/validate-production-run.mjs");
 const brief = {
   topic: "آموزش مدیریت زمان گوشی",
+  audience: "نوجوانان و جوانان فارسی‌زبان",
   keyPoints: ["خاموش کردن اعلان‌های غیرضروری"]
 };
 const scenario = {
+  title: "مدیریت زمان با گوشی",
   topic: brief.topic,
+  audience: brief.audience,
   beats: [{
     narration: "برای مدیریت زمان گوشی، اعلان‌های غیرضروری را خاموش کن.",
     visualConcept: "نمایش گوشی و زمان‌بندی",
@@ -33,6 +36,11 @@ try {
   assert.equal(valid.status, 0, valid.stderr || valid.stdout);
   assert.match(valid.stdout, /"status": "passed"/);
 
+  writeFileSync(scenarioPath, JSON.stringify({...scenario, audience: "مخاطب عمومی"}));
+  const wrongAudience = run();
+  assert.notEqual(wrongAudience.status, 0);
+  assert.match(wrongAudience.stderr, /Audience mismatch/);
+
   writeFileSync(scenarioPath, JSON.stringify({...scenario, topic: "روش درست درس خواندن در شب امتحان"}));
   const wrongTopic = run();
   assert.notEqual(wrongTopic.status, 0);
@@ -47,9 +55,14 @@ try {
   writeFileSync(scenarioPath, JSON.stringify({...scenario, beats: [{...scenario.beats[0], narration: "مدیریت زمان گوشی مهم است.", visualConcept: "مدیریت زمان", subjectAction: "گوشی", purpose: "مدیریت", onScreenText: [], soundDesign: "کلیک", camera: "ثابت"}]}));
   const missingKeyPoint = run();
   assert.notEqual(missingKeyPoint.status, 0);
-  assert.match(missingKeyPoint.stderr, /Key-point relevance failed/);
+  assert.match(missingKeyPoint.stderr, /Key-point coverage failed/);
 
-  console.log("Production-run validator tests passed: valid input accepted; topic drift, missing topic anchors, and missing key-point relevance rejected.");
+  writeFileSync(scenarioPath, JSON.stringify({...scenario, beats: [{...scenario.beats[0], onScreenText: ["این متن روی تصویر بیش از اندازه طولانی است و باید رد شود چون از حد مجاز عبور کرده است"]}]}));
+  const longText = run();
+  assert.notEqual(longText.status, 0);
+  assert.match(longText.stderr, /On-screen text must contain/);
+
+  console.log("Production-run validator tests passed: valid input accepted; topic drift, audience mismatch, missing topic anchors, missing key-point coverage and oversized on-screen text rejected.");
 } finally {
   rmSync(root, {recursive: true, force: true});
 }
