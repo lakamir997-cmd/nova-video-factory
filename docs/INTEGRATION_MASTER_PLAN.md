@@ -82,7 +82,7 @@ Each run receives a unique ID and a fresh workspace. No scenario, prompt, narrat
 - ElevenLabs workflows have explicit approval gates; do not bypass them.
 - Telegram delivery is not implemented in this repository.
 - The renderer has initial style-specific compositions, but the supplied motion-graphics reference language is not yet fully realized. Character/cinematic compositions are not part of this product.
-- Per-run unique workspaces already exist. A shared, allowlisted cleanup utility is wired into the generic video, scenario-only, approved-audio, StickStage demo and rig-test workflows. The cleanup suite now exercises all profiles, idempotency, absent paths, simulated failure cleanup, two independent run workspaces, permanent asset preservation, and symlinked target/parent rejection. CI verifies the suite when cleanup code changes. A real production video workflow run is still required to prove runner-level cleanup after an actual render failure and success; until then, run cleanup remains IN PROGRESS.
+- Per-run unique workspaces already exist. A shared, allowlisted cleanup utility is wired into the generic video, scenario-only, approved-audio, StickStage demo and rig-test workflows. The generic motion-graphics cleanup utility is tested for idempotency, absent paths, simulated failure cleanup, independent run workspaces, permanent asset preservation, and symlink rejection. A real production video workflow run is still required to prove runner-level cleanup after actual render failure and success; until then, run cleanup remains IN PROGRESS.
 - No complete end-to-end video for a fresh non-exam topic has yet been visually accepted.
 
 
