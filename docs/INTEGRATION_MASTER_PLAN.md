@@ -27,7 +27,7 @@ Each run receives a unique ID and a fresh workspace. No scenario, prompt, narrat
 | 8 | QA/report connection | Scenario + render + media metadata → pass/fail report | PARTIAL | Verify dimensions, fps, duration, file integrity, audio streams, text bounds and scene coverage |
 | 9 | Artifact/storage output | Final MP4 + minimal run receipt → downloadable artifact | CONNECTED for GitHub Actions artifact | Keep final MP4; do not retain prompts/scenario/intermediate production context in the delivery artifact |
 | 10 | Telegram delivery | Approved final MP4 → NOVA review chat/channel | NOT CONNECTED | Send only after QA; return delivery status and artifact link; never expose bot token |
-| 11 | Run cleanup | Temporary run workspace → wiped | IMPLEMENTING | Delete prompt, brief, scenario JSON, props and intermediate media after artifact upload, including failed runs |
+| 11 | Run cleanup | Temporary run workspace → wiped | IN PROGRESS (PR #24/#25 merged) | Shared allowlisted cleanup utility is wired into relevant workflows and its regression suite passes; still prove cleanup on real production runner after actual render success and failure |
 | 12 | Orchestration/queue | User request → one isolated workflow run | PARTIAL / manual dispatch | Add a single entry point, concurrency/idempotency, clear run status and safe retry |
 
 ## B. Build order: connect first, refine second
@@ -77,7 +77,7 @@ Each run receives a unique ID and a fresh workspace. No scenario, prompt, narrat
 
 ## D. Current verified baseline
 
-- Scenario generation, validation, visual direction, composition planning, Remotion rendering and GitHub artifact upload exist in partial form.
+- Scenario generation, validation, visual direction, composition planning, Remotion rendering and GitHub artifact upload exist in partial form. PR #27 (merged at `9c1a021845d6a7ee5f9f6b003d47a488a7739877`) fixes abstract-topic validation: topic relevance is checked across the scenario, while each beat must still provide narration, visual concept, subject action and purpose. CI run `46366635546` passed.
 - Generic `create-video.yml` produces a silent MP4; voice, SFX and mixing are not connected in that workflow.
 - ElevenLabs workflows have explicit approval gates; do not bypass them.
 - Telegram delivery is not implemented in this repository.
@@ -123,3 +123,12 @@ A single manual run must:
 8. Pass a second run with a different topic without any content leakage from the first run.
 
 Only after this gate should we spend most effort on fine visual details and advanced effects.
+
+
+## E. Recent verified changes
+
+- PR #24: connection-first integration plan and run-context cleanup policy merged.
+- PR #25: cleanup utility hardening and regression tests merged. The suite covers all cleanup profiles, idempotency, absent paths, simulated failure, separate run workspaces, preservation of permanent assets, and symlink rejection. Actual production-run success/failure cleanup remains unverified.
+- PR #26: production title anchoring for broad topics merged.
+- PR #27: abstract-topic beat validation fixed and merged. The validator no longer requires the literal topic keyword in every beat; aggregate topic relevance, key-point coverage, audience/topic isolation and on-screen text limits remain. Every beat requires narration, visual concept, subject action and purpose. CI run `46366635546` passed all checks and smoke renders. No production MP4 visual acceptance is implied.
+- PR #28: automatic Persian CodeRabbit reviews configured and merged. PR #29 verified review publication; the temporary verification PR was closed without merging.
