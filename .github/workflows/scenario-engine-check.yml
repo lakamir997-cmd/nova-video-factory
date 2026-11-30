@@ -63,6 +63,7 @@ jobs:
       - run: npm run render:dynamic-scenario:smoke
       - run: npm run render:dynamic-scenario:acceptance
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: nova-visual-director-smoke
           path: |
