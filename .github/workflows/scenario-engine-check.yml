@@ -29,6 +29,8 @@ on:
       - "docs/FONTS_LICENSES.md"
       - "scripts/validate-production-run.mjs"
       - "scripts/test-production-run-validator.mjs"
+      - "scripts/cleanup-run.mjs"
+      - "scripts/test-cleanup-run.mjs"
       - "docs/SCENARIO_WRITER_ENGINE.md"
       - ".github/workflows/scenario-engine-check.yml"
       - ".github/workflows/generate-scenario.yml"
