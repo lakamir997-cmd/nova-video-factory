@@ -131,4 +131,4 @@ Only after this gate should we spend most effort on fine visual details and adva
 - PR #25: cleanup utility hardening and regression tests merged. The suite covers all cleanup profiles, idempotency, absent paths, simulated failure, separate run workspaces, preservation of permanent assets, and symlink rejection. Actual production-run success/failure cleanup remains unverified.
 - PR #26: production title anchoring for broad topics merged.
 - PR #27: abstract-topic beat validation fixed and merged. The validator no longer requires the literal topic keyword in every beat; aggregate topic relevance, key-point coverage, audience/topic isolation and on-screen text limits remain. Every beat requires narration, visual concept, subject action and purpose. CI run `46366635546` passed all checks and smoke renders. No production MP4 visual acceptance is implied.
-- PR #28: automatic Persian CodeRabbit reviews configured and merged. PR #29 verified review publication; the temporary verification PR was closed without merging.
+- PR #28 and #29 were temporary automated-review configuration/verification work; that reviewer integration is no longer part of the active project.
