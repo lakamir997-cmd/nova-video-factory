@@ -58,6 +58,4 @@ jobs:
           retention-days: 7
       - name: Wipe temporary voice and render files
         if: always()
-        run: |
-          rm -rf -- out
-          find public/audio -maxdepth 1 -type f ! -name '.gitkeep' -delete 2>/dev/null || true
+        run: node scripts/cleanup-run.mjs audio
