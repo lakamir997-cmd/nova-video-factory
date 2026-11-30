@@ -109,12 +109,7 @@ jobs:
         if: always()
         run: |
           node --input-type=module <<'NODE'
-          import {existsSync, readFileSync, writeFileSync} from 'node:fs';
-          import {createHash} from 'node:crypto';
-          const briefPath = process.env.RUN_DIR + '/input/scenario-brief.json';
-          const scenarioPath = process.env.RUN_DIR + '/output/scenario.json';
-          const brief = existsSync(briefPath) ? JSON.parse(readFileSync(briefPath, 'utf8')) : null;
-          const scenarioBytes = existsSync(scenarioPath) ? readFileSync(scenarioPath) : null;
+          import {writeFileSync} from 'node:fs';
           const manifest = {
             schemaVersion: 1,
             runId: process.env.GITHUB_RUN_ID,
