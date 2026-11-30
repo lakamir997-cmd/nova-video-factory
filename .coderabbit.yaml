@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-# NOVA Video Factory — automatic independent review
+# NOVA Video Factory — independent automated PR review
 
 language: "fa-IR"
 
@@ -12,30 +12,29 @@ reviews:
   path_instructions:
     - path: "**/*"
       instructions: |
-        Review this repository as a production pipeline, not as a collection of isolated files.
-        Prioritize correctness, security, data integrity, isolation between runs, and end-to-end behavior.
+        Review this repository as a production pipeline, not as isolated files.
+        Prioritize correctness, security, data integrity, run isolation, and end-to-end behavior.
         Treat docs/INTEGRATION_MASTER_PLAN.md, docs/ENGINE_ARCHITECTURE_DECISION.md,
         docs/CINEMATIC_STYLE_BIBLE.md, docs/MASTER_ROADMAP.md, and
         docs/CODE_REVIEW_GUIDELINES.md as project constraints.
-        Do not report a feature as complete when it is only a stub, interface, fixture,
+        Never call a feature complete when it is only a stub, interface, fixture,
         smoke render, or documentation change. Distinguish implemented, CI-tested,
         production-run-tested, and visually/audio-reviewed behavior.
         Check upstream/downstream contracts, error paths, retries, cleanup, concurrency,
         artifact retention, and secret handling. Flag accidental paid-provider calls
-        or any bypass of explicit per-run approval gates.
-        Preserve motion-graphics-first direction. Character animation is optional and
-        must not silently become the default visual focus.
-        Do not suggest merging when required CI checks are failing or pending.
-        Avoid speculative findings; every finding must identify a concrete defect,
-        affected path, and realistic failure scenario.
+        or bypasses of explicit per-run approval gates.
+        Preserve the motion-graphics-first direction. Character animation is optional
+        and must not silently become the default visual focus.
+        Do not recommend merging while required checks are failing or pending.
+        Every finding must identify a concrete defect, affected path, and realistic failure scenario.
 
-auto_review:
-  enabled: true
-  auto_incremental_review: true
-  auto_pause_after_reviewed_commits: 5
-  drafts: false
-  base_branches:
-    - ".*"
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    auto_pause_after_reviewed_commits: 5
+    drafts: false
+    base_branches:
+      - ".*"
 
 knowledge_base:
   code_guidelines:
