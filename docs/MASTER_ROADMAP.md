@@ -36,7 +36,7 @@ Default branch: main
 | 10 | Production reliability | Inspect current main branch, workflows, scripts, test coverage and paid-provider paths | DONE (initial audit) | Initial baseline recorded; repeat before each major architecture change |
 | 11 | Production isolation | Create a unique per-run workspace and run ID | DONE (PR #17) | Every workflow attempt reads/writes only `out/runs/<run-id>-<attempt>` |
 | 12 | Production isolation | Separate permanent engine assets from temporary scenario/media/render files | PARTIAL (PR #17/#18) | Per-run data is isolated and generic art is decoupled; the exam-night scenario remains only as a Remotion preview default fixture |
-| 13 | Production isolation | Confirm cleanup and retention boundaries | PARTIAL | GitHub-hosted runner is disposable and only selected deliverables are uploaded; explicit temp cleanup/retention policy still needs final review |
+| 13 | Production isolation | Confirm cleanup and retention boundaries | IMPLEMENTED IN PR (pending CI) | Generic create-video workflow uploads only the final MP4 and a content-free run receipt, then removes the per-run workspace with an always() cleanup step |
 | 14 | Production isolation | Add cross-run contamination checks and topic-consistency validation | PARTIAL (PR #17/#18) | Topic/audience/key-point/text guards run before rendering; visual layout/actor overlap checks remain |
 | 15 | Scenario quality | Strengthen scenario prompt and validate topic/audience/key-point adherence | IN PROGRESS (PR #19) | Exact topic/audience, related title, every key point, per-beat topic anchors and concise on-screen text are checked |
 | 16 | Generic visual renderer | Remove exam-night-specific artwork from the generic DynamicScenario path | DONE (PR #18) | DynamicScenario uses GenericSceneVisual; exam-night-specific SceneVisual remains only in its demo composition |
@@ -63,6 +63,8 @@ Default branch: main
 | 37 | Release | Merge only after CI, artifact inspection and documented acceptance checks | TODO | PR review complete; main branch stable; final artifact reviewed |
 
 | 38 | Reliability | Add a committed npm dependency lockfile and use reproducible installs | TODO | CI uses `npm ci`; dependency graph is deterministic |\n\n## Implementation sequence
+
+The connection-first integration order and acceptance gates are documented in [INTEGRATION_MASTER_PLAN.md](./INTEGRATION_MASTER_PLAN.md). Connect the full pipeline before spending most effort on detailed visual polish; keep the visual direction motion-graphics-first.
 
 ### Phase A — Baseline and production safety
 - Recheck main branch and current CI.
@@ -108,4 +110,5 @@ Default branch: main
 - 2026-11-30: Initial master roadmap created after reviewing main branch workflows, DynamicScenarioEpisode, VisualDirectorEpisode, scenario types, package dependencies and recent merged PR history.\n- 2026-11-30: Initial repository audit completed. Merged PR #16 to gate the second ElevenLabs workflow. Merged PR #17 to isolate each production attempt and add pre-render topic/key-point guards; CI passed typecheck, all existing validators, new validator tests, and both smoke renders.\n- 2026-11-30: Merged PR #18 to remove exam-night-specific art from the generic DynamicScenario path. CI passed typecheck, all validators, new isolation tests, generic-renderer guard and both smoke renders. The 5-second smoke artifact was visually inspected; only the first fixture scene was reviewed. Main includes PR #18 at commit `a1f71797f873121d9d0aa3d41d697f1375646444`.\n- 2026-11-30: PR #19 adds stricter scenario quality requirements for exact audience/topic, related title, coverage of every supplied key point, per-beat topic relevance and concise Persian on-screen text; CI is pending.
 
 - 2026-11-30: PR #19 merged at `24fbce88d1a3c480f03d6384274c73ad69b1cabb`; exact topic/audience, title relation, key-point coverage and on-screen text guards passed CI.
+- 2026-11-30: Added a connection-first master integration plan. The generic production workflow now uploads only the final MP4 and a content-free operational receipt, then wipes its isolated temporary workspace even after failures; CI/PR verification is pending.
 - 2026-11-30: PR #20 opened for centralized Persian typography. Vazirmatn Variable is bundled under OFL-1.1; shared RTL typography tokens and line-aware animation are implemented. CI is running; no visual acceptance yet.
