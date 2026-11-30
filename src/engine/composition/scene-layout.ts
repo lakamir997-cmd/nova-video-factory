@@ -32,7 +32,7 @@ const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"sa
   },
   "isometric-infographic":{
     kind:"isometric-stage",title:rect(.08,.14,.84,.19),subtitle:rect(.1,.83,.8,.07),
-    actor:rect(.08,.59,.19,.25),semantic:rect(.34,.4,.6,.39),decoration:rect(.32,.38,.62,.42),
+    actor:rect(.08,.59,.19,.25),semantic:rect(.34,.4,.58,.39),decoration:rect(.32,.38,.62,.42),
     alignment:"right",movementAxis:"y",
   },
   "paper-cutout":{
