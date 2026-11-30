@@ -3,6 +3,7 @@ import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
 import type {VisualScene} from "../engine/visual-director/types";
 import type {ArtDirection} from "../engine/visual-director/types";
 import {deriveMotionCameraPlan} from "../engine/motion-camera/director";
+import {getSceneTypography} from "../engine/typography/layout";
 
 type Props = {scene: VisualScene; index: number; artDirection: ArtDirection};
 
@@ -41,7 +42,8 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection}
   const font = artDirection.typography.family;
   const title = (scene.onScreenText[0] || scene.action || scene.semanticAnchor).trim();
   const subtitle = (scene.onScreenText.slice(1).join(" · ") || scene.action || "").trim();
-  const shortTitle = title.length > 64 ? title.slice(0, 61) + "…" : title;
+  const typography = getSceneTypography(scene.style, title, subtitle);
+  const shortTitle = typography.title.lines.join(" ");
   const cards = (scene.onScreenText.length > 1 ? scene.onScreenText : [title, "جزئیات بیشتر", "نتیجه"]).slice(0, 3);
 
   const floating = (x: number, y: number, size: number, delay: number) => ({
@@ -70,12 +72,12 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection}
       </div>
 
       <div style={{position: "absolute", top: 285, left: 88, right: 88, opacity: enter, transform: `translateY(${(1-enter)*34}px)`}}>
-        <div dir="rtl" style={{fontFamily: font, color: accent, fontSize: 25, fontWeight: 850, marginBottom: 22}}>{roleLabels[scene.role]}</div>
+        <div dir="rtl" style={{...typography.eyebrow, fontFamily: font, color: accent, marginBottom: 22}}>{roleLabels[scene.role]}</div>
         <div dir="rtl" style={{
-          fontFamily: font, color: "#f8f7f2", fontSize: scene.style === "kinetic-type" ? 82 : 65,
-          fontWeight: 900, lineHeight: 1.38, textAlign: "right", maxWidth: 900,
+          fontFamily: font, color: "#f8f7f2", fontSize: typography.title.fontSize,
+          fontWeight: typography.title.fontWeight, lineHeight: typography.title.lineHeight, letterSpacing: typography.title.letterSpacing, textAlign: "right", maxWidth: 900,
           textShadow: `0 12px 44px ${accent}22`, overflowWrap: "anywhere",
-        }}>{shortTitle}</div>
+        }}>{typography.title.lines.map((line, lineIndex) => <div key={lineIndex} style={{display:"block", transform:`translateX(${interpolate(frame, [lineIndex * 5, lineIndex * 5 + 14], [34, 0], clamp)}px)`, opacity:interpolate(frame,[lineIndex*5,lineIndex*5+14],[0,1],clamp)}}>{line}</div>)}</div>
         <div style={{height: 8, width: Math.min(440, Math.max(120, shortTitle.length * 7)), marginTop: 26, marginLeft: "auto", borderRadius: 20, background: accent, transform: `scaleX(${interpolate(frame, [0, 16], [0.15, 1], clamp)})`, transformOrigin: "right"}} />
       </div>
 
@@ -112,7 +114,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection}
           borderRadius:8,boxShadow:"0 28px 55px #0007",
           transform:`rotate(${(i-1)*5+Math.sin(frame/20+i)*1.2}deg) translateY(${(1-enter)*50}px)`,
           display:"flex",alignItems:"center",justifyContent:"center",padding:30,
-          color:"#182a36",fontFamily:font,fontSize:30,fontWeight:850,textAlign:"center",
+          color:"#182a36",fontFamily:font,fontSize:30,fontWeight:850,textAlign:"center",direction:"rtl",
         }}>{cards[i] || shortTitle}</div>)}
       </div>}
 
@@ -133,9 +135,9 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection}
 
       {subtitle && <div dir="rtl" style={{
         position:"absolute",left:110,right:110,bottom:190,color:"#d8e4e8",
-        fontFamily:font,fontSize:25,lineHeight:1.65,textAlign:"right",opacity:.86,
+        fontFamily:font,fontSize:typography.subtitle.fontSize,fontWeight:typography.subtitle.fontWeight,lineHeight:typography.subtitle.lineHeight,letterSpacing:typography.subtitle.letterSpacing,textAlign:"right",opacity:.86,
         display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",
-      }}>{subtitle}</div>}
+      }}>{typography.subtitle.lines.map((line,i)=><div key={i}>{line}</div>)}</div>}
 
       <div style={{position:"absolute",bottom:110,left:82,right:82,display:"flex",alignItems:"center",gap:22}}>
         <div style={{flex:1,height:5,borderRadius:10,background:"#ffffff25",overflow:"hidden"}}>
