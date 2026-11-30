@@ -33,11 +33,11 @@ Default branch: main
 | 7 | Existing foundations | Narration rhythm and external alignment ingestion | PARTIAL | Estimated timing and timestamp ingestion exist; no audio waveform/forced alignment engine |
 | 8 | Existing foundations | Character acting and rig rendering | PARTIAL | Basic action/expression selection exists; locomotion, interactions and composition integration need work |
 | 9 | Existing foundations | Explicit ElevenLabs approval gate | DONE | No voice call unless a manual run explicitly approves it |
-| 10 | Production reliability | Inspect current main branch, workflows, tests, secrets usage and outstanding PRs before each major change | TODO | Written baseline and no accidental paid-service triggers |
-| 11 | Production isolation | Create a unique per-run workspace and run ID | TODO | Every run reads/writes only its own directory |
-| 12 | Production isolation | Separate permanent engine assets from temporary scenario/media/render files | TODO | Shared engine remains; run-specific data cannot leak into later runs |
-| 13 | Production isolation | Add safe cleanup of temporary files after success/failure | TODO | Only temporary run files are removed; final video, scenario and audit record are retained |
-| 14 | Production isolation | Add cross-run contamination checks and topic-consistency validation | TODO | Reject stale topic names, unrelated props, labels, scenes or fixture content |
+| 10 | Production reliability | Inspect current main branch, workflows, scripts, test coverage and paid-provider paths | DONE (initial audit) | Initial baseline recorded; repeat before each major architecture change |
+| 11 | Production isolation | Create a unique per-run workspace and run ID | DONE (PR #17) | Every workflow attempt reads/writes only `out/runs/<run-id>-<attempt>` |
+| 12 | Production isolation | Separate permanent engine assets from temporary scenario/media/render files | PARTIAL (PR #17) | Run inputs/outputs are isolated; generic renderer still references a fixed exam-night fixture and must be decoupled |
+| 13 | Production isolation | Confirm cleanup and retention boundaries | PARTIAL | GitHub-hosted runner is disposable and only selected deliverables are uploaded; explicit temp cleanup/retention policy still needs final review |
+| 14 | Production isolation | Add cross-run contamination checks and topic-consistency validation | PARTIAL (PR #17) | Topic equality, topic anchors and key-point relevance are checked before rendering; visual fixture contamination remains until generic renderer refactor |
 | 15 | Scenario quality | Strengthen scenario prompt and validate topic/audience/key-point adherence | TODO | Generated title, narration, on-screen text and every scene match the requested topic |
 | 16 | Generic visual renderer | Remove exam-night-specific artwork from the generic DynamicScenario path | TODO | Exam-night demo remains a fixture; generic renderer has no radar/plane/exam cards hard-coded |
 | 17 | Generic visual renderer | Build scene-role-independent, data-driven visual compositions | TODO | Layout and objects derive from each scene's concept, action, role and style |
@@ -50,7 +50,7 @@ Default branch: main
 | 24 | Persian typography | Create a centralized font and typography configuration | TODO | No hard-coded font-family scattered across components |
 | 25 | Persian typography | Implement Persian RTL shaping, hierarchy, weights, line breaks, spacing, alignment and safe margins | TODO | Text is correctly shaped, legible and visually composed at 1080×1920 |
 | 26 | Persian typography | Add kinetic type animation presets tied to narration phrases | TODO | Words/phrases animate intentionally without clipping or unreadable speed |
-| 27 | Audio production | Audit every workflow and script that can call ElevenLabs or another paid provider | PARTIAL | Every paid call has an explicit approval gate and documented credit impact |
+| 27 | Audio production | Audit every workflow and script that can call ElevenLabs or another paid provider | DONE (PR #14 and #16) | Both active ElevenLabs workflows require explicit approval (default false); legacy Edge TTS workflow is disabled |
 | 28 | Audio production | Compare zero-cost/open-source Persian TTS options and test Iranian Persian pronunciation | TODO | Real listening review; no unsupported claims about naturalness |
 | 29 | Audio production | Add an audio provider interface with local/free option first and explicit paid-provider gate | TODO | Silent mode remains available; paid calls cannot run implicitly |
 | 30 | Audio production | Generate narration assets, validate duration/format and mux audio with rendered video | TODO | Final MP4 has audible narration when enabled; silent output remains selectable |
@@ -62,7 +62,7 @@ Default branch: main
 | 36 | End-to-end test | Rebuild the phone-overuse test using isolated production data after the engines are ready | BLOCKED | No exam-night remnants; topic, narration, visuals and audio all match the brief |
 | 37 | Release | Merge only after CI, artifact inspection and documented acceptance checks | TODO | PR review complete; main branch stable; final artifact reviewed |
 
-## Implementation sequence
+| 38 | Reliability | Add a committed npm dependency lockfile and use reproducible installs | TODO | CI uses `npm ci`; dependency graph is deterministic |\n\n## Implementation sequence
 
 ### Phase A — Baseline and production safety
 - Recheck main branch and current CI.
@@ -101,8 +101,8 @@ Default branch: main
 - Typography still uses a hard-coded Vazirmatn/Tahoma stack in the visual episode; there is no centralized typography engine.
 - Character acting exists but remains a first pass; composition-aware placement and richer interactions are incomplete.
 - The supplied Claude motion-graphics references have been analyzed, but their requested visual system has not yet been implemented.
-- The phone-overuse brief branch is only a brief; it has not yet been rendered as a correct end-to-end video.
+- The phone-overuse brief branch is only a brief; it has not yet been rendered as a correct end-to-end video.\n- `package-lock.json` is absent; workflows use `npm install`, so dependency resolution is not fully reproducible.\n- GitHub-hosted Actions jobs already run on disposable runners; the previous fixed `out/` paths were the primary workspace-organization weakness, not a persistent cross-run disk. PR #17 now gives every attempt a dedicated directory.\n- The old cinematic render workflow contained an ElevenLabs call without an approval input; PR #16 now gates the entire job, default false. The other active ElevenLabs workflow was already gated by PR #14.\n- The legacy StickStage procrastination workflow is disabled with `if: false`; its Edge TTS code is not part of the active generic production path.
 
 ## Change log
 
-- 2026-11-30: Initial master roadmap created after reviewing main branch workflows, DynamicScenarioEpisode, VisualDirectorEpisode, scenario types, package dependencies and recent merged PR history.
+- 2026-11-30: Initial master roadmap created after reviewing main branch workflows, DynamicScenarioEpisode, VisualDirectorEpisode, scenario types, package dependencies and recent merged PR history.\n- 2026-11-30: Initial repository audit completed. Merged PR #16 to gate the second ElevenLabs workflow. Merged PR #17 to isolate each production attempt and block topic/key-point drift; CI passed typecheck, all existing validators, new validator tests, and both smoke renders. Main includes these changes at commit `643bf1c4e6b1093de51339b0cb2e0c4431a1d6e7`.
