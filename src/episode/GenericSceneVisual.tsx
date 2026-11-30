@@ -1,0 +1,148 @@
+import React from "react";
+import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
+import type {VisualScene} from "../engine/visual-director/types";
+import type {ArtDirection} from "../engine/visual-director/types";
+import {deriveMotionCameraPlan} from "../engine/motion-camera/director";
+
+type Props = {scene: VisualScene; index: number; artDirection: ArtDirection};
+
+const roleLabels: Record<VisualScene["role"], string> = {
+  hook: "شروع ماجرا",
+  problem: "چالش اصلی",
+  insight: "نکته کلیدی",
+  demonstration: "در عمل ببین",
+  takeaway: "جمع‌بندی",
+  cta: "قدم بعدی",
+};
+const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
+
+export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const enter = spring({frame, fps, config: {damping: 17, stiffness: 90}});
+  const duration = Math.max(1, scene.durationSeconds * fps);
+  const fade = interpolate(frame, [0, 10, duration - 10, duration - 1], [0, 1, 1, 0], clamp);
+  const progress = interpolate(frame, [0, duration - 1], [0, 1], clamp);
+  const motion = deriveMotionCameraPlan(scene);
+  const cameraX = motion.cameraMove === "pan-left"
+    ? interpolate(progress, [0, 1], [26, -26])
+    : motion.cameraMove === "pan-right"
+      ? interpolate(progress, [0, 1], [-26, 26])
+      : motion.cameraMove === "follow" ? Math.sin(frame / 13) * 10 * motion.intensity : 0;
+  const cameraY = motion.cameraMove === "follow" ? Math.cos(frame / 17) * 8 * motion.intensity : 0;
+  const scale = motion.cameraMove === "push-in" ? 1 + progress * 0.045 * motion.intensity
+    : motion.cameraMove === "pull-out" ? 1.045 - progress * 0.045 * motion.intensity : 1;
+
+  const palette = artDirection.palette;
+  const accent = scene.style === "kinetic-type" ? palette.highlight
+    : scene.style === "ui-motion" ? palette.secondary
+      : scene.style === "paper-cutout" ? palette.primary
+        : palette.highlight;
+  const font = artDirection.typography.family;
+  const title = (scene.onScreenText[0] || scene.action || scene.semanticAnchor).trim();
+  const subtitle = (scene.onScreenText.slice(1).join(" · ") || scene.action || "").trim();
+  const shortTitle = title.length > 64 ? title.slice(0, 61) + "…" : title;
+  const cards = (scene.onScreenText.length > 1 ? scene.onScreenText : [title, "جزئیات بیشتر", "نتیجه"]).slice(0, 3);
+
+  const floating = (x: number, y: number, size: number, delay: number) => ({
+    position: "absolute" as const,
+    left: x,
+    top: y + Math.sin(frame / 17 + delay) * 18,
+    width: size,
+    height: size,
+    borderRadius: size > 100 ? "28%" : "50%",
+    border: `3px solid ${accent}66`,
+    background: `${accent}18`,
+    transform: `rotate(${frame / (24 + delay * 3) + delay * 14}deg)`,
+  });
+
+  return (
+    <div style={{
+      position: "absolute", inset: 0, overflow: "hidden", opacity: fade,
+      background: `radial-gradient(ellipse at 78% 24%, ${accent}24, transparent 42%), linear-gradient(145deg, ${palette.background}, #080d17)`,
+      transform: `translate3d(${cameraX}px,${cameraY}px,0) scale(${scale})`,
+      transformOrigin: "50% 50%", willChange: "transform",
+    }}>
+      <div style={{position: "absolute", inset: 0, opacity: 0.12, backgroundImage: `linear-gradient(${palette.secondary}22 1px, transparent 1px),linear-gradient(90deg,${palette.secondary}22 1px,transparent 1px)`, backgroundSize: "72px 72px", maskImage: "linear-gradient(to bottom,black,transparent 78%)"}} />
+      <div style={{position: "absolute", top: 112, left: 76, right: 76, display: "flex", alignItems: "center", justifyContent: "space-between"}}>
+        <div style={{fontFamily: font, color: palette.secondary, fontSize: 23, fontWeight: 800, letterSpacing: 1}}>NOVA · MINDORA</div>
+        <div style={{width: 13, height: 13, borderRadius: 20, background: accent, boxShadow: `0 0 26px ${accent}`}} />
+      </div>
+
+      <div style={{position: "absolute", top: 285, left: 88, right: 88, opacity: enter, transform: `translateY(${(1-enter)*34}px)`}}>
+        <div dir="rtl" style={{fontFamily: font, color: accent, fontSize: 25, fontWeight: 850, marginBottom: 22}}>{roleLabels[scene.role]}</div>
+        <div dir="rtl" style={{
+          fontFamily: font, color: "#f8f7f2", fontSize: scene.style === "kinetic-type" ? 82 : 65,
+          fontWeight: 900, lineHeight: 1.38, textAlign: "right", maxWidth: 900,
+          textShadow: `0 12px 44px ${accent}22`, overflowWrap: "anywhere",
+        }}>{shortTitle}</div>
+        <div style={{height: 8, width: Math.min(440, Math.max(120, shortTitle.length * 7)), marginTop: 26, marginLeft: "auto", borderRadius: 20, background: accent, transform: `scaleX(${interpolate(frame, [0, 16], [0.15, 1], clamp)})`, transformOrigin: "right"}} />
+      </div>
+
+      {scene.style === "kinetic-type" && <>
+        <div style={{...floating(735, 850, 210, 1), borderWidth: 7}} />
+        <div style={{...floating(830, 1180, 74, 3), background: accent, opacity: 0.65}} />
+        <div style={{position: "absolute", right: 120, bottom: 410, color: accent, fontSize: 190, fontWeight: 900, opacity: 0.12, transform: `translateY(${Math.sin(frame/8)*18}px)`}}>!</div>
+      </>}
+
+      {scene.style === "ui-motion" && <div style={{position: "absolute", right: 92, bottom: 285, width: 650, display: "grid", gap: 18}}>
+        {cards.map((label, i) => <div key={i} dir="rtl" style={{
+          padding: "23px 30px", borderRadius: 22, background: `${palette.surface}ee`,
+          border: `2px solid ${accent}${i===0?"dd":"66"}`, color: "#f8f7f2",
+          fontFamily: font, fontSize: 29, fontWeight: 750, textAlign: "right",
+          transform: `translateX(${interpolate(frame, [i*7, i*7+18], [90, 0], clamp)}px) rotate(${(i-1)*1.2}deg)`,
+          boxShadow: `0 18px 48px #0005, 0 0 24px ${accent}18`,
+        }}><span style={{color: accent, marginLeft: 18}}>0{i+1}</span>{label}</div>)}
+      </div>}
+
+      {scene.style === "isometric-infographic" && <svg style={{position:"absolute",right:80,bottom:260,width:780,height:650}} viewBox="0 0 780 650">
+        <path d="M100 490L390 320L680 490L390 620Z" fill={accent} fillOpacity=".08" stroke={accent} strokeOpacity=".45" strokeWidth="4"/>
+        {[0,1,2].map(i=><g key={i} transform={`translate(${150+i*225} ${360-i*52})`}>
+          <path d="M0 0L95 -55L190 0L95 55Z" fill={palette.secondary} fillOpacity=".32" stroke={accent} strokeWidth="4"/>
+          <path d="M0 0V105L95 160V55Z" fill={palette.primary} fillOpacity=".24" stroke={accent} strokeWidth="4"/>
+          <path d="M190 0V105L95 160V55Z" fill={accent} fillOpacity=".18" stroke={accent} strokeWidth="4"/>
+          <circle cx="95" cy="-2" r="13" fill={palette.highlight}/>
+        </g>)}
+      </svg>}
+
+      {scene.style === "paper-cutout" && <div style={{position:"absolute",right:115,bottom:300,width:690,height:570}}>
+        {[0,1,2].map(i=><div key={i} style={{
+          position:"absolute",right:i*48,top:i*58,width:500,height:250,
+          background:i===0?"#f5e8cf":i===1?"#e7d7bd":"#d7c5aa",
+          borderRadius:8,boxShadow:"0 28px 55px #0007",
+          transform:`rotate(${(i-1)*5+Math.sin(frame/20+i)*1.2}deg) translateY(${(1-enter)*50}px)`,
+          display:"flex",alignItems:"center",justifyContent:"center",padding:30,
+          color:"#182a36",fontFamily:font,fontSize:30,fontWeight:850,textAlign:"center",
+        }}>{cards[i] || shortTitle}</div>)}
+      </div>}
+
+      {scene.style === "cinematic-metaphor" && <>
+        <div style={{position:"absolute",right:120,bottom:290,width:600,height:600,borderRadius:"50%",border:`4px solid ${accent}55`,boxShadow:`0 0 100px ${accent}22,inset 0 0 80px ${accent}15`,transform:`scale(${0.88+enter*0.12}) rotate(${frame/16}deg)`}} />
+        <div style={{position:"absolute",right:300,bottom:470,width:240,height:240,borderRadius:"36%",background:`linear-gradient(135deg,${palette.secondary},${accent})`,boxShadow:`0 25px 90px ${accent}44`,transform:`rotate(${frame/25}deg) translateY(${Math.sin(frame/12)*16}px)`}} />
+      </>}
+
+      {scene.style === "flat-illustration" && <>
+        <div style={{...floating(650, 850, 250, 2), background:`${palette.primary}33`}} />
+        <div style={{...floating(850, 1100, 120, 5), background:`${palette.highlight}44`}} />
+        <div style={{position:"absolute",right:180,bottom:330,width:460,height:24,borderRadius:30,background:palette.secondary,opacity:.5,transform:`rotate(-8deg) translateX(${Math.sin(frame/13)*25}px)`}} />
+      </>}
+
+      {scene.style === "geometric-motion" && <>
+        {[0,1,2,3,4].map(i=><div key={i} style={{...floating(630+(i%2)*160,780+i*105,68+(i%3)*26,i+1), borderRadius:i%2?"8px":"50%",background:`${i%2?palette.highlight:palette.secondary}22`}} />)}
+      </>}
+
+      {subtitle && <div dir="rtl" style={{
+        position:"absolute",left:110,right:110,bottom:190,color:"#d8e4e8",
+        fontFamily:font,fontSize:25,lineHeight:1.65,textAlign:"right",opacity:.86,
+        display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",
+      }}>{subtitle}</div>}
+
+      <div style={{position:"absolute",bottom:110,left:82,right:82,display:"flex",alignItems:"center",gap:22}}>
+        <div style={{flex:1,height:5,borderRadius:10,background:"#ffffff25",overflow:"hidden"}}>
+          <div style={{width:`${progress*100}%`,height:"100%",background:accent,borderRadius:10}} />
+        </div>
+        <div style={{fontFamily:font,color:"#d8e4e8",fontSize:18,fontWeight:700}}>{String(index+1).padStart(2,"0")}</div>
+      </div>
+    </div>
+  );
+};
