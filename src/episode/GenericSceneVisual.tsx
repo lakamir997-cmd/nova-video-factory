@@ -4,8 +4,9 @@ import type {VisualScene} from "../engine/visual-director/types";
 import type {ArtDirection} from "../engine/visual-director/types";
 import {deriveMotionCameraPlan} from "../engine/motion-camera/director";
 import {getSceneTypography} from "../engine/typography/layout";
+import type {SceneCompositionPlan} from "../engine/composition/scene-layout";
 
-type Props = {scene: VisualScene; index: number; artDirection: ArtDirection};
+type Props = {scene: VisualScene; index: number; artDirection: ArtDirection; composition: SceneCompositionPlan};
 
 const roleLabels: Record<VisualScene["role"], string> = {
   hook: "شروع ماجرا",
@@ -17,7 +18,7 @@ const roleLabels: Record<VisualScene["role"], string> = {
 };
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 
-export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection}) => {
+export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection, composition}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const enter = spring({frame, fps, config: {damping: 17, stiffness: 90}});
@@ -71,7 +72,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection}
         <div style={{width: 13, height: 13, borderRadius: 20, background: accent, boxShadow: `0 0 26px ${accent}`}} />
       </div>
 
-      <div style={{position: "absolute", top: 285, left: 88, right: 88, opacity: enter, transform: `translateY(${(1-enter)*34}px)`}}>
+      <div style={{position: "absolute", top: `${composition.title.y * 100}%`, left: `${composition.title.x * 100}%`, width: `${composition.title.width * 100}%`, opacity: enter, transform: `translateY(${(1-enter)*34}px)`}}>
         <div dir="rtl" style={{...typography.eyebrow, fontFamily: font, color: accent, marginBottom: 22}}>{roleLabels[scene.role]}</div>
         <div dir="rtl" style={{
           fontFamily: font, color: "#f8f7f2", fontSize: typography.title.fontSize,
@@ -87,7 +88,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection}
         <div style={{position: "absolute", right: 120, bottom: 410, color: accent, fontSize: 190, fontWeight: 900, opacity: 0.12, transform: `translateY(${Math.sin(frame/8)*18}px)`}}>!</div>
       </>}
 
-      {scene.style === "ui-motion" && <div style={{position: "absolute", right: 92, bottom: 285, width: 650, display: "grid", gap: 18}}>
+      {scene.style === "ui-motion" && <div style={{position: "absolute", left: `${composition.decoration.x * 100}%`, top: `${composition.decoration.y * 100}%`, width: `${composition.decoration.width * 100}%`, display: "grid", gap: 18}}>
         {cards.map((label, i) => <div key={i} dir="rtl" style={{
           padding: "23px 30px", borderRadius: 22, background: `${palette.surface}ee`,
           border: `2px solid ${accent}${i===0?"dd":"66"}`, color: "#f8f7f2",
@@ -97,7 +98,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection}
         }}><span style={{color: accent, marginLeft: 18}}>0{i+1}</span>{label}</div>)}
       </div>}
 
-      {scene.style === "isometric-infographic" && <svg style={{position:"absolute",right:80,bottom:260,width:780,height:650}} viewBox="0 0 780 650">
+      {scene.style === "isometric-infographic" && <svg style={{position:"absolute",left:`${composition.decoration.x * 100}%`,top:`${composition.decoration.y * 100}%`,width:`${composition.decoration.width * 100}%`,height:`${composition.decoration.height * 100}%`}} viewBox="0 0 780 650">
         <path d="M100 490L390 320L680 490L390 620Z" fill={accent} fillOpacity=".08" stroke={accent} strokeOpacity=".45" strokeWidth="4"/>
         {[0,1,2].map(i=><g key={i} transform={`translate(${150+i*225} ${360-i*52})`}>
           <path d="M0 0L95 -55L190 0L95 55Z" fill={palette.secondary} fillOpacity=".32" stroke={accent} strokeWidth="4"/>
@@ -107,7 +108,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection}
         </g>)}
       </svg>}
 
-      {scene.style === "paper-cutout" && <div style={{position:"absolute",right:115,bottom:300,width:690,height:570}}>
+      {scene.style === "paper-cutout" && <div style={{position:"absolute",left:`${composition.decoration.x * 100}%`,top:`${composition.decoration.y * 100}%`,width:`${composition.decoration.width * 100}%`,height:`${composition.decoration.height * 100}%`}}>
         {[0,1,2].map(i=><div key={i} style={{
           position:"absolute",right:i*48,top:i*58,width:500,height:250,
           background:i===0?"#f5e8cf":i===1?"#e7d7bd":"#d7c5aa",
@@ -134,7 +135,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection}
       </>}
 
       {subtitle && <div dir="rtl" style={{
-        position:"absolute",left:110,right:110,bottom:190,color:"#d8e4e8",
+        position:"absolute",left:`${composition.subtitle.x * 100}%`,top:`${composition.subtitle.y * 100}%`,width:`${composition.subtitle.width * 100}%`,color:"#d8e4e8",
         fontFamily:font,fontSize:typography.subtitle.fontSize,fontWeight:typography.subtitle.fontWeight,lineHeight:typography.subtitle.lineHeight,letterSpacing:typography.subtitle.letterSpacing,textAlign:"right",opacity:.86,
         display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",
       }}>{typography.subtitle.lines.map((line,i)=><div key={i}>{line}</div>)}</div>}
