@@ -3,6 +3,8 @@ import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
 import type {VisualScene} from "../engine/visual-director/types";
 import type {ArtDirection} from "../engine/visual-director/types";
 import {deriveMotionCameraPlan} from "../engine/motion-camera/director";
+import {FloatingShape, OrbitRings, ProgressTrack} from "../engine/graphics/primitives";
+import {sampleProgress} from "../engine/graphics/motion";
 import {getSceneTypography} from "../engine/typography/layout";
 import type {SceneCompositionPlan} from "../engine/composition/scene-layout";
 
@@ -24,7 +26,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
   const enter = spring({frame, fps, config: {damping: 17, stiffness: 90}});
   const duration = Math.max(1, scene.durationSeconds * fps);
   const fade = interpolate(frame, [0, 10, duration - 10, duration - 1], [0, 1, 1, 0], clamp);
-  const progress = interpolate(frame, [0, duration - 1], [0, 1], clamp);
+  const progress = sampleProgress(frame, duration);
   const motion = deriveMotionCameraPlan(scene);
   const cameraX = motion.cameraMove === "pan-left"
     ? interpolate(progress, [0, 1], [26, -26])
@@ -46,18 +48,6 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
   const typography = getSceneTypography(scene.style, title, subtitle);
   const shortTitle = typography.title.lines.join(" ");
   const cards = (scene.onScreenText.length > 1 ? scene.onScreenText : [title, "جزئیات بیشتر", "نتیجه"]).slice(0, 3);
-
-  const floating = (x: number, y: number, size: number, delay: number) => ({
-    position: "absolute" as const,
-    left: x,
-    top: y + Math.sin(frame / 17 + delay) * 18,
-    width: size,
-    height: size,
-    borderRadius: size > 100 ? "28%" : "50%",
-    border: `3px solid ${accent}66`,
-    background: `${accent}18`,
-    transform: `rotate(${frame / (24 + delay * 3) + delay * 14}deg)`,
-  });
 
   return (
     <div style={{
@@ -83,8 +73,8 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
       </div>
 
       {scene.style === "kinetic-type" && <>
-        <div style={{...floating(735, 850, 210, 1), borderWidth: 7}} />
-        <div style={{...floating(830, 1180, 74, 3), background: accent, opacity: 0.65}} />
+        <FloatingShape x={735} y={850} size={210} phase={1} color={accent} shape="ring" />
+        <FloatingShape x={830} y={1180} size={74} phase={3} color={accent} opacity={0.65} />
         <div style={{position: "absolute", right: 120, bottom: 410, color: accent, fontSize: 190, fontWeight: 900, opacity: 0.12, transform: `translateY(${Math.sin(frame/8)*18}px)`}}>!</div>
       </>}
 
@@ -120,18 +110,18 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
       </div>}
 
       {scene.style === "cinematic-metaphor" && <>
-        <div style={{position:"absolute",right:120,bottom:290,width:600,height:600,borderRadius:"50%",border:`4px solid ${accent}55`,boxShadow:`0 0 100px ${accent}22,inset 0 0 80px ${accent}15`,transform:`scale(${0.88+enter*0.12}) rotate(${frame/16}deg)`}} />
+        <div style={{position:"absolute",right:120,bottom:290}}><OrbitRings color={accent} size={600} opacity={0.55}/></div>
         <div style={{position:"absolute",right:300,bottom:470,width:240,height:240,borderRadius:"36%",background:`linear-gradient(135deg,${palette.secondary},${accent})`,boxShadow:`0 25px 90px ${accent}44`,transform:`rotate(${frame/25}deg) translateY(${Math.sin(frame/12)*16}px)`}} />
       </>}
 
       {scene.style === "flat-illustration" && <>
-        <div style={{...floating(650, 850, 250, 2), background:`${palette.primary}33`}} />
-        <div style={{...floating(850, 1100, 120, 5), background:`${palette.highlight}44`}} />
+        <FloatingShape x={650} y={850} size={250} phase={2} color={palette.primary} />
+        <FloatingShape x={850} y={1100} size={120} phase={5} color={palette.highlight} shape="rounded-square" />
         <div style={{position:"absolute",right:180,bottom:330,width:460,height:24,borderRadius:30,background:palette.secondary,opacity:.5,transform:`rotate(-8deg) translateX(${Math.sin(frame/13)*25}px)`}} />
       </>}
 
       {scene.style === "geometric-motion" && <>
-        {[0,1,2,3,4].map(i=><div key={i} style={{...floating(630+(i%2)*160,780+i*105,68+(i%3)*26,i+1), borderRadius:i%2?"8px":"50%",background:`${i%2?palette.highlight:palette.secondary}22`}} />)}
+        {[0,1,2,3,4].map(i=><FloatingShape key={i} x={630+(i%2)*160} y={780+i*105} size={68+(i%3)*26} phase={i+1} color={i%2?palette.highlight:palette.secondary} shape={i%2?"rounded-square":"circle"} opacity={0.6}/>) }
       </>}
 
       {subtitle && <div dir="rtl" style={{
@@ -141,9 +131,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
       }}>{typography.subtitle.lines.map((line,i)=><div key={i}>{line}</div>)}</div>}
 
       <div style={{position:"absolute",bottom:110,left:82,right:82,display:"flex",alignItems:"center",gap:22}}>
-        <div style={{flex:1,height:5,borderRadius:10,background:"#ffffff25",overflow:"hidden"}}>
-          <div style={{width:`${progress*100}%`,height:"100%",background:accent,borderRadius:10}} />
-        </div>
+        <div style={{flex:1}}><ProgressTrack progress={progress} color={accent}/></div>
         <div style={{fontFamily:font,color:"#d8e4e8",fontSize:18,fontWeight:700}}>{String(index+1).padStart(2,"0")}</div>
       </div>
     </div>
