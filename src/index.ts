@@ -1,3 +1,4 @@
+import "@fontsource-variable/vazirmatn";
 import {registerRoot} from 'remotion';
 import {RemotionRoot} from './Root';
 
