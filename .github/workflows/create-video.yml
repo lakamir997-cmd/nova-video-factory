@@ -135,6 +135,11 @@ jobs:
             ${{ env.RUN_DIR }}/output/run-manifest.json
           if-no-files-found: warn
           retention-days: 14
-      - name: Wipe temporary generation context
+      - name: Wipe this run temporary generation context
         if: always()
-        run: node scripts/cleanup-run.mjs video
+        run: |
+          if [ -n "${RUN_DIR:-}" ]; then
+            node scripts/cleanup-run.mjs production "$RUN_DIR"
+          else
+            echo "RUN_DIR was never initialized; nothing to clean."
+          fi
