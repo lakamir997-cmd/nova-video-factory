@@ -1,0 +1,108 @@
+# NOVA Video Factory — Master Roadmap
+
+Last reviewed: 2026-11-30
+Default branch: main
+
+## Working rules
+
+1. Preserve every working engine already merged; upgrades are additive, not replacements.
+2. Work on a feature branch and open a pull request. Do not push feature work directly to main.
+3. A task is not complete until its acceptance checks pass. Distinguish implemented, CI-tested, and visually reviewed.
+4. Never call ElevenLabs or any paid voice/API service without explicit approval for that specific run.
+5. Keep each production run isolated. Preserve final deliverables and audit logs; clean only temporary run data.
+6. Do not start another full video render until the generic visual renderer, typography, and topic-isolation safeguards are ready.
+7. No claim of visual quality based on a successful TypeScript build or smoke render alone.
+
+## Status legend
+
+- DONE: implemented and merged.
+- PARTIAL: foundation exists; the required end-to-end behavior is incomplete.
+- TODO: not implemented yet.
+- BLOCKED: requires user approval, external credential, or a real sample review.
+
+## Master task table
+
+| Order | Workstream | Task / deliverable | Current status | Acceptance criteria |
+|---:|---|---|---|---|
+| 1 | Baseline & governance | Keep this roadmap current; record branch, PR, commit, CI and visual-review status | PARTIAL | Every work item has an owner/status/evidence; no untracked scope changes |
+| 2 | Existing foundations | Scenario writer, schema, planner and validation | DONE | Existing scenario checks continue to pass |
+| 3 | Existing foundations | Visual Director scene planning and semantic anchors | DONE | Scene plans validate and remain scenario-driven |
+| 4 | Existing foundations | Dynamic scenario → Remotion pipeline and manual GitHub Actions workflow | DONE | Workflow consumes generated scenario JSON and creates an artifact |
+| 5 | Existing foundations | Semantic visual motifs | DONE | Motifs derive from scene cues rather than a fixed topic |
+| 6 | Existing foundations | Motion/camera director | PARTIAL | Camera moves exist; richer object choreography and layout-aware motion remain |
+| 7 | Existing foundations | Narration rhythm and external alignment ingestion | PARTIAL | Estimated timing and timestamp ingestion exist; no audio waveform/forced alignment engine |
+| 8 | Existing foundations | Character acting and rig rendering | PARTIAL | Basic action/expression selection exists; locomotion, interactions and composition integration need work |
+| 9 | Existing foundations | Explicit ElevenLabs approval gate | DONE | No voice call unless a manual run explicitly approves it |
+| 10 | Production reliability | Inspect current main branch, workflows, tests, secrets usage and outstanding PRs before each major change | TODO | Written baseline and no accidental paid-service triggers |
+| 11 | Production isolation | Create a unique per-run workspace and run ID | TODO | Every run reads/writes only its own directory |
+| 12 | Production isolation | Separate permanent engine assets from temporary scenario/media/render files | TODO | Shared engine remains; run-specific data cannot leak into later runs |
+| 13 | Production isolation | Add safe cleanup of temporary files after success/failure | TODO | Only temporary run files are removed; final video, scenario and audit record are retained |
+| 14 | Production isolation | Add cross-run contamination checks and topic-consistency validation | TODO | Reject stale topic names, unrelated props, labels, scenes or fixture content |
+| 15 | Scenario quality | Strengthen scenario prompt and validate topic/audience/key-point adherence | TODO | Generated title, narration, on-screen text and every scene match the requested topic |
+| 16 | Generic visual renderer | Remove exam-night-specific artwork from the generic DynamicScenario path | TODO | Exam-night demo remains a fixture; generic renderer has no radar/plane/exam cards hard-coded |
+| 17 | Generic visual renderer | Build scene-role-independent, data-driven visual compositions | TODO | Layout and objects derive from each scene's concept, action, role and style |
+| 18 | Visual reference implementation | Translate the supplied Claude motion-graphics references into a reusable visual design system | TODO | Kinetic typography, asymmetric layouts, deliberate negative space, floating objects, UI motion and varied pacing appear in actual renders |
+| 19 | Visual reference implementation | Add composition templates and a scene composition selector | TODO | Different scenes can choose distinct layouts; no repetitive single template |
+| 20 | Visual reference implementation | Add object choreography, transitions, depth/parallax and controlled camera/object motion | TODO | Motion is motivated by narration and remains readable |
+| 21 | Visual reference implementation | Add 2D character animation and integrate it with motion graphics | PARTIAL | Existing actor remains; character and graphic layers avoid overlap and interact meaningfully |
+| 22 | Visual reference implementation | Evaluate 3D assets/rendering options for cost, licensing and headless CI suitability | TODO | Choose only practical, automatable tools; no unnecessary dependency installation |
+| 23 | Persian typography | Audit open-font licenses and select embeddable Persian fonts (e.g. Vazirmatn/Estedad/Peyda after verification) | TODO | Font license and redistribution/embedding terms documented |
+| 24 | Persian typography | Create a centralized font and typography configuration | TODO | No hard-coded font-family scattered across components |
+| 25 | Persian typography | Implement Persian RTL shaping, hierarchy, weights, line breaks, spacing, alignment and safe margins | TODO | Text is correctly shaped, legible and visually composed at 1080×1920 |
+| 26 | Persian typography | Add kinetic type animation presets tied to narration phrases | TODO | Words/phrases animate intentionally without clipping or unreadable speed |
+| 27 | Audio production | Audit every workflow and script that can call ElevenLabs or another paid provider | PARTIAL | Every paid call has an explicit approval gate and documented credit impact |
+| 28 | Audio production | Compare zero-cost/open-source Persian TTS options and test Iranian Persian pronunciation | TODO | Real listening review; no unsupported claims about naturalness |
+| 29 | Audio production | Add an audio provider interface with local/free option first and explicit paid-provider gate | TODO | Silent mode remains available; paid calls cannot run implicitly |
+| 30 | Audio production | Generate narration assets, validate duration/format and mux audio with rendered video | TODO | Final MP4 has audible narration when enabled; silent output remains selectable |
+| 31 | Audio production | Add sound effects/ambience layers and narration ducking/mix controls | TODO | Sound design is synchronized, balanced and never masks speech |
+| 32 | Audio synchronization | Add real waveform/word alignment after an approved narration asset exists | TODO | Measured timing drives captions, kinetic type and scene events |
+| 33 | Quality assurance | Add scenario linting, scene relevance checks, text overflow checks and asset validation | TODO | Pipeline fails early with actionable diagnostics |
+| 34 | Quality assurance | Add automated technical render tests (dimensions, fps, duration, audio stream, file integrity) | PARTIAL | CI verifies expected video properties and audio presence/absence |
+| 35 | Quality assurance | Add a visual-review gate with representative contact sheets and human approval | TODO | No release described as visually approved until frames/video are actually inspected |
+| 36 | End-to-end test | Rebuild the phone-overuse test using isolated production data after the engines are ready | BLOCKED | No exam-night remnants; topic, narration, visuals and audio all match the brief |
+| 37 | Release | Merge only after CI, artifact inspection and documented acceptance checks | TODO | PR review complete; main branch stable; final artifact reviewed |
+
+## Implementation sequence
+
+### Phase A — Baseline and production safety
+- Recheck main branch and current CI.
+- Audit every workflow/script for paid provider calls.
+- Implement per-run workspace isolation, cleanup policy and anti-leak validation.
+- Strengthen scenario topic adherence.
+
+### Phase B — Generic visual foundation
+- Decouple the generic renderer from the exam-night demo.
+- Create scene-driven composition/layout selection.
+- Add the visual reference design system: kinetic typography, asymmetric composition, floating objects, UI motion, depth and varied pacing.
+- Integrate existing character acting without layer collisions.
+
+### Phase C — Persian typography
+- Verify font licensing and embedding.
+- Centralize fonts and typography tokens.
+- Implement RTL layout, hierarchy and kinetic typography.
+- Render and visually inspect a typography test sheet.
+
+### Phase D — Audio production
+- Test no-cost Persian TTS candidates with real listening review.
+- Implement provider abstraction and explicit paid-service gates.
+- Generate/mix narration and sound design.
+- Add true audio alignment.
+
+### Phase E — End-to-end validation and release
+- Run technical and visual QA.
+- Rebuild the phone-overuse test from a clean run workspace.
+- Inspect the actual MP4 and confirm topic, visual style, Persian typography, narration and sound.
+- Merge only after acceptance.
+
+## Current verified gaps (baseline)
+
+- The generic DynamicScenario renderer imports `SceneVisual` from the exam-night episode, so topic-specific art is still embedded in the generic path.
+- The generic render workflow currently produces a silent MP4; it has no TTS, audio mux or sound-mix stage.
+- Typography still uses a hard-coded Vazirmatn/Tahoma stack in the visual episode; there is no centralized typography engine.
+- Character acting exists but remains a first pass; composition-aware placement and richer interactions are incomplete.
+- The supplied Claude motion-graphics references have been analyzed, but their requested visual system has not yet been implemented.
+- The phone-overuse brief branch is only a brief; it has not yet been rendered as a correct end-to-end video.
+
+## Change log
+
+- 2026-11-30: Initial master roadmap created after reviewing main branch workflows, DynamicScenarioEpisode, VisualDirectorEpisode, scenario types, package dependencies and recent merged PR history.
