@@ -55,7 +55,7 @@ try {
   writeFileSync(scenarioPath, JSON.stringify({...scenario, beats: [{...scenario.beats[0], narration: "مدیریت زمان گوشی مهم است.", visualConcept: "مدیریت زمان", subjectAction: "گوشی", purpose: "مدیریت", onScreenText: [], soundDesign: "کلیک", camera: "ثابت"}]}));
   const missingKeyPoint = run();
   assert.notEqual(missingKeyPoint.status, 0);
-  assert.match(missingKeyPoint.stderr, /Key-point relevance failed/);
+  assert.match(missingKeyPoint.stderr, /Key-point coverage failed/);
 
   writeFileSync(scenarioPath, JSON.stringify({...scenario, beats: [{...scenario.beats[0], onScreenText: ["این متن روی تصویر بیش از اندازه طولانی است و باید رد شود چون از حد مجاز عبور کرده است"]}]}));
   const longText = run();
