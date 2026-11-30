@@ -110,7 +110,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
       </div>}
 
       {scene.style === "cinematic-metaphor" && <>
-        <div style={{position:"absolute",right:120,bottom:290}}><OrbitRings color={accent} size={600} opacity={0.55}/></div>
+        <div style={{position:"absolute",right:120,bottom:290,width:600,height:600}}><OrbitRings color={accent} size={600} opacity={0.55}/></div>
         <div style={{position:"absolute",right:300,bottom:470,width:240,height:240,borderRadius:"36%",background:`linear-gradient(135deg,${palette.secondary},${accent})`,boxShadow:`0 25px 90px ${accent}44`,transform:`rotate(${frame/25}deg) translateY(${Math.sin(frame/12)*16}px)`}} />
       </>}
 
