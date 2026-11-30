@@ -13,12 +13,14 @@ on:
       - "scripts/validate-narration-timeline.ts"
       - "src/episode/VisualDirectorEpisode.tsx"
       - "src/episode/DynamicScenarioEpisode.tsx"
+      - "src/episode/GenericSceneVisual.tsx"
       - "src/Root.tsx"
       - "package.json"
       - ".github/workflows/create-video.yml"
       - "src/episode/fixtures/**"
       - "scripts/validate-visual-renderer.ts"
       - "scripts/validate-visual-director.ts"
+      - "scripts/validate-generic-scene-renderer.ts"
       - "scripts/validate-production-run.mjs"
       - "scripts/test-production-run-validator.mjs"
       - "docs/SCENARIO_WRITER_ENGINE.md"
@@ -42,6 +44,7 @@ jobs:
       - run: npm run validate:narration-timeline
       - run: npm run validate:scene-acting
       - run: node scripts/test-production-run-validator.mjs
+      - run: npx tsx scripts/validate-generic-scene-renderer.ts
       - run: npm run render:visual-director:smoke
       - run: npm run render:dynamic-scenario:smoke
       - uses: actions/upload-artifact@v4
