@@ -53,3 +53,8 @@ jobs:
           path: out/nova-prototype.mp4
           if-no-files-found: error
           retention-days: 7
+      - name: Wipe temporary voice, SFX and render files
+        if: always()
+        run: |
+          rm -rf -- out
+          find public/audio -maxdepth 1 -type f ! -name '.gitkeep' -delete 2>/dev/null || true
