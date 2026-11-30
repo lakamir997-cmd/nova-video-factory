@@ -62,7 +62,7 @@ export function deriveSceneComposition(scene:VisualScene):SceneCompositionPlan {
   const roleOffset=scene.role==="hook"?-.025:scene.role==="takeaway"?.02:0;
   const title=rect(preset.title.x,preset.title.y+roleOffset,preset.title.width,preset.title.height);
   const rationale=`style=${scene.style}; role=${scene.role}; ${preset.kind} reserves separate text, character and concept zones`;
-  return { ...preset,canvas:{width:1080,height:1920},safe,title,safe,rationale };
+  return { ...preset,canvas:{width:1080,height:1920},safe,title,rationale };
 }
 
 export function rectsOverlap(a:NormalizedRect,b:NormalizedRect,gap=0):boolean {
