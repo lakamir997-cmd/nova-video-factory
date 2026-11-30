@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import {mkdtemp, mkdir, readFile, rm, symlink, writeFile, lstat} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
 import {cleanupRun} from "./cleanup-run.mjs";
 
 const temp = await mkdtemp(path.join(os.tmpdir(), "nova-cleanup-suite-"));
@@ -88,6 +90,16 @@ try {
   await cleanupRun({rootDir: runA, profile: "video"});
   assert.equal(await exists(path.join(runA, "out")), false);
   assert.equal(await readFile(path.join(runB, "out/topic-beta.json"), "utf8"), "beta");
+
+  // The CLI accepts a run-specific root, matching the production workflow.
+  const cliRun = await makeRoot("cli-run");
+  await put(cliRun, "input/brief.json");
+  await put(cliRun, "out/video.mp4");
+  const cleanupScript = fileURLToPath(new URL("./cleanup-run.mjs", import.meta.url));
+  const cli = spawnSync(process.execPath, [cleanupScript, "scenario", cliRun], {encoding: "utf8"});
+  assert.equal(cli.status, 0, cli.stderr || cli.stdout);
+  assert.equal(await exists(path.join(cliRun, "input")), false);
+  assert.equal(await exists(path.join(cliRun, "out")), false);
 
   // Symlink targets and symlinked parents must be rejected without touching outside data.
   const outside = await makeRoot("outside");
