@@ -88,5 +88,4 @@ jobs:
           retention-days: 14
       - name: Wipe temporary scenario workspace
         if: always()
-        run: |
-          rm -rf -- input out
+        run: node scripts/cleanup-run.mjs scenario
