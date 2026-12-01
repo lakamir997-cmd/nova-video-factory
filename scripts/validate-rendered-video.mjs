@@ -1,4 +1,4 @@
-import {access, mkdir, readFile, stat, writeFile} from "node:fs/promises";
+import {access, mkdir, stat, writeFile} from "node:fs/promises";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
 
@@ -15,6 +15,7 @@ const check = (name, passed, actual, expected) => checks.push({name, passed, act
 let metadata = null;
 let fileBytes = 0;
 let probeError = null;
+let decodeError = null;
 
 try {
   await access(videoPath);
@@ -23,7 +24,7 @@ try {
   check("file_size", fileBytes >= 10_000, fileBytes, ">= 10000 bytes");
   const probe = spawnSync(process.env.FFPROBE_BIN || "ffprobe", [
     "-v", "error", "-show_entries",
-    "format=format_name,duration,size:stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,nb_frames",
+    "format=format_name,duration,size:format_tags=major_brand,compatible_brands:stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,nb_frames",
     "-of", "json", videoPath
   ], {encoding: "utf8", maxBuffer: 2 * 1024 * 1024});
   if (probe.error) throw probe.error;
@@ -42,8 +43,15 @@ if (metadata) {
   const fpsValue = video?.avg_frame_rate || video?.r_frame_rate || "";
   const [fpsNumerator, fpsDenominator] = String(fpsValue).split("/").map(Number);
   const fps = fpsDenominator ? fpsNumerator / fpsDenominator : Number(fpsValue);
+  const tags = metadata.format?.tags || {};
+  const majorBrand = typeof tags.major_brand === "string" ? tags.major_brand.trim() : "";
+  const compatibleBrands = typeof tags.compatible_brands === "string"
+    ? tags.compatible_brands.match(/.{4}/g) || []
+    : [];
+  const allowedMp4Brands = new Set(["isom", "iso2", "iso3", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "M4V", "M4VH", "MSNV", "dash"]);
+  const hasMp4Brand = allowedMp4Brands.has(majorBrand) || compatibleBrands.some(brand => allowedMp4Brands.has(brand.trim()));
   check("media_probe", true, "metadata parsed", "valid ffprobe JSON");
-  check("mp4_container", String(metadata.format?.format_name || "").split(",").includes("mp4"), metadata.format?.format_name ?? null, "mp4");
+  check("mp4_container", hasMp4Brand, {majorBrand: tags.major_brand ?? null, compatibleBrands: tags.compatible_brands ?? null}, "recognized ISO BMFF/MP4 brand; QuickTime brand rejected");
   check("video_stream", Boolean(video), Boolean(video), true);
   check("h264_codec", video?.codec_name === "h264", video?.codec_name ?? null, "h264");
   check("width", video?.width === 1080, video?.width ?? null, 1080);
@@ -51,9 +59,20 @@ if (metadata) {
   check("frame_rate", Number.isFinite(fps) && Math.abs(fps - 30) < 0.01, fpsValue || null, "30 fps");
   check("duration", Number.isFinite(duration) && Math.abs(duration - expectedDuration) <= 1.5, duration, `${expectedDuration}s ± 1.5s`);
   check("audio_mode", audioMode === "silent" ? audio.length === 0 : audio.length > 0, audio.length ? audio.map(s => s.codec_name) : "no audio stream", audioMode === "silent" ? "no audio stream" : "at least one audio stream");
+
+  if (video) {
+    const decode = spawnSync(process.env.FFMPEG_BIN || "ffmpeg", [
+      "-v", "error", "-xerror", "-i", videoPath, "-map", "0:v:0", "-f", "null", "-"
+    ], {encoding: "utf8", maxBuffer: 2 * 1024 * 1024});
+    const decodePassed = !decode.error && decode.status === 0;
+    decodeError = decode.error?.message || (decodePassed ? null : decode.stderr || `ffmpeg exited with ${decode.status}`);
+    check("full_video_decode", decodePassed, decodePassed ? "all video frames decoded" : decodeError, "complete video stream decodes without errors");
+  } else {
+    check("full_video_decode", false, "no video stream available for decode", "complete video stream decodes without errors");
+  }
 }
 
-const passed = checks.every(item => item.passed);
+const passed = checks.length > 0 && checks.every(item => item.passed);
 const report = {
   schemaVersion: 1,
   status: passed ? "passed" : "failed",
@@ -63,7 +82,8 @@ const report = {
   fileBytes,
   probedMetadata: metadata,
   checks,
-  ...(probeError ? {error: probeError} : {})
+  ...(probeError ? {error: probeError} : {}),
+  ...(decodeError ? {decodeError} : {})
 };
 await mkdir(path.dirname(path.resolve(reportPath)), {recursive: true});
 await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n");
