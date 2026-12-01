@@ -14,7 +14,7 @@ export const GraphicMotionShowcase: React.FC = () => {
   const frame=useCurrentFrame();
   const progress=sampleProgress(frame,300);
   return (
-    <AbsoluteFill style={{background:"#07131d",color:"#f4fbfa",fontFamily:"Vazirmatn Variable, sans-serif"}}>
+    <AbsoluteFill style={{background:"#07131d",color:"#f4fbfa",fontFamily:font}}>
       <div dir="rtl" style={{position:"absolute",left:90,top:70,fontSize:26,color:"#83d8ca",letterSpacing:3,textAlign:"right"}}>NOVA / GRAPHIC MOTION LIBRARY</div>
       <div dir="rtl" style={{position:"absolute",left:90,top:125,fontSize:58,fontWeight:900,textAlign:"right"}}>نمایش اجزای گرافیکی</div>
       <Label top={260}>شکل‌های شناور</Label>
