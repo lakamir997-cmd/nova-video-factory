@@ -4,7 +4,7 @@ import type {VisualScene} from "../engine/visual-director/types";
 import type {ArtDirection} from "../engine/visual-director/types";
 import {deriveMotionCameraPlan} from "../engine/motion-camera/director";
 import {FloatingShape, OrbitRings, ProgressTrack} from "../engine/graphics/primitives";
-import {sampleEntrance, sampleProgress} from "../engine/graphics/motion";
+import {sampleEntrance, sampleProgress, sampleSceneTransition} from "../engine/graphics/motion";
 import type {EntranceKind} from "../engine/graphics/motion";
 import {buildVisualLayerPlan} from "../engine/visual-director/render-plan";
 import {getSceneTypography} from "../engine/typography/layout";
@@ -35,7 +35,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
   const subjectMotion = layerPlan.subject ? sampleLayerMotion(layerPlan.subject) : sampleEntrance("reveal", frame, fps);
   const semanticMotion = layerPlan.semanticObject ? sampleLayerMotion(layerPlan.semanticObject, 5) : sampleEntrance("reveal", frame, fps);
   const enter = subjectMotion.progress;
-  const fade = interpolate(frame, [0, 10, duration - 10, duration - 1], [0, 1, 1, 0], clamp);
+  const sceneTransition = sampleSceneTransition(frame, duration, fps, Boolean(scene.transitionIn?.trim()), Boolean(scene.transitionOut?.trim()));
   const progress = sampleProgress(frame, duration);
   const motion = deriveMotionCameraPlan(scene);
   const cameraX = motion.cameraMove === "pan-left"
@@ -61,9 +61,9 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
 
   return (
     <div style={{
-      position: "absolute", inset: 0, overflow: "hidden", opacity: fade,
+      position: "absolute", inset: 0, overflow: "hidden",
       background: layerPlan.environment ? `radial-gradient(ellipse at 78% 24%, ${accent}24, transparent 42%), linear-gradient(145deg, ${palette.background}, #080d17)` : palette.background,
-      transform: `translate3d(${cameraX}px,${cameraY}px,0) scale(${scale})`,
+      transform: `translate3d(${cameraX + sceneTransition.translateX}px,${cameraY + sceneTransition.translateY}px,0) scale(${scale * sceneTransition.scale})`,
       transformOrigin: "50% 50%", willChange: "transform",
     }}>
       {layerPlan.environment && <div style={{position: "absolute", inset: 0, opacity: sampleLayerMotion(layerPlan.environment).opacity * 0.12, transform: (() => { const m = sampleLayerMotion(layerPlan.environment); return `translate3d(${m.translateX}px,${m.translateY}px,0) scale(${m.scale}) rotate(${m.rotate}deg)`; })(), backgroundImage: `linear-gradient(${palette.secondary}22 1px, transparent 1px),linear-gradient(90deg,${palette.secondary}22 1px,transparent 1px)`, backgroundSize: "72px 72px", maskImage: "linear-gradient(to bottom,black,transparent 78%)"}} />}
