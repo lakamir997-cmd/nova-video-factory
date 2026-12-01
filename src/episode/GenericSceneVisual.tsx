@@ -7,6 +7,7 @@ import {FloatingShape, OrbitRings, ProgressTrack} from "../engine/graphics/primi
 import {sampleEntrance, sampleProgress, sampleSceneTransition} from "../engine/graphics/motion";
 import type {EntranceKind} from "../engine/graphics/motion";
 import {buildVisualLayerPlan} from "../engine/visual-director/render-plan";
+import {getVisualDesignProfile} from "../engine/visual-director/design-system";
 import {getSceneTypography} from "../engine/typography/layout";
 import type {SceneCompositionPlan} from "../engine/composition/scene-layout";
 
@@ -48,10 +49,8 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
     : motion.cameraMove === "pull-out" ? 1.045 - progress * 0.045 * motion.intensity : 1;
 
   const palette = artDirection.palette;
-  const accent = scene.style === "kinetic-type" ? palette.highlight
-    : scene.style === "ui-motion" ? palette.secondary
-      : scene.style === "paper-cutout" ? palette.primary
-        : palette.highlight;
+  const designProfile = getVisualDesignProfile(scene.style);
+  const accent = palette[designProfile.accent];
   const font = artDirection.typography.family;
   const title = (scene.onScreenText[0] || scene.action || scene.semanticAnchor).trim();
   const subtitle = (scene.onScreenText.slice(1).join(" · ") || scene.action || "").trim();
@@ -84,13 +83,13 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
       </div>
 
       {layerPlan.semanticObject && <div style={{position:"absolute",inset:0,pointerEvents:"none",opacity:semanticMotion.opacity,transform:`translate3d(${semanticMotion.translateX}px,${semanticMotion.translateY}px,0) scale(${semanticMotion.scale}) rotate(${semanticMotion.rotate}deg)`}}>
-      {scene.style === "kinetic-type" && <>
+      {designProfile.motif === "kinetic-type" && <>
         <FloatingShape x={735} y={850} size={210} phase={1} color={accent} shape="ring" />
         <FloatingShape x={830} y={1180} size={74} phase={3} color={accent} opacity={0.65} />
         <div style={{position: "absolute", right: 120, bottom: 410, color: accent, fontSize: 190, fontWeight: 900, opacity: 0.12, transform: `translateY(${Math.sin(frame/8)*18}px)`}}>!</div>
       </>}
 
-      {scene.style === "ui-motion" && <div style={{position: "absolute", left: `${composition.decoration.x * 100}%`, top: `${composition.decoration.y * 100}%`, width: `${composition.decoration.width * 100}%`, display: "grid", gap: 18}}>
+      {designProfile.motif === "interface-panels" && <div style={{position: "absolute", left: `${composition.decoration.x * 100}%`, top: `${composition.decoration.y * 100}%`, width: `${composition.decoration.width * 100}%`, display: "grid", gap: 18}}>
         {cards.map((label, i) => <div key={i} dir="rtl" style={{
           padding: "23px 30px", borderRadius: 22, background: `${palette.surface}ee`,
           border: `2px solid ${accent}${i===0?"dd":"66"}`, color: "#f8f7f2",
@@ -100,7 +99,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
         }}><span style={{color: accent, marginLeft: 18}}>0{i+1}</span>{label}</div>)}
       </div>}
 
-      {scene.style === "isometric-infographic" && <svg style={{position:"absolute",left:`${composition.decoration.x * 100}%`,top:`${composition.decoration.y * 100}%`,width:`${composition.decoration.width * 100}%`,height:`${composition.decoration.height * 100}%`}} viewBox="0 0 780 650">
+      {designProfile.motif === "isometric-planes" && <svg style={{position:"absolute",left:`${composition.decoration.x * 100}%`,top:`${composition.decoration.y * 100}%`,width:`${composition.decoration.width * 100}%`,height:`${composition.decoration.height * 100}%`}} viewBox="0 0 780 650">
         <path d="M100 490L390 320L680 490L390 620Z" fill={accent} fillOpacity=".08" stroke={accent} strokeOpacity=".45" strokeWidth="4"/>
         {[0,1,2].map(i=><g key={i} transform={`translate(${150+i*225} ${360-i*52})`}>
           <path d="M0 0L95 -55L190 0L95 55Z" fill={palette.secondary} fillOpacity=".32" stroke={accent} strokeWidth="4"/>
@@ -110,7 +109,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
         </g>)}
       </svg>}
 
-      {scene.style === "paper-cutout" && <div style={{position:"absolute",left:`${composition.decoration.x * 100}%`,top:`${composition.decoration.y * 100}%`,width:`${composition.decoration.width * 100}%`,height:`${composition.decoration.height * 100}%`}}>
+      {designProfile.motif === "paper-layers" && <div style={{position:"absolute",left:`${composition.decoration.x * 100}%`,top:`${composition.decoration.y * 100}%`,width:`${composition.decoration.width * 100}%`,height:`${composition.decoration.height * 100}%`}}>
         {[0,1,2].map(i=><div key={i} style={{
           position:"absolute",right:i*48,top:i*58,width:500,height:250,
           background:i===0?"#f5e8cf":i===1?"#e7d7bd":"#d7c5aa",
@@ -121,18 +120,18 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
         }}>{cards[i] || shortTitle}</div>)}
       </div>}
 
-      {scene.style === "cinematic-metaphor" && <>
+      {designProfile.motif === "depth-rings" && <>
         <div style={{position:"absolute",right:120,bottom:290,width:600,height:600}}><OrbitRings color={accent} size={600} opacity={0.55}/></div>
         <div style={{position:"absolute",right:300,bottom:470,width:240,height:240,borderRadius:"36%",background:`linear-gradient(135deg,${palette.secondary},${accent})`,boxShadow:`0 25px 90px ${accent}44`,transform:`rotate(${frame/25}deg) translateY(${Math.sin(frame/12)*16}px)`}} />
       </>}
 
-      {scene.style === "flat-illustration" && <>
+      {designProfile.motif === "organic-shapes" && <>
         <FloatingShape x={650} y={850} size={250} phase={2} color={palette.primary} />
         <FloatingShape x={850} y={1100} size={120} phase={5} color={palette.highlight} shape="rounded-square" />
         <div style={{position:"absolute",right:180,bottom:330,width:460,height:24,borderRadius:30,background:palette.secondary,opacity:.5,transform:`rotate(-8deg) translateX(${Math.sin(frame/13)*25}px)`}} />
       </>}
 
-      {scene.style === "geometric-motion" && <>
+      {designProfile.motif === "geometric-forms" && <>
         {[0,1,2,3,4].map(i=><FloatingShape key={i} x={630+(i%2)*160} y={780+i*105} size={68+(i%3)*26} phase={i+1} color={i%2?palette.highlight:palette.secondary} shape={i%2?"rounded-square":"circle"} opacity={0.6}/>) }
       </>}
       </div>}
