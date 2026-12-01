@@ -1,7 +1,7 @@
 # NOVA Video Factory — Master Integration & Connection Plan
 
 Last reviewed: 2026-12-01  
-Baseline commit: `605ffaeb64c97540d7187f20e69096c664436860` (PR #46)
+Baseline commit: `8fb3975ee6159eb9a61b8798aca4e1da2eef683f` (PR #48)
 
 ## Product scope
 
