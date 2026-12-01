@@ -1,6 +1,6 @@
 import {planScenario} from "../src/engine/scenario/planner";
 import {createVisualDirection, validateVisualDirection} from "../src/engine/visual-director";
-import {getVisualDesignProfile, validateVisualDesignProfiles} from "../src/engine/visual-director/design-system";
+import {getVisualDesignProfile, getVisualDesignPalette, validateVisualDesignProfiles} from "../src/engine/visual-director/design-system";
 import type {VisualStyle} from "../src/engine/scenario/types";
 
 const designErrors=validateVisualDesignProfiles();
@@ -8,7 +8,9 @@ if(designErrors.length) throw new Error("Visual design profiles invalid: "+desig
 const supportedStyles: VisualStyle[]=["kinetic-type","flat-illustration","ui-motion","isometric-infographic","paper-cutout","cinematic-metaphor","geometric-motion"];
 for(const style of supportedStyles){
   const profile=getVisualDesignProfile(style);
-  if(profile.style!==style || !profile.motif || !profile.composition) throw new Error(`Incomplete visual design profile for ${style}.`);
+  const palette=getVisualDesignPalette(style);
+  if(profile.style!==style || !profile.motif || !profile.composition || !profile.accent) throw new Error(`Incomplete visual design profile for ${style}.`);
+  if(!palette.background || !palette.surface || !palette.primary || !palette.secondary || !palette.highlight) throw new Error(`Incomplete palette for ${style}.`);
 }
 const scenario=planScenario({
   topic:"روش درست درس خواندن در شب امتحان",
