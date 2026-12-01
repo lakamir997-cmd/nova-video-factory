@@ -13,6 +13,8 @@ for(const style of supportedStyles){
   if(!palette.background || !palette.surface || !palette.primary || !palette.secondary || !palette.highlight) throw new Error(`Incomplete palette for ${style}.`);
   const secondRead=getVisualDesignProfile(style);
   if(secondRead.style!==style || secondRead.motif!==profile.motif) throw new Error(`Design profile lookup is not stable for ${style}.`);
+  if(secondRead===profile) throw new Error(`Design profile lookup must return a defensive copy for ${style}.`);
+  if(getVisualDesignPalette(style)===palette) throw new Error(`Design palette lookup must return a defensive copy for ${style}.`);
 }
 const scenario=planScenario({
   topic:"روش درست درس خواندن در شب امتحان",
