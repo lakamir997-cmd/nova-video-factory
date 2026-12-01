@@ -64,3 +64,15 @@ export function sampleFloat(frame: number, fps: number, phase = 0, amplitude = 1
 export function sampleProgress(frame: number, durationFrames: number): number {
   return clamp01(frame / Math.max(1, durationFrames - 1));
 }
+
+/** Keeps chart bars filled while an exit animation is waiting for its delay. */
+export function sampleStackedBarProgress(
+  frame: number,
+  durationFrames: number,
+  delayFrames: number,
+  barIndex: number,
+  entrance: EntranceKind,
+): number {
+  const animationDelay = entrance === "exit" ? 0 : delayFrames;
+  return sampleProgress(frame - animationDelay - barIndex * 5, durationFrames);
+}
