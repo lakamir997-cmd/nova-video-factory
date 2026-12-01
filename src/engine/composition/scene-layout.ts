@@ -90,11 +90,14 @@ export function deriveSceneComposition(scene:VisualScene):SceneCompositionPlan {
 
   // Keep both the concept motif and decorative stage clear of the actual subtitle box.
   // This is calculated per scene because each visual style has a different base geometry.
-  const availableDecorationHeight=subtitle.y-GAP-preset.decoration.y;
+  // The decorative frame must clear both typography regions. Some role offsets
+  // (notably takeaway) move a tall title close to the preset decoration start.
+  const decorationY=Math.max(preset.decoration.y,title.y+title.height+GAP);
+  const availableDecorationHeight=subtitle.y-GAP-decorationY;
   const decorationHeight=Math.min(preset.decoration.height,availableDecorationHeight);
   const decoration=rect(
     preset.decoration.x,
-    preset.decoration.y,
+    decorationY,
     preset.decoration.width,
     decorationHeight,
   );
