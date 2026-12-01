@@ -14,6 +14,7 @@ on:
       - "src/episode/VisualDirectorEpisode.tsx"
       - "src/episode/DynamicScenarioEpisode.tsx"
       - "src/episode/GenericSceneVisual.tsx"
+      - "src/episode/GraphicMotionShowcase.tsx"
       - "src/Root.tsx"
       - "package.json"
       - ".github/workflows/create-video.yml"
@@ -58,6 +59,7 @@ jobs:
       - run: npx tsx scripts/validate-scene-composition.ts
       - run: npm run render:visual-director:smoke
       - run: npm run render:dynamic-scenario:smoke
+      - run: npm run render:graphic-motion:showcase
       - run: npm run render:dynamic-scenario:acceptance
       - uses: actions/upload-artifact@v4
         if: always()
@@ -66,5 +68,6 @@ jobs:
           path: |
             /tmp/nova-visual-director-smoke.mp4
             /tmp/nova-dynamic-scenario-smoke.mp4
+            /tmp/nova-graphic-motion-showcase.mp4
             /tmp/nova-dynamic-scenario-acceptance.mp4
           if-no-files-found: error
