@@ -109,6 +109,10 @@ jobs:
           NODE
       - name: Render silent video from isolated scenario
         run: npx remotion render src/index.ts DynamicScenario "$RUN_DIR/output/nova-video.mp4" --props="$RUN_DIR/output/remotion-props.json"
+      - name: Validate rendered MP4 and write technical QA report
+        run: npm run validate:rendered-video -- "$RUN_DIR/output/nova-video.mp4" "$DURATION" "$RUN_DIR/output/technical-qa.json" silent
+        env:
+          DURATION: ${{ inputs.duration }}
       - name: Write production audit manifest
         if: always()
         run: |
@@ -133,6 +137,7 @@ jobs:
           path: |
             ${{ env.RUN_DIR }}/output/nova-video.mp4
             ${{ env.RUN_DIR }}/output/run-manifest.json
+            ${{ env.RUN_DIR }}/output/technical-qa.json
           if-no-files-found: warn
           retention-days: 14
       - name: Wipe this run temporary generation context
