@@ -3,6 +3,7 @@ import {Composition} from 'remotion';
 import {ExamNightMotion} from './episode/ExamNightMotion';
 import {VisualDirectorEpisode, EXAM_NIGHT_DURATION_FRAMES} from './episode/VisualDirectorEpisode';
 import {DynamicScenarioEpisode, dynamicScenarioDefaultProps} from './episode/DynamicScenarioEpisode';
+import {GraphicMotionShowcase} from './episode/GraphicMotionShowcase';
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -30,6 +31,14 @@ export const RemotionRoot: React.FC = () => (
     id="ExamNightMotion"
     component={ExamNightMotion}
     durationInFrames={1350}
+    fps={30}
+    width={1080}
+    height={1920}
+  />
+  <Composition
+    id="GraphicMotionShowcase"
+    component={GraphicMotionShowcase}
+    durationInFrames={300}
     fps={30}
     width={1080}
     height={1920}

@@ -5,6 +5,7 @@ on:
       - "src/engine/scenario/**"
       - "src/engine/typography/**"
       - "src/engine/composition/**"
+      - "src/engine/graphics/**"
       - "src/assets.d.ts"
       - "src/engine/visual-director/**"
       - "src/engine/narration-sync/**"
@@ -13,11 +14,13 @@ on:
       - "src/episode/VisualDirectorEpisode.tsx"
       - "src/episode/DynamicScenarioEpisode.tsx"
       - "src/episode/GenericSceneVisual.tsx"
+      - "src/episode/GraphicMotionShowcase.tsx"
       - "src/Root.tsx"
       - "package.json"
       - ".github/workflows/create-video.yml"
       - "src/episode/fixtures/**"
       - "scripts/validate-visual-renderer.ts"
+      - "scripts/validate-graphic-motion.ts"
       - "scripts/validate-visual-director.ts"
       - "scripts/validate-generic-scene-renderer.ts"
       - "scripts/validate-typography.ts"
@@ -46,6 +49,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run validate:visual-director
       - run: npm run validate:visual-renderer
+      - run: npm run validate:graphic-motion
       - run: npm run validate:narration-timeline
       - run: node scripts/test-production-run-validator.mjs
       - run: node scripts/test-ensure-production-title.mjs
@@ -55,6 +59,7 @@ jobs:
       - run: npx tsx scripts/validate-scene-composition.ts
       - run: npm run render:visual-director:smoke
       - run: npm run render:dynamic-scenario:smoke
+      - run: npm run render:graphic-motion:showcase
       - run: npm run render:dynamic-scenario:acceptance
       - uses: actions/upload-artifact@v4
         if: always()
@@ -63,5 +68,6 @@ jobs:
           path: |
             /tmp/nova-visual-director-smoke.mp4
             /tmp/nova-dynamic-scenario-smoke.mp4
+            /tmp/nova-graphic-motion-showcase.mp4
             /tmp/nova-dynamic-scenario-acceptance.mp4
           if-no-files-found: error
