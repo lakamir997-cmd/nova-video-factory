@@ -113,6 +113,8 @@ jobs:
         run: npm run validate:rendered-video -- "$RUN_DIR/output/nova-video.mp4" "$DURATION" "$RUN_DIR/output/technical-qa.json" silent
         env:
           DURATION: ${{ inputs.duration }}
+      - name: Generate visual QA contact sheet
+        run: npm run visual:contact-sheet -- "$RUN_DIR/output/nova-video.mp4" "$RUN_DIR/output/contact-sheet.png"
       - name: Write production audit manifest
         if: always()
         run: |
