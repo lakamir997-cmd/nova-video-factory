@@ -43,7 +43,7 @@ try {
   assert.equal(quickTime.status, "failed");
   assert.ok(quickTime.checks.some(item => item.name === "mp4_container" && !item.passed));
 
-  const wrongDimensions = await run(metadata({streams: [{codec_type: "video", codec_name: "h264", width: 720, height: 1280, avg_frame_rate: "30/1"}]}), 1);
+  const missingBrand = await run(metadata({format: {format_name: "mov,mp4,m4a,3gp,3g2,mj2", duration: "45", tags: {}}}), 1);\n  assert.ok(missingBrand.checks.some(item => item.name === "mp4_container" && !item.passed));\n\n  const wrongDimensions = await run(metadata({streams: [{codec_type: "video", codec_name: "h264", width: 720, height: 1280, avg_frame_rate: "30/1"}]}), 1);
   assert.equal(wrongDimensions.status, "failed");
   assert.ok(wrongDimensions.checks.some(item => item.name === "width" && !item.passed));
 
