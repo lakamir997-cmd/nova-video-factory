@@ -7,7 +7,7 @@ import {FloatingShape, OrbitRings, ProgressTrack} from "../engine/graphics/primi
 import {sampleEntrance, sampleProgress, sampleSceneTransition} from "../engine/graphics/motion";
 import type {EntranceKind} from "../engine/graphics/motion";
 import {buildVisualLayerPlan} from "../engine/visual-director/render-plan";
-import {getVisualDesignProfile} from "../engine/visual-director/design-system";
+import {getVisualDesignPalette, getVisualDesignProfile} from "../engine/visual-director/design-system";
 import {getSceneTypography} from "../engine/typography/layout";
 import type {SceneCompositionPlan} from "../engine/composition/scene-layout";
 
@@ -48,7 +48,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
   const scale = motion.cameraMove === "push-in" ? 1 + progress * 0.045 * motion.intensity
     : motion.cameraMove === "pull-out" ? 1.045 - progress * 0.045 * motion.intensity : 1;
 
-  const palette = artDirection.palette;
+  const palette = getVisualDesignPalette(scene.style);
   const designProfile = getVisualDesignProfile(scene.style);
   const accent = palette[designProfile.accent];
   const font = artDirection.typography.family;
