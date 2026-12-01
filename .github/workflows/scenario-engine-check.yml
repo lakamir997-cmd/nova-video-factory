@@ -17,6 +17,7 @@ on:
       - "src/episode/GraphicMotionShowcase.tsx"
       - "src/Root.tsx"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/create-video.yml"
       - "src/episode/fixtures/**"
       - "scripts/validate-visual-renderer.ts"
@@ -47,7 +48,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+      - run: npm ci
       - run: npm run typecheck
       - run: npm run validate:visual-director
       - run: npm run validate:visual-renderer

@@ -1,7 +1,7 @@
 # NOVA Video Factory — Master Integration & Connection Plan
 
 Last reviewed: 2026-12-01  
-Baseline commit: `7498baff068507c36129563be3e417498a8b51fd` (PR #37)
+Baseline commit: `66d87dec872b5875d403bd191d88d053d2842797` (PR #38)
 
 ## Product scope
 
@@ -44,7 +44,7 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 | 15 | Run isolation | DONE (implementation/CI) | Generic workflow creates `out/runs/<run-id>-<attempt>`; production validator checks brief/scenario consistency. | Verify isolation in two consecutive real production runs with different topics. |
 | 16 | Run cleanup | PARTIAL | Cleanup utility is called in generic workflow under `if: always()`; scenario and approved-audio workflows also invoke cleanup profiles. | Prove runner-level cleanup after actual render success and failure while retaining only intended final artifact/receipt. |
 | 17 | Orchestration and retry | PARTIAL / manual | GitHub Actions workflow dispatch is the current entry point. | Add clear run status, cancellation, idempotency, concurrency and safe retry semantics. |
-| 18 | Dependency installation | TODO | Workflows currently use `npm install`; no `package-lock.json` exists at the baseline. | Commit and maintain a lockfile, then migrate workflows to `npm ci`. |
+| 18 | Dependency installation | IN PROGRESS | `package-lock.json` (lockfileVersion 3) is committed on PR #39 and clean `npm ci --ignore-scripts` passed. | Migrate all active workflows to `npm ci`, then verify exact-head CI and dependency installation in each path. |
 
 ## C. Implementation sequence
 
@@ -61,7 +61,7 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 ### Phase 2 — Production QA and reliability
 1. Technical media validation and machine-readable QA report are implemented in PR #38; verify exact-head CI and a real production artifact before acceptance.
 2. Add visual contact sheets and a mandatory human review step.
-3. Make dependency installation reproducible with a lockfile.
+3. Dependency reproducibility is in progress in PR #39: commit the generated lockfile, use `npm ci` in all active workflows, and verify exact-head CI.
 4. Verify cleanup on real production success and failure.
 5. Prove that two consecutive runs with different topics remain isolated.
 
@@ -108,7 +108,7 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 - CI uploads fixture MP4 artifacts, but no complete fresh-topic production MP4 has yet been visually accepted.\n- The current technical QA implementation checks MP4 container, H.264 video, 1080×1920 dimensions, 30 fps, expected duration (±1.5 seconds), minimum file size and the declared audio mode; it writes a machine-readable report and blocks the production artifact step when checks fail.
 - Cleanup utility regression tests cover idempotency, missing paths, simulated failures, separate workspaces, preservation of permanent assets and symlink rejection. Real production-run cleanup after actual success and failure is not yet evidenced.
 - GitHub Actions artifact delivery exists; Telegram delivery does not.
-- Workflows use `npm install`; `package-lock.json` is absent at this baseline.
+- PR #39 contains `package-lock.json` (lockfileVersion 3); the lockfile bootstrap run verified a clean `npm ci --ignore-scripts` install. Migration of all active workflows to `npm ci` is in progress.
 
 ## F. Mandatory completion policy
 
