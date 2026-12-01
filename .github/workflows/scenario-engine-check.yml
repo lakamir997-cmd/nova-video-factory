@@ -87,3 +87,55 @@ jobs:
             /tmp/nova-dynamic-scenario-acceptance.mp4
             /tmp/nova-dynamic-scenario-acceptance-contact-sheet.png
           if-no-files-found: error
+
+  runner-cleanup-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare successful runner workspace
+        run: |
+          SUCCESS_DIR="${RUNNER_TEMP}/nova-cleanup-success-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$SUCCESS_DIR/input" "$SUCCESS_DIR/output"
+          printf 'temporary' > "$SUCCESS_DIR/input/brief.json"
+          printf 'temporary' > "$SUCCESS_DIR/output/render.mp4"
+          printf 'preserve' > "$SUCCESS_DIR/permanent.keep"
+          echo "SUCCESS_DIR=$SUCCESS_DIR" >> "$GITHUB_ENV"
+      - name: Clean successful runner workspace
+        if: success()
+        run: node scripts/cleanup-run.mjs production "$SUCCESS_DIR"
+      - name: Verify success cleanup on GitHub runner
+        run: |
+          test ! -e "$SUCCESS_DIR/input"
+          test ! -e "$SUCCESS_DIR/output"
+          test "$(cat "$SUCCESS_DIR/permanent.keep")" = "preserve"
+      - name: Prepare failing runner workspace
+        run: |
+          FAILED_DIR="${RUNNER_TEMP}/nova-cleanup-failure-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$FAILED_DIR/input" "$FAILED_DIR/output"
+          printf 'temporary' > "$FAILED_DIR/input/brief.json"
+          printf 'partial render' > "$FAILED_DIR/output/partial.mp4"
+          printf 'preserve' > "$FAILED_DIR/permanent.keep"
+          echo "FAILED_DIR=$FAILED_DIR" >> "$GITHUB_ENV"
+      - name: Simulate a renderer failure
+        id: simulated_failure
+        continue-on-error: true
+        run: exit 23
+      - name: Clean failed runner workspace with always()
+        if: always()
+        run: node scripts/cleanup-run.mjs production "$FAILED_DIR"
+      - name: Verify cleanup after failed runner step
+        if: always()
+        env:
+          FAILURE_OUTCOME: ${{ steps.simulated_failure.outcome }}
+        run: |
+          test "$FAILURE_OUTCOME" = "failure"
+          test ! -e "$FAILED_DIR/input"
+          test ! -e "$FAILED_DIR/output"
+          test "$(cat "$FAILED_DIR/permanent.keep")" = "preserve"
+      - name: Remove runner cleanup proof fixtures
+        if: always()
+        run: |
+          rm -rf "${SUCCESS_DIR:-}" "${FAILED_DIR:-}"
