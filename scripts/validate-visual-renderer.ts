@@ -16,7 +16,7 @@ dynamicScenes.forEach((scene)=>{
   const plan=buildVisualLayerPlan(scene);
   const design=getVisualDesignProfile(scene.style);
   const composition=deriveSceneComposition(scene);
-  if(composition.kind!==design.composition || composition.movementAxis!==design.movementAxis) throw new Error(`Scene ${scene.id}: composition does not follow its visual design profile.`);
+  if(composition.kind!==design.composition || composition.movementAxis!==design.movementAxis || composition.hierarchy!==design.hierarchy || composition.depth!==design.depth) throw new Error(`Scene ${scene.id}: composition does not follow its visual design profile.`);
   if(!plan.environment || !plan.subject || !plan.semanticObject) {
     throw new Error(`Scene ${scene.id}: required Director layers are not connected to the renderer plan.`);
   }
