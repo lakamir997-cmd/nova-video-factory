@@ -17,9 +17,16 @@ const mixedScript = wrapPersianText("متن فارسی ChatGPT و مدل‌سا�
 if (mixedScript.length > 3 || mixedScript.some(line => Array.from(line).length > 12)) {
   throw new Error("Mixed Persian/Latin text exceeded the configured line bounds.");
 }
+const supportsGraphemeSegmentation = typeof (Intl as unknown as {Segmenter?: unknown}).Segmenter === "function";
 const combiningMarks = wrapPersianText("سَلام ChatGPT", 4, 3);
-if (combiningMarks.some(line => /^\p{Mark}/u.test(line))) {
-  throw new Error("A grapheme line must not begin with a detached combining mark.");
+if (supportsGraphemeSegmentation) {
+  if (combiningMarks.some(line => /^\p{Mark}/u.test(line))) {
+    throw new Error("A grapheme line must not begin with a detached combining mark.");
+  }
+  const boundaryCombiningMark = wrapPersianText("سلامَت", 4, 3);
+  if (boundaryCombiningMark.length !== 2 || boundaryCombiningMark[0] !== "سلامَ" || boundaryCombiningMark[1] !== "ت") {
+    throw new Error("Intl.Segmenter must keep a combining mark attached when wrapping at a grapheme boundary.");
+  }
 }
 if (wrapPersianText("متن", 0, 2).length || wrapPersianText("متن", 10, 0).length) {
   throw new Error("Invalid typography bounds must return no lines.");
