@@ -27,11 +27,15 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const layerPlan = buildVisualLayerPlan(scene);
+  const designProfile = getVisualDesignProfile(scene.style);
   const duration = Math.max(1, scene.durationSeconds * fps);
   const sampleLayerMotion = (layer: NonNullable<typeof layerPlan.subject>, delay = 0) => {
     const kind: EntranceKind = layer.entrance === "orbit" ? "follow" : layer.entrance;
     const motionFrame = kind === "exit" ? frame - Math.max(0, duration - fps * 0.55) : frame;
-    return sampleEntrance(kind, motionFrame, fps, delay);
+    const sample = sampleEntrance(kind, motionFrame, fps, delay);
+    if (designProfile.movementAxis === "x" && sample.translateY !== 0) return {...sample,translateX:sample.translateY,translateY:0};
+    if (designProfile.movementAxis === "y" && sample.translateX !== 0) return {...sample,translateY:sample.translateX,translateX:0};
+    return sample;
   };
   const subjectMotion = layerPlan.subject ? sampleLayerMotion(layerPlan.subject) : sampleEntrance("reveal", frame, fps);
   const semanticMotion = layerPlan.semanticObject ? sampleLayerMotion(layerPlan.semanticObject, 5) : sampleEntrance("reveal", frame, fps);
@@ -49,7 +53,6 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
     : motion.cameraMove === "pull-out" ? 1.045 - progress * 0.045 * motion.intensity : 1;
 
   const palette = getVisualDesignPalette(scene.style);
-  const designProfile = getVisualDesignProfile(scene.style);
   const accent = palette[designProfile.accent];
   const font = artDirection.typography.family;
   const title = (scene.onScreenText[0] || scene.action || scene.semanticAnchor).trim();
@@ -76,13 +79,13 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
         <div dir="rtl" style={{...typography.eyebrow, fontFamily: font, color: accent, marginBottom: 22}}>{roleLabels[scene.role]}</div>
         <div dir="rtl" style={{
           fontFamily: font, color: "#f8f7f2", fontSize: typography.title.fontSize,
-          fontWeight: typography.title.fontWeight, lineHeight: typography.title.lineHeight, letterSpacing: typography.title.letterSpacing, textAlign: "right", maxWidth: 900,
+          fontWeight: typography.title.fontWeight, lineHeight: typography.title.lineHeight, letterSpacing: typography.title.letterSpacing, textAlign: composition.alignment, maxWidth: 900,
           textShadow: `0 12px 44px ${accent}22`, overflowWrap: "anywhere",
         }}>{typography.title.lines.map((line, lineIndex) => <div key={lineIndex} style={{display:"block", transform:`translateX(${interpolate(frame, [lineIndex * 5, lineIndex * 5 + 14], [34, 0], clamp)}px)`, opacity:interpolate(frame,[lineIndex*5,lineIndex*5+14],[0,1],clamp)}}>{line}</div>)}</div>
         <div style={{height: 8, width: Math.min(440, Math.max(120, shortTitle.length * 7)), marginTop: 26, marginLeft: "auto", borderRadius: 20, background: accent, transform: `scaleX(${interpolate(frame, [0, 16], [0.15, 1], clamp)})`, transformOrigin: "right"}} />
       </div>
 
-      {layerPlan.semanticObject && <div style={{position:"absolute",inset:0,pointerEvents:"none",opacity:semanticMotion.opacity,transform:`translate3d(${semanticMotion.translateX}px,${semanticMotion.translateY}px,0) scale(${semanticMotion.scale}) rotate(${semanticMotion.rotate}deg)`}}>
+      {layerPlan.semanticObject && <div style={{position:"absolute",inset:0,pointerEvents:"none",opacity:semanticMotion.opacity,filter:composition.depth==="spatial"?"drop-shadow(0 24px 36px #0007)":composition.depth==="layered"?"drop-shadow(0 14px 22px #0005)":"none",transform:`translate3d(${semanticMotion.translateX}px,${semanticMotion.translateY}px,0) scale(${semanticMotion.scale}) rotate(${semanticMotion.rotate}deg)`}}>
       {designProfile.motif === "kinetic-type" && <>
         <FloatingShape x={735} y={850} size={210} phase={1} color={accent} shape="ring" />
         <FloatingShape x={830} y={1180} size={74} phase={3} color={accent} opacity={0.65} />
