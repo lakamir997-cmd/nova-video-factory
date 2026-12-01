@@ -4,7 +4,8 @@ import type {VisualScene} from "../engine/visual-director/types";
 import type {ArtDirection} from "../engine/visual-director/types";
 import {deriveMotionCameraPlan} from "../engine/motion-camera/director";
 import {FloatingShape, OrbitRings, ProgressTrack} from "../engine/graphics/primitives";
-import {sampleProgress} from "../engine/graphics/motion";
+import {sampleEntrance, sampleProgress} from "../engine/graphics/motion";
+import {buildVisualLayerPlan} from "../engine/visual-director/render-plan";
 import {getSceneTypography} from "../engine/typography/layout";
 import type {SceneCompositionPlan} from "../engine/composition/scene-layout";
 
@@ -23,7 +24,16 @@ const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as c
 export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection, composition}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const enter = spring({frame, fps, config: {damping: 17, stiffness: 90}});
+  const layerPlan = buildVisualLayerPlan(scene);
+  const entranceFor = (layer: NonNullable<typeof layerPlan.subject>) =>
+    layer.entrance === "orbit" ? "follow" : layer.entrance;
+  const subjectMotion = layerPlan.subject
+    ? sampleEntrance(entranceFor(layerPlan.subject), frame, fps)
+    : sampleEntrance("reveal", frame, fps);
+  const semanticMotion = layerPlan.semanticObject
+    ? sampleEntrance(entranceFor(layerPlan.semanticObject), frame, fps, 5)
+    : sampleEntrance("reveal", frame, fps);
+  const enter = subjectMotion.progress;
   const duration = Math.max(1, scene.durationSeconds * fps);
   const fade = interpolate(frame, [0, 10, duration - 10, duration - 1], [0, 1, 1, 0], clamp);
   const progress = sampleProgress(frame, duration);
@@ -56,13 +66,14 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
       transform: `translate3d(${cameraX}px,${cameraY}px,0) scale(${scale})`,
       transformOrigin: "50% 50%", willChange: "transform",
     }}>
-      <div style={{position: "absolute", inset: 0, opacity: 0.12, backgroundImage: `linear-gradient(${palette.secondary}22 1px, transparent 1px),linear-gradient(90deg,${palette.secondary}22 1px,transparent 1px)`, backgroundSize: "72px 72px", maskImage: "linear-gradient(to bottom,black,transparent 78%)"}} />
+      {layerPlan.environment && <div style={{position: "absolute", inset: 0, opacity: 0.12, backgroundImage: `linear-gradient(${palette.secondary}22 1px, transparent 1px),linear-gradient(90deg,${palette.secondary}22 1px,transparent 1px)`, backgroundSize: "72px 72px", maskImage: "linear-gradient(to bottom,black,transparent 78%)"}} />}
+      {layerPlan.atmosphere && <div aria-hidden="true" style={{position:"absolute",right:70,top:250,width:260,height:260,borderRadius:"50%",background:`radial-gradient(circle, ${accent}22, transparent 70%)`,opacity:.7,pointerEvents:"none"}} />}
       <div style={{position: "absolute", top: 112, left: 76, right: 76, display: "flex", alignItems: "center", justifyContent: "space-between"}}>
         <div style={{fontFamily: font, color: palette.secondary, fontSize: 23, fontWeight: 800, letterSpacing: 1}}>NOVA · MINDORA</div>
         <div style={{width: 13, height: 13, borderRadius: 20, background: accent, boxShadow: `0 0 26px ${accent}`}} />
       </div>
 
-      <div style={{position: "absolute", top: `${composition.title.y * 100}%`, left: `${composition.title.x * 100}%`, width: `${composition.title.width * 100}%`, opacity: enter, transform: `translateY(${(1-enter)*34}px)`}}>
+      <div style={{position: "absolute", top: `${composition.title.y * 100}%`, left: `${composition.title.x * 100}%`, width: `${composition.title.width * 100}%`, opacity: subjectMotion.opacity, transform: `translateY(${subjectMotion.translateY}px) scale(${subjectMotion.scale})`}}>
         <div dir="rtl" style={{...typography.eyebrow, fontFamily: font, color: accent, marginBottom: 22}}>{roleLabels[scene.role]}</div>
         <div dir="rtl" style={{
           fontFamily: font, color: "#f8f7f2", fontSize: typography.title.fontSize,
@@ -72,6 +83,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
         <div style={{height: 8, width: Math.min(440, Math.max(120, shortTitle.length * 7)), marginTop: 26, marginLeft: "auto", borderRadius: 20, background: accent, transform: `scaleX(${interpolate(frame, [0, 16], [0.15, 1], clamp)})`, transformOrigin: "right"}} />
       </div>
 
+      {layerPlan.semanticObject && <div style={{position:"absolute",inset:0,pointerEvents:"none",opacity:semanticMotion.opacity,transform:`translate3d(${semanticMotion.translateX}px,${semanticMotion.translateY}px,0) scale(${semanticMotion.scale}) rotate(${semanticMotion.rotate}deg)`}}>
       {scene.style === "kinetic-type" && <>
         <FloatingShape x={735} y={850} size={210} phase={1} color={accent} shape="ring" />
         <FloatingShape x={830} y={1180} size={74} phase={3} color={accent} opacity={0.65} />
@@ -123,8 +135,9 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
       {scene.style === "geometric-motion" && <>
         {[0,1,2,3,4].map(i=><FloatingShape key={i} x={630+(i%2)*160} y={780+i*105} size={68+(i%3)*26} phase={i+1} color={i%2?palette.highlight:palette.secondary} shape={i%2?"rounded-square":"circle"} opacity={0.6}/>) }
       </>}
+      </div>}
 
-      {subtitle && <div dir="rtl" style={{
+      {layerPlan.typography && subtitle && <div dir="rtl" style={{
         position:"absolute",left:`${composition.subtitle.x * 100}%`,top:`${composition.subtitle.y * 100}%`,width:`${composition.subtitle.width * 100}%`,color:"#d8e4e8",
         fontFamily:font,fontSize:typography.subtitle.fontSize,fontWeight:typography.subtitle.fontWeight,lineHeight:typography.subtitle.lineHeight,letterSpacing:typography.subtitle.letterSpacing,textAlign:"right",opacity:.86,
         display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",
