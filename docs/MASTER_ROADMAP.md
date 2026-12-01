@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-01  
 Baseline branch: `main`  
-Baseline commit: `605ffaeb64c97540d7187f20e69096c664436860` (PR #46)
+Baseline commit: `8fb3975ee6159eb9a61b8798aca4e1da2eef683f` (PR #48)
 
 ## Product boundary
 
@@ -44,7 +44,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 | 9 | Narration timing | Rhythm timeline and external word-timestamp ingestion | PARTIAL | Timing model and timestamp ingestion exist; no automatic forced-alignment engine or audio-driven timing proof. |
 | 10 | Audio | Optional Persian voice, SFX, mixing and muxing in generic production workflow | PARTIAL | Separate explicitly approved ElevenLabs demo workflow and SFX helper scripts exist. Generic `create-video.yml` is silent and has no voice/SFX/mixer stage. No paid call without per-run approval. |
 | 11 | Technical QA | Validate dimensions, frame rate, duration, integrity, codec, container and audio mode | PARTIAL | PR #42 adds measured-silence validation (≤ -60 dBFS) and audible-track rejection; PR #44 explicitly installs system FFmpeg/ffprobe in CI and production workflows. Exact-head tests and fixture decodes pass. Fresh-topic production artifact verification remains outstanding. |
-| 12 | Visual QA | Contact sheets/video inspection and documented human approval | PARTIAL | PR #44 generates a 6-frame 3×2 PNG contact sheet for the CI acceptance render and includes a contact sheet in generic production artifacts after technical QA. The fixture contact sheet was inspected; a fresh-topic production video and documented human approval are still missing. |
+| 12 | Visual QA | Contact sheets/video inspection and documented human approval | PARTIAL | PR #44 generates contact sheets for CI acceptance and generic production artifacts. Fixture contact sheets were inspected; this exposed and PR #48 fixed an orbit-ring/title overlap in the Graphic Motion showcase. A fresh-topic production video and documented human approval are still missing. |
 | 13 | Production isolation | Unique run/attempt workspace and topic-contamination validation | DONE (implementation/CI) | Generic production workflow uses `out/runs/<run-id>-<attempt>`; brief/scenario guards run before render. |
 | 14 | Cleanup | Preserve deliverable/receipt while wiping temporary run context on success and failure | PARTIAL | Cleanup utility and regression tests exist; generic production workflow calls it with `if: always()`. Real runner-level success/failure cleanup evidence remains outstanding. |
 | 15 | Dependency reproducibility | Lockfile committed and all active workflows use deterministic installation | DONE (lockfile + workflow migration/CI) | `package-lock.json` v3 is on main; all four active workflows use `npm ci`; clean install and exact-head scenario CI passed. Individual production dispatches remain part of production acceptance, not dependency-lockfile acceptance. |
@@ -73,6 +73,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 - PR #42 merged as `d2782d28eb52e2e022f1e58dce6bb30df27a707c`: silent-audio QA now measures encoded audio level instead of rejecting any audio stream; four fixture tracks measured -91 dBFS, and tests prove audible audio is rejected in silent mode and silence is rejected in audio mode.
 - PR #44 merged as `a0be179b899dc6284ac5106f7c8c076c1a90b04f`: contact-sheet generator and regression tests added; contact sheets are included in generic production artifacts and the CI acceptance artifact. Both CI and production workflows explicitly install FFmpeg/ffprobe. Fixture contact sheet generated and inspected; no production visual approval claimed.
 - PR #46 merged as `605ffaeb64c97540d7187f20e69096c664436860`: remaining Visual Director, ExamNight and Graphic Motion showcase episodes now use the shared Persian font family; typography validation enforces the migration. Rendered fixture contact sheets were inspected; this is not fresh-topic production acceptance.
+- PR #48 merged as `8fb3975ee6159eb9a61b8798aca4e1da2eef683f`: fixed the absolute-positioning error that placed orbit rings over the Graphic Motion showcase heading. Exact-head CI passed and the rendered showcase contact sheet confirmed the heading is clear.
 - GitHub Actions artifact upload is available. Telegram delivery is absent.
 - No full fresh-topic production MP4 has been visually accepted by a human reviewer.
 
@@ -126,3 +127,4 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 - 2026-12-01 — PR #42 merged (`d2782d28eb52e2e022f1e58dce6bb30df27a707c`): corrected silent-mode audio QA to accept absent or measured-silent tracks (≤ -60 dBFS), reject audible leakage, and require audible audio in audio mode. Exact-head CI passed.
 - 2026-12-01 — PR #44 merged (`a0be179b899dc6284ac5106f7c8c076c1a90b04f`): added deterministic FFmpeg contact sheets, tests, production/CI artifact integration and explicit FFmpeg/ffprobe installation. The fixture contact sheet was generated and inspected; visual acceptance remains pending.
 - 2026-12-01 — PR #46 merged (`605ffaeb64c97540d7187f20e69096c664436860`): migrated remaining fixture/showcase episodes to the shared Persian font family and extended static typography validation. Exact-head CI and rendered fixture sampling passed.
+- 2026-12-01 — PR #48 merged (`8fb3975ee6159eb9a61b8798aca4e1da2eef683f`): moved showcase orbit rings into a dedicated positioned region to prevent heading overlap. Exact-head CI and contact-sheet visual inspection passed.
