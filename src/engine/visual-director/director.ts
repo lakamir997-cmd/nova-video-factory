@@ -1,4 +1,4 @@
-import type {ScenarioBeat, VisualStyle} from "../scenario/types";
+import type {ScenarioBeat} from "../scenario/types";
 import {getVisualDesignPalette} from "./design-system";
 import {PERSIAN_FONT_FAMILY} from "../typography/config";
 import type {ArtDirection, VisualDirectorDocument, VisualDirectorInput, VisualLayer, VisualScene} from "./types";
@@ -45,9 +45,7 @@ function compileScene(beat: ScenarioBeat, previous?: ScenarioBeat, environmentId
     semanticAnchor:beat.visualConcept,narrationCue:beat.narration,action:beat.subjectAction,camera:beat.camera,
     transitionIn:previous ? "ورود از امتداد جهت حرکت عنصر محوری صحنه قبل؛ کات فقط اگر معنا یا مکان عوض شود." : "شروع از تصویر معنادار؛ بدون لوگوی مقدماتی.",
     transitionOut:beat.transitionOut,soundCue:beat.soundDesign,onScreenText:beat.onScreenText,
-    layers:makeLayers(beat).map(layer => layer.kind === "semantic-object"
-      ? {...layer, purpose: layer.purpose}
-      : layer),
+    layers:makeLayers(beat),
   };
 }
 
