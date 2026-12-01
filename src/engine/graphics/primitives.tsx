@@ -1,6 +1,6 @@
 import React from "react";
 import {useCurrentFrame, useVideoConfig} from "remotion";
-import {sampleEntrance, sampleFloat, sampleProgress, type EntranceKind} from "./motion";
+import {sampleEntrance, sampleFloat, sampleStackedBarProgress, type EntranceKind} from "./motion";
 
 type Point = {x:number;y:number};
 type BaseProps = {color:string; entrance?:EntranceKind; delayFrames?:number};
@@ -54,7 +54,7 @@ export const StackedBars: React.FC<BaseProps & {values:number[];width?:number;he
   const enter=sampleEntrance(entrance,frame,fps,delayFrames);
   const gap=12,barHeight=(height-gap*(values.length-1))/Math.max(1,values.length);
   return <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} style={{width:"100%",height:"100%",overflow:"visible",opacity:enter.opacity}}>
-    {values.map((value,i)=>{const w=Math.max(0,Math.min(1,value))*width;const p=sampleProgress(frame-delayFrames-i*5,Math.round(fps*.7));return <g key={i} transform={`translate(0 ${i*(barHeight+gap)})`}><rect width={width} height={barHeight} rx="10" fill={color} fillOpacity=".12"/><rect width={w*p} height={barHeight} rx="10" fill={color} fillOpacity={.5+i*.15}/></g>;})}
+    {values.map((value,i)=>{const w=Math.max(0,Math.min(1,value))*width;const p=sampleStackedBarProgress(frame,Math.round(fps*.7),delayFrames,i,entrance);return <g key={i} transform={`translate(0 ${i*(barHeight+gap)})`}><rect width={width} height={barHeight} rx="10" fill={color} fillOpacity=".12"/><rect width={w*p} height={barHeight} rx="10" fill={color} fillOpacity={.5+i*.15}/></g>;})}
   </svg>;
 };
 
