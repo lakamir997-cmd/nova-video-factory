@@ -17,6 +17,7 @@ on:
       - "src/episode/GraphicMotionShowcase.tsx"
       - "src/Root.tsx"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/create-video.yml"
       - "src/episode/fixtures/**"
       - "scripts/validate-visual-renderer.ts"
@@ -37,7 +38,6 @@ on:
       - "docs/SCENARIO_WRITER_ENGINE.md"
       - ".github/workflows/scenario-engine-check.yml"
       - ".github/workflows/generate-scenario.yml"
-      - ".github/workflows/dependency-lockfile.yml"
       - "docs/RUN_SCENARIO_GENERATOR.md"
   workflow_dispatch:
 jobs:
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+      - run: npm ci
       - run: npm run typecheck
       - run: npm run validate:visual-director
       - run: npm run validate:visual-renderer
