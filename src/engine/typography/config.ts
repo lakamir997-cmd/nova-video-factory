@@ -53,27 +53,102 @@ export function getTypographyPreset(role: TypographyRole, kinetic = false) {
   }
 }
 
-/** Word-aware Persian line wrapping with a strict line cap and visible ellipsis. */
+type GraphemePart = {segment: string};
+type GraphemeSegmenter = {segment: (value: string) => Iterable<GraphemePart>};
+type GraphemeSegmenterConstructor = new (
+  locales?: string | string[],
+  options?: {granularity: "grapheme"}
+) => GraphemeSegmenter;
+
+const SegmenterConstructor = (Intl as unknown as {Segmenter?: GraphemeSegmenterConstructor}).Segmenter;
+const persianGraphemeSegmenter = SegmenterConstructor
+  ? new SegmenterConstructor("fa", {granularity: "grapheme"})
+  : null;
+
+function splitGraphemes(value: string): string[] {
+  return persianGraphemeSegmenter
+    ? Array.from(persianGraphemeSegmenter.segment(value), part => part.segment)
+    : Array.from(value);
+}
+
+function withEllipsis(value: string, maxChars: number): string {
+  const trimmed = value.replace(/[،؛:,.\\s]+$/u, "");
+  const units = splitGraphemes(trimmed);
+  if (units.length >= maxChars) units.splice(Math.max(0, maxChars - 1));
+  return units.join("") + "…";
+}
+
+/** Word-aware Persian wrapping with grapheme-safe long-token breaks and a strict line cap. */
 export function wrapPersianText(input: string, maxChars: number, maxLines: number): string[] {
-  const words = input.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
-  if (!words.length) return [];
+  const lineLimit = Math.floor(maxLines);
+  const charLimit = Math.floor(maxChars);
+  if (!Number.isFinite(lineLimit) || !Number.isFinite(charLimit) || lineLimit < 1 || charLimit < 1) return [];
+
+  const normalized = input.replace(/\\s+/gu, " ").trim();
+  if (!normalized) return [];
+  const words = normalized.split(" ");
   const lines: string[] = [];
   let current = "";
+  let truncated = false;
+
   for (const word of words) {
-    const next = current ? current + " " + word : word;
-    if (next.length <= maxChars || !current) {
-      current = next;
-    } else {
-      lines.push(current);
-      current = word;
-      if (lines.length === maxLines) break;
+    const units = splitGraphemes(word);
+    if (units.length > charLimit) {
+      if (current) {
+        if (lines.length >= lineLimit - 1) {
+          lines.push(current);
+          current = "";
+          truncated = true;
+          break;
+        }
+        lines.push(current);
+        current = "";
+      }
+      const chunks: string[] = [];
+      for (let offset = 0; offset < units.length; offset += charLimit) {
+        chunks.push(units.slice(offset, offset + charLimit).join(""));
+      }
+      for (let index = 0; index < chunks.length; index++) {
+        if (index === chunks.length - 1) {
+          current = chunks[index];
+          continue;
+        }
+        if (lines.length >= lineLimit - 1) {
+          lines.push(chunks[index]);
+          truncated = true;
+          break;
+        }
+        lines.push(chunks[index]);
+      }
+      if (truncated) break;
+      continue;
     }
+
+    const candidate = current ? current + " " + word : word;
+    if (splitGraphemes(candidate).length <= charLimit) {
+      current = candidate;
+      continue;
+    }
+
+    if (current) {
+      if (lines.length >= lineLimit - 1) {
+        lines.push(current);
+        current = "";
+        truncated = true;
+        break;
+      }
+      lines.push(current);
+    }
+    current = word;
   }
-  if (lines.length < maxLines && current) lines.push(current);
-  const consumed = lines.join(" ").replace(/…$/, "").length;
-  if (consumed < words.join(" ").length) {
+
+  if (!truncated && current) {
+    if (lines.length < lineLimit) lines.push(current);
+    else truncated = true;
+  }
+  if (truncated && lines.length) {
     const last = lines.length - 1;
-    if (last >= 0) lines[last] = lines[last].replace(/[،؛:,.\s]+$/, "") + "…";
+    lines[last] = withEllipsis(lines[last], charLimit);
   }
   return lines;
 }
