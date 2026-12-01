@@ -66,14 +66,14 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
       transform: `translate3d(${cameraX}px,${cameraY}px,0) scale(${scale})`,
       transformOrigin: "50% 50%", willChange: "transform",
     }}>
-      {layerPlan.environment && <div style={{position: "absolute", inset: 0, opacity: 0.12, backgroundImage: `linear-gradient(${palette.secondary}22 1px, transparent 1px),linear-gradient(90deg,${palette.secondary}22 1px,transparent 1px)`, backgroundSize: "72px 72px", maskImage: "linear-gradient(to bottom,black,transparent 78%)"}} />}
-      {layerPlan.atmosphere && <div aria-hidden="true" style={{position:"absolute",right:70,top:250,width:260,height:260,borderRadius:"50%",background:`radial-gradient(circle, ${accent}22, transparent 70%)`,opacity:.7,pointerEvents:"none"}} />}
+      {layerPlan.environment && <div style={{position: "absolute", inset: 0, opacity: sampleLayerMotion(layerPlan.environment).opacity * 0.12, transform: (() => { const m = sampleLayerMotion(layerPlan.environment); return `translate3d(${m.translateX}px,${m.translateY}px,0) scale(${m.scale}) rotate(${m.rotate}deg)`; })(), backgroundImage: `linear-gradient(${palette.secondary}22 1px, transparent 1px),linear-gradient(90deg,${palette.secondary}22 1px,transparent 1px)`, backgroundSize: "72px 72px", maskImage: "linear-gradient(to bottom,black,transparent 78%)"}} />}
+      {layerPlan.atmosphere && <div aria-hidden="true" style={(() => { const m = sampleLayerMotion(layerPlan.atmosphere); return {position:"absolute" as const,right:70,top:250,width:260,height:260,borderRadius:"50%",background:`radial-gradient(circle, ${accent}22, transparent 70%)`,opacity:m.opacity * .7,transform:`translate3d(${m.translateX}px,${m.translateY}px,0) scale(${m.scale}) rotate(${m.rotate}deg)`,pointerEvents:"none" as const}; })()} />}
       <div style={{position: "absolute", top: 112, left: 76, right: 76, display: "flex", alignItems: "center", justifyContent: "space-between"}}>
         <div style={{fontFamily: font, color: palette.secondary, fontSize: 23, fontWeight: 800, letterSpacing: 1}}>NOVA · MINDORA</div>
         <div style={{width: 13, height: 13, borderRadius: 20, background: accent, boxShadow: `0 0 26px ${accent}`}} />
       </div>
 
-      <div style={{position: "absolute", top: `${composition.title.y * 100}%`, left: `${composition.title.x * 100}%`, width: `${composition.title.width * 100}%`, opacity: subjectMotion.opacity, transform: `translateY(${subjectMotion.translateY}px) scale(${subjectMotion.scale})`}}>
+      <div style={{position: "absolute", top: `${composition.title.y * 100}%`, left: `${composition.title.x * 100}%`, width: `${composition.title.width * 100}%`, opacity: subjectMotion.opacity, transform: `translate3d(${subjectMotion.translateX}px,${subjectMotion.translateY}px,0) scale(${subjectMotion.scale}) rotate(${subjectMotion.rotate}deg)`}}>
         <div dir="rtl" style={{...typography.eyebrow, fontFamily: font, color: accent, marginBottom: 22}}>{roleLabels[scene.role]}</div>
         <div dir="rtl" style={{
           fontFamily: font, color: "#f8f7f2", fontSize: typography.title.fontSize,
@@ -137,11 +137,11 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
       </>}
       </div>}
 
-      {layerPlan.typography && subtitle && <div dir="rtl" style={{
+      {layerPlan.typography && subtitle && <div dir="rtl" style={(() => { const m = sampleLayerMotion(layerPlan.typography); return {
         position:"absolute",left:`${composition.subtitle.x * 100}%`,top:`${composition.subtitle.y * 100}%`,width:`${composition.subtitle.width * 100}%`,color:"#d8e4e8",
-        fontFamily:font,fontSize:typography.subtitle.fontSize,fontWeight:typography.subtitle.fontWeight,lineHeight:typography.subtitle.lineHeight,letterSpacing:typography.subtitle.letterSpacing,textAlign:"right",opacity:.86,
+        fontFamily:font,fontSize:typography.subtitle.fontSize,fontWeight:typography.subtitle.fontWeight,lineHeight:typography.subtitle.lineHeight,letterSpacing:typography.subtitle.letterSpacing,textAlign:"right" as const,opacity:m.opacity * .86,transform:`translate3d(${m.translateX}px,${m.translateY}px,0) scale(${m.scale}) rotate(${m.rotate}deg)`,
         display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",
-      }}>{typography.subtitle.lines.map((line,i)=><div key={i}>{line}</div>)}</div>}
+      }}; })()}>{typography.subtitle.lines.map((line,i)=><div key={i}>{line}</div>)}</div>}
 
       <div style={{position:"absolute",bottom:110,left:82,right:82,display:"flex",alignItems:"center",gap:22}}>
         <div style={{flex:1}}><ProgressTrack progress={progress} color={accent}/></div>
