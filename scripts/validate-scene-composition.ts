@@ -28,7 +28,7 @@ for(const style of styles){
 }
 
 // Empty copy is valid and must not invent a phantom subtitle line.
-const emptyPlan=deriveSceneComposition({style:"cinematic-metaphor",role:"insight",onScreenText:[]} as VisualScene);
+const emptyPlan=deriveSceneComposition({style:"cinematic-metaphor",role:"insight",onScreenText:[]} as unknown as VisualScene);
 if(emptyPlan.titleLineCount!==0 || emptyPlan.subtitleLineCount!==0)
   throw new Error("Empty scene copy must report zero wrapped lines.");
 
