@@ -26,8 +26,10 @@ const profiles: Record<VisualStyle, VisualDesignProfile> = {
 };
 
 export function getVisualDesignProfile(style: VisualStyle): VisualDesignProfile {
+  if (!Object.prototype.hasOwnProperty.call(profiles, style)) {
+    throw new Error(`Unsupported visual design style: ${String(style)}`);
+  }
   const profile = profiles[style];
-  if (!profile) throw new Error(`Unsupported visual design style: ${String(style)}`);
   return {...profile};
 }
 
