@@ -21,12 +21,18 @@ const metadata = (overrides = {}) => ({
   ...overrides
 });
 let decodeShouldFail = false;
-const run = async (fixture, expectedStatus = 0, mode = "silent") => {
+const run = async (fixture, expectedStatus = 0, mode = "silent", audioMaxVolumeDb = "-91.0") => {
   await writeFile(ffprobePath, `#!/bin/sh\nprintf '%s' '${JSON.stringify(fixture)}'\n`);
   await chmod(ffprobePath, 0o755);
-  const ffmpegStub = decodeShouldFail
-    ? "#!/bin/sh\necho 'corrupt frame' >&2\nexit 1\n"
-    : "#!/bin/sh\nexit 0\n";
+  const ffmpegStub = `#!/bin/sh
+for arg in "$@"; do
+  if [ "$arg" = "-af" ]; then
+    echo "[Parsed_volumedetect_0] max_volume: ${audioMaxVolumeDb} dB" >&2
+    exit 0
+  fi
+done
+${decodeShouldFail ? "echo 'corrupt frame' >&2; exit 1" : "exit 0"}
+`;
   await writeFile(ffmpegPath, ffmpegStub);
   await chmod(ffmpegPath, 0o755);
   const reportPath = path.join(root, "report.json");
@@ -53,18 +59,25 @@ try {
   assert.equal(wrongDimensions.status, "failed");
   assert.ok(wrongDimensions.checks.some(item => item.name === "width" && !item.passed));
 
-  const unexpectedAudio = await run(metadata({audio: true}), 1);
-  assert.ok(unexpectedAudio.checks.some(item => item.name === "audio_mode" && !item.passed));
+  const encodedSilentTrack = await run(metadata({audio: true}), 0, "silent", "-91.0");
+  assert.equal(encodedSilentTrack.status, "passed");
+  assert.ok(encodedSilentTrack.checks.some(item => item.name === "audio_mode" && item.passed));
 
-  const audioAccepted = await run(metadata({audio: true}), 0, "audio");
+  const audibleTrackRejectedInSilentMode = await run(metadata({audio: true}), 1, "silent", "-12.0");
+  assert.ok(audibleTrackRejectedInSilentMode.checks.some(item => item.name === "audio_mode" && !item.passed));
+
+  const audioAccepted = await run(metadata({audio: true}), 0, "audio", "-12.0");
   assert.equal(audioAccepted.status, "passed");
+
+  const silentTrackRejectedInAudioMode = await run(metadata({audio: true}), 1, "audio", "-91.0");
+  assert.ok(silentTrackRejectedInAudioMode.checks.some(item => item.name === "audio_mode" && !item.passed));
 
   decodeShouldFail = true;
   const corruptDecode = await run(metadata(), 1);
   assert.ok(corruptDecode.checks.some(item => item.name === "full_video_decode" && !item.passed));
   decodeShouldFail = false;
 
-  console.log("Rendered-video QA tests passed: MP4 brands, QuickTime rejection, metadata, decode integrity and silent/audio mode.");
+  console.log("Rendered-video QA tests passed: MP4 brands, QuickTime rejection, metadata, decode integrity and encoded silent AAC tracks, audible-audio rejection in silent mode and audible-audio acceptance in audio mode.");
 } finally {
   await rm(root, {recursive: true, force: true});
 }

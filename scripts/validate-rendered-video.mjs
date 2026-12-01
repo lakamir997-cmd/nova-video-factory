@@ -58,7 +58,26 @@ if (metadata) {
   check("height", video?.height === 1920, video?.height ?? null, 1920);
   check("frame_rate", Number.isFinite(fps) && Math.abs(fps - 30) < 0.01, fpsValue || null, "30 fps");
   check("duration", Number.isFinite(duration) && Math.abs(duration - expectedDuration) <= 1.5, duration, `${expectedDuration}s ± 1.5s`);
-  check("audio_mode", audioMode === "silent" ? audio.length === 0 : audio.length > 0, audio.length ? audio.map(s => s.codec_name) : "no audio stream", audioMode === "silent" ? "no audio stream" : "at least one audio stream");
+  if (audio.length === 0) {
+    check("audio_mode", audioMode === "silent", "no audio stream", audioMode === "silent" ? "no audio stream or an encoded silent track" : "an audible audio stream");
+  } else {
+    const audioProbe = spawnSync(process.env.FFMPEG_BIN || "ffmpeg", [
+      "-hide_banner", "-i", videoPath, "-map", "0:a:0", "-af", "volumedetect", "-f", "null", "-"
+    ], {encoding: "utf8", maxBuffer: 2 * 1024 * 1024});
+    const audioProbeOutput = `${audioProbe.stderr || ""}\n${audioProbe.stdout || ""}`;
+    const maxVolumeMatch = audioProbeOutput.match(/max_volume:\s*(-?(?:\d+(?:\.\d+)?|inf))\s*dB/i);
+    const maxVolumeDb = maxVolumeMatch ? Number(maxVolumeMatch[1]) : null;
+    const audioLevelMeasured = !audioProbe.error && audioProbe.status === 0 &&
+      (Number.isFinite(maxVolumeDb) || maxVolumeDb === Number.NEGATIVE_INFINITY);
+    const silentTrack = audioLevelMeasured && maxVolumeDb <= -60;
+    const audibleTrack = audioLevelMeasured && maxVolumeDb > -60;
+    check("audio_mode", audioMode === "silent" ? silentTrack : audibleTrack,
+      {streams: audio.map(stream => stream.codec_name), maxVolumeDb: audioLevelMeasured ? maxVolumeDb : null},
+      audioMode === "silent" ? "no audio stream or encoded audio at/below -60 dBFS" : "audio stream with peak above -60 dBFS");
+    check("audio_level", audioLevelMeasured,
+      audioLevelMeasured ? {maxVolumeDb} : audioProbe.error?.message || audioProbeOutput || `ffmpeg exited with ${audioProbe.status}`,
+      "audio peak level measurable by FFmpeg volumedetect");
+  }
 
   if (video) {
     const decode = spawnSync(process.env.FFMPEG_BIN || "ffmpeg", [
