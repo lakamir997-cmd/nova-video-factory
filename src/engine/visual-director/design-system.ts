@@ -5,14 +5,14 @@ export type GraphicMotif = "kinetic-type" | "organic-shapes" | "interface-panels
 export type CompositionFamily = "kinetic-asymmetric" | "illustration-stage" | "ui-stack" | "isometric-stage" | "paper-layers" | "cinematic-negative-space" | "geometric-grid";
 
 export interface VisualDesignProfile {
-  style: VisualStyle;
-  palette: DesignPalette;
-  motif: GraphicMotif;
-  composition: CompositionFamily;
-  hierarchy: "type-led" | "object-led" | "diagram-led" | "layer-led";
-  depth: "flat" | "layered" | "spatial";
-  movementAxis: "x" | "y" | "radial";
-  accent: "primary" | "secondary" | "highlight";
+  readonly style: VisualStyle;
+  readonly palette: DesignPalette;
+  readonly motif: GraphicMotif;
+  readonly composition: CompositionFamily;
+  readonly hierarchy: "type-led" | "object-led" | "diagram-led" | "layer-led";
+  readonly depth: "flat" | "layered" | "spatial";
+  readonly movementAxis: "x" | "y" | "radial";
+  readonly accent: "primary" | "secondary" | "highlight";
 }
 
 const profiles: Record<VisualStyle, VisualDesignProfile> = {
@@ -26,7 +26,9 @@ const profiles: Record<VisualStyle, VisualDesignProfile> = {
 };
 
 export function getVisualDesignProfile(style: VisualStyle): VisualDesignProfile {
-  return profiles[style];
+  const profile = profiles[style];
+  if (!profile) throw new Error(`Unsupported visual design style: ${String(style)}`);
+  return {...profile};
 }
 
 export function getDesignPaletteKey(style: VisualStyle): DesignPalette {
@@ -47,11 +49,11 @@ export function validateVisualDesignProfiles(): string[] {
 }
 
 export interface VisualDesignPalette {
-  background: string;
-  surface: string;
-  primary: string;
-  secondary: string;
-  highlight: string;
+  readonly background: string;
+  readonly surface: string;
+  readonly primary: string;
+  readonly secondary: string;
+  readonly highlight: string;
 }
 
 const palettes: Record<DesignPalette, VisualDesignPalette> = {
