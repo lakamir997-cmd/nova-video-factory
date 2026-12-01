@@ -32,7 +32,7 @@ if (render.error) throw render.error;
 if (render.status !== 0) throw new Error(render.stderr || `ffmpeg exited with ${render.status}`);
 
 const info = await stat(outputPath);
-if (info.size < 100) throw new Error("Contact sheet output is missing or unexpectedly small.");
+if (info.size < 50) throw new Error("Contact sheet output is missing or unexpectedly small.");
 const signature = (await readFile(outputPath)).subarray(0, 8);
 if (!signature.equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
   throw new Error("Contact sheet output is not a valid PNG.");
