@@ -24,7 +24,10 @@ let decodeShouldFail = false;
 const run = async (fixture, expectedStatus = 0, mode = "silent") => {
   await writeFile(ffprobePath, `#!/bin/sh\nprintf '%s' '${JSON.stringify(fixture)}'\n`);
   await chmod(ffprobePath, 0o755);
-  await writeFile(ffmpegPath, `#!/bin/sh\nif [ "${decodeShouldFail}" = "true" ]; then echo "corrupt frame" >&2; exit 1; fi\nexit 0\n`.replace("${decodeShouldFail}", String(decodeShouldFail)));
+  const ffmpegStub = decodeShouldFail
+    ? "#!/bin/sh\necho 'corrupt frame' >&2\nexit 1\n"
+    : "#!/bin/sh\nexit 0\n";
+  await writeFile(ffmpegPath, ffmpegStub);
   await chmod(ffmpegPath, 0o755);
   const reportPath = path.join(root, "report.json");
   const result = spawnSync(process.execPath, [script, videoPath, "45", reportPath, mode], {
@@ -43,7 +46,10 @@ try {
   assert.equal(quickTime.status, "failed");
   assert.ok(quickTime.checks.some(item => item.name === "mp4_container" && !item.passed));
 
-  const missingBrand = await run(metadata({format: {format_name: "mov,mp4,m4a,3gp,3g2,mj2", duration: "45", tags: {}}}), 1);\n  assert.ok(missingBrand.checks.some(item => item.name === "mp4_container" && !item.passed));\n\n  const wrongDimensions = await run(metadata({streams: [{codec_type: "video", codec_name: "h264", width: 720, height: 1280, avg_frame_rate: "30/1"}]}), 1);
+  const missingBrand = await run(metadata({format: {format_name: "mov,mp4,m4a,3gp,3g2,mj2", duration: "45", tags: {}}}), 1);
+  assert.ok(missingBrand.checks.some(item => item.name === "mp4_container" && !item.passed));
+
+  const wrongDimensions = await run(metadata({streams: [{codec_type: "video", codec_name: "h264", width: 720, height: 1280, avg_frame_rate: "30/1"}]}), 1);
   assert.equal(wrongDimensions.status, "failed");
   assert.ok(wrongDimensions.checks.some(item => item.name === "width" && !item.passed));
 
