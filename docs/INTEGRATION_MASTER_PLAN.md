@@ -37,7 +37,7 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 | 8 | Persian typography | PARTIAL | RTL configuration, shared tokens, line-aware behavior and typography validation exist. | Verify shaping, mixed-script text, hierarchy, line wrapping, safe bounds and animated readability in actual video. |
 | 9 | Optional voice provider | PARTIAL / isolated workflow | A separate Mindora exam-night workflow has an explicit boolean approval gate for ElevenLabs. | Do not treat it as generic production integration. Add a provider interface and real approved integration only after user approval; silent mode must remain default. |
 | 10 | SFX and audio mixer | NOT CONNECTED to generic workflow | SFX helper script exists; generic render has no SFX or mixer stage. | Connect local/reusable sound assets, voice, gain/ducking, duration alignment and muxing behind explicit audio settings. |
-| 11 | Technical QA | PARTIAL | CI runs typecheck, validators, smoke renders and a full 45-second fixture render. | Add a production QA report and explicit checks for resolution, fps, duration, file integrity and audio mode. |
+| 11 | Technical QA | PARTIAL / production gate wired | Generic `create-video.yml` runs `validate-rendered-video.mjs` immediately after rendering and uploads `technical-qa.json` with the final MP4 and operational receipt. | CI regression tests and live production artifact verification remain required. |
 | 12 | Visual QA | NOT STARTED | CI uploads fixture videos as artifacts. | Generate contact sheets, inspect representative frames and complete videos, record human approval. Artifact existence alone is not acceptance. |
 | 13 | Artifact storage | CONNECTED | Generic workflow uploads final MP4 and a minimal operational manifest as a GitHub Actions artifact. | Retention and download UX can be improved; ensure temporary prompt/scenario data is not uploaded. |
 | 14 | Telegram delivery | NOT CONNECTED | No Telegram delivery step exists in the active generic workflow. | Deliver only after QA, keep bot token in secrets and return delivery status. |
@@ -59,7 +59,7 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 **Exit gate:** multiple distinct educational topics produce readable, varied, coherent motion graphics with accepted Persian typography and no major overlap/clipping defects.
 
 ### Phase 2 — Production QA and reliability
-1. Add technical media validation and a machine-readable QA report.
+1. Add technical media validation and a machine-readable QA report. (Implemented in the current PR; awaiting CI and production evidence.)
 2. Add visual contact sheets and a mandatory human review step.
 3. Make dependency installation reproducible with a lockfile.
 4. Verify cleanup on real production success and failure.
@@ -105,7 +105,7 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 - PR #36 added reusable graphic-motion primitives, deterministic frame-based motion sampling, validation and a showcase render in CI. The showcase MP4 exists and the workflow passes, but its composition was visually judged poor; it is not accepted as a quality benchmark.
 - Composition presets and shared Persian typography configuration exist, but actual video-level quality acceptance remains incomplete.
 - Generic production output is silent. The generic workflow has no connected voice provider, SFX stage or audio mixer.
-- CI uploads fixture MP4 artifacts, but no complete fresh-topic production MP4 has yet been visually accepted.
+- CI uploads fixture MP4 artifacts, but no complete fresh-topic production MP4 has yet been visually accepted.\n- The current technical QA implementation checks MP4 container, H.264 video, 1080×1920 dimensions, 30 fps, expected duration (±1.5 seconds), minimum file size and the declared audio mode; it writes a machine-readable report and blocks the production artifact step when checks fail.
 - Cleanup utility regression tests cover idempotency, missing paths, simulated failures, separate workspaces, preservation of permanent assets and symlink rejection. Real production-run cleanup after actual success and failure is not yet evidenced.
 - GitHub Actions artifact delivery exists; Telegram delivery does not.
 - Workflows use `npm install`; `package-lock.json` is absent at this baseline.
