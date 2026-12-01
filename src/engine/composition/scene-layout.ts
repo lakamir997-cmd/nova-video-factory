@@ -71,13 +71,15 @@ export function rectsOverlap(a:NormalizedRect,b:NormalizedRect,gap=0):boolean {
 
 export function validateSceneComposition(plan:SceneCompositionPlan):string[] {
   const errors:string[]=[];
+  // Allow insignificant IEEE-754 rounding differences at exact safe-area edges.
+  const epsilon=1e-9;
   const zones:[string,NormalizedRect][]=[
     ["title",plan.title],["subtitle",plan.subtitle],["semantic",plan.semantic],["decoration",plan.decoration],
   ];
   for(const [name,r] of zones){
     if(r.x<0||r.y<0||r.width<=0||r.height<=0||r.x+r.width>1||r.y+r.height>1)
       errors.push(`${name} lies outside the normalized canvas`);
-    if(r.x<plan.safe.x||r.y<plan.safe.y||r.x+r.width>plan.safe.x+plan.safe.width||r.y+r.height>plan.safe.y+plan.safe.height)
+    if(r.x<plan.safe.x-epsilon||r.y<plan.safe.y-epsilon||r.x+r.width>plan.safe.x+plan.safe.width+epsilon||r.y+r.height>plan.safe.y+plan.safe.height+epsilon)
       errors.push(`${name} crosses the safe area`);
   }
   if(rectsOverlap(plan.title,plan.subtitle,.015)) errors.push("title overlaps subtitle");
