@@ -1,10 +1,11 @@
 import React from "react";
-import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
+import {interpolate, useCurrentFrame, useVideoConfig} from "remotion";
 import type {VisualScene} from "../engine/visual-director/types";
 import type {ArtDirection} from "../engine/visual-director/types";
 import {deriveMotionCameraPlan} from "../engine/motion-camera/director";
 import {FloatingShape, OrbitRings, ProgressTrack} from "../engine/graphics/primitives";
 import {sampleEntrance, sampleProgress} from "../engine/graphics/motion";
+import type {EntranceKind} from "../engine/graphics/motion";
 import {buildVisualLayerPlan} from "../engine/visual-director/render-plan";
 import {getSceneTypography} from "../engine/typography/layout";
 import type {SceneCompositionPlan} from "../engine/composition/scene-layout";
@@ -25,16 +26,15 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const layerPlan = buildVisualLayerPlan(scene);
-  const entranceFor = (layer: NonNullable<typeof layerPlan.subject>) =>
-    layer.entrance === "orbit" ? "follow" : layer.entrance;
-  const subjectMotion = layerPlan.subject
-    ? sampleEntrance(entranceFor(layerPlan.subject), frame, fps)
-    : sampleEntrance("reveal", frame, fps);
-  const semanticMotion = layerPlan.semanticObject
-    ? sampleEntrance(entranceFor(layerPlan.semanticObject), frame, fps, 5)
-    : sampleEntrance("reveal", frame, fps);
-  const enter = subjectMotion.progress;
   const duration = Math.max(1, scene.durationSeconds * fps);
+  const sampleLayerMotion = (layer: NonNullable<typeof layerPlan.subject>, delay = 0) => {
+    const kind: EntranceKind = layer.entrance === "orbit" ? "follow" : layer.entrance;
+    const motionFrame = kind === "exit" ? frame - Math.max(0, duration - fps * 0.55) : frame;
+    return sampleEntrance(kind, motionFrame, fps, delay);
+  };
+  const subjectMotion = layerPlan.subject ? sampleLayerMotion(layerPlan.subject) : sampleEntrance("reveal", frame, fps);
+  const semanticMotion = layerPlan.semanticObject ? sampleLayerMotion(layerPlan.semanticObject, 5) : sampleEntrance("reveal", frame, fps);
+  const enter = subjectMotion.progress;
   const fade = interpolate(frame, [0, 10, duration - 10, duration - 1], [0, 1, 1, 0], clamp);
   const progress = sampleProgress(frame, duration);
   const motion = deriveMotionCameraPlan(scene);
@@ -62,7 +62,7 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
   return (
     <div style={{
       position: "absolute", inset: 0, overflow: "hidden", opacity: fade,
-      background: `radial-gradient(ellipse at 78% 24%, ${accent}24, transparent 42%), linear-gradient(145deg, ${palette.background}, #080d17)`,
+      background: layerPlan.environment ? `radial-gradient(ellipse at 78% 24%, ${accent}24, transparent 42%), linear-gradient(145deg, ${palette.background}, #080d17)` : palette.background,
       transform: `translate3d(${cameraX}px,${cameraY}px,0) scale(${scale})`,
       transformOrigin: "50% 50%", willChange: "transform",
     }}>
