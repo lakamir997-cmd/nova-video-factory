@@ -52,6 +52,31 @@ export function sampleEntrance(
   }
 }
 
+export interface SceneTransitionSample {
+  translateX: number;
+  translateY: number;
+  scale: number;
+}
+
+/** Applies a restrained push-in/push-away at scene boundaries when a transition cue exists. */
+export function sampleSceneTransition(
+  frame: number,
+  durationFrames: number,
+  fps: number,
+  hasTransitionIn: boolean,
+  hasTransitionOut: boolean,
+): SceneTransitionSample {
+  const identity = {translateX: 0, translateY: 0, scale: 1};
+  const entry = hasTransitionIn ? sampleEntrance("follow", frame, fps) : null;
+  const exitStart = Math.max(0, durationFrames - Math.max(1, Math.round(fps * 0.45)));
+  const exit = hasTransitionOut ? sampleEntrance("exit", frame - exitStart, fps) : null;
+  return {
+    translateX: (entry?.translateX ?? 0) + (exit?.translateX ?? 0),
+    translateY: (entry?.translateY ?? 0) + (exit?.translateY ?? 0),
+    scale: (entry?.scale ?? identity.scale) * (exit?.scale ?? identity.scale),
+  };
+}
+
 export function sampleFloat(frame: number, fps: number, phase = 0, amplitude = 12): {x:number;y:number} {
   const safeFps = Math.max(1, fps);
   const time = frame / safeFps;
