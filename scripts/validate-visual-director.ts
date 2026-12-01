@@ -1,6 +1,15 @@
 import {planScenario} from "../src/engine/scenario/planner";
 import {createVisualDirection, validateVisualDirection} from "../src/engine/visual-director";
+import {getVisualDesignProfile, validateVisualDesignProfiles} from "../src/engine/visual-director/design-system";
+import type {VisualStyle} from "../src/engine/scenario/types";
 
+const designErrors=validateVisualDesignProfiles();
+if(designErrors.length) throw new Error("Visual design profiles invalid: "+designErrors.join("; "));
+const supportedStyles: VisualStyle[]=["kinetic-type","flat-illustration","ui-motion","isometric-infographic","paper-cutout","cinematic-metaphor","geometric-motion"];
+for(const style of supportedStyles){
+  const profile=getVisualDesignProfile(style);
+  if(profile.style!==style || !profile.motif || !profile.composition) throw new Error(`Incomplete visual design profile for ${style}.`);
+}
 const scenario=planScenario({
   topic:"روش درست درس خواندن در شب امتحان",
   audience:"دانش‌آموزان دبیرستانی فارسی‌زبان",
@@ -23,3 +32,4 @@ if(errors.length){
 const styleCount=new Set(direction.scenes.map(s=>s.style)).size;
 console.log(`✓ Visual Director: ${direction.scenes.length} scenes, ${scenario.durationSeconds}s, ${styleCount} dominant styles.`);
 console.log("✓ Consistent graphic environment, semantic layers, and continuous timing.");
+console.log(`✓ Visual design system: ${supportedStyles.length} complete style profiles.`);
