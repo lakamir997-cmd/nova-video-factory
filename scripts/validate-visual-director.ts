@@ -11,6 +11,8 @@ for(const style of supportedStyles){
   const palette=getVisualDesignPalette(style);
   if(profile.style!==style || !profile.motif || !profile.composition || !profile.accent) throw new Error(`Incomplete visual design profile for ${style}.`);
   if(!palette.background || !palette.surface || !palette.primary || !palette.secondary || !palette.highlight) throw new Error(`Incomplete palette for ${style}.`);
+  const secondRead=getVisualDesignProfile(style);
+  if(secondRead.style!==style || secondRead.motif!==profile.motif) throw new Error(`Design profile lookup is not stable for ${style}.`);
 }
 const scenario=planScenario({
   topic:"روش درست درس خواندن در شب امتحان",
@@ -35,3 +37,7 @@ const styleCount=new Set(direction.scenes.map(s=>s.style)).size;
 console.log(`✓ Visual Director: ${direction.scenes.length} scenes, ${scenario.durationSeconds}s, ${styleCount} dominant styles.`);
 console.log("✓ Consistent graphic environment, semantic layers, and continuous timing.");
 console.log(`✓ Visual design system: ${supportedStyles.length} complete style profiles.`);
+
+let unsupportedStyleRejected=false;
+try { getVisualDesignProfile("unsupported-style" as VisualStyle); } catch { unsupportedStyleRejected=true; }
+if(!unsupportedStyleRejected) throw new Error("Unsupported visual styles must fail with a clear error.");
