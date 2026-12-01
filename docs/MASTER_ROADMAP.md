@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-01  
 Baseline branch: `main`  
-Baseline commit: `edb21eafd8cc321265b74d10522204f9dbf0a62f` (PR #39)
+Baseline commit: `936e7088324517425de006c93dd5afd6ec23ea68` (PR #40)
 
 ## Product boundary
 
@@ -37,13 +37,13 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 | 2 | Scenario engine | Brief → scenario generation, schema validation and topic/key-point checks | DONE (engine/CI) | Scenario writer and validators are present; production use still depends on configured LLM secrets/variables. |
 | 3 | Visual direction | Scenario beats → scene-level visual direction and semantic anchors | DONE (engine/CI) | Visual Director and semantic motif validators run in CI. This does not certify visual quality. |
 | 4 | Renderer | DynamicScenario → Remotion MP4 and GitHub artifact | PARTIAL | Generic workflow and full 45-second fixture render exist. A fresh-topic production run and human visual acceptance are still missing. |
-| 5 | Composition | Style/role-driven scene composition presets and safe-area checks | PARTIAL | Seven composition kinds and scene-composition validation exist; richer adaptive layouts, collision-aware placement and rendered variety remain. |
+| 5 | Composition | Style/role-driven scene composition presets and safe-area checks | PARTIAL | PR #40 merged: decoration bounds, safe-area containment, title/subtitle/semantic collision checks, epsilon-safe edge comparisons, 42 style/role combinations plus boundary/overflow regressions. Adaptive placement and broader rendered variety remain. |
 | 6 | Motion language | Camera/object choreography, meaningful transitions, depth and pacing | PARTIAL | PR #36 adds deterministic reusable motion sampling and graphic primitives (floating shapes, orbit rings, node paths, stacked bars, focus target, progress track). The showcase renders, but visual composition is not accepted; advanced choreography/transitions remain. |
 | 7 | Visual reference system | Translate supplied motion-graphics references into a reusable professional design system | TODO | Build distinct composition families, kinetic type, graphic objects, hierarchy, negative space, depth and pacing, then inspect representative renders. |
 | 8 | Persian typography | Licensed font, shared RTL configuration, text hierarchy and layout validation | PARTIAL | Vazirmatn Variable and shared typography configuration are present; migrate remaining components, verify shaping/line breaks/safe bounds in actual renders, and complete visual acceptance. |
 | 9 | Narration timing | Rhythm timeline and external word-timestamp ingestion | PARTIAL | Timing model and timestamp ingestion exist; no automatic forced-alignment engine or audio-driven timing proof. |
 | 10 | Audio | Optional Persian voice, SFX, mixing and muxing in generic production workflow | PARTIAL | Separate explicitly approved ElevenLabs demo workflow and SFX helper scripts exist. Generic `create-video.yml` is silent and has no voice/SFX/mixer stage. No paid call without per-run approval. |
-| 11 | Technical QA | Validate dimensions, frame rate, duration, integrity, codec, container and audio mode | PARTIAL | Production QA gate checks MP4 brands (rejecting QuickTime), H.264, 1080×1920, 30 fps, duration, audio mode and full video decoding; final MP4 upload is success-gated and failure diagnostics exclude the MP4. Regression tests and live production artifact verification remain outstanding. |
+| 11 | Technical QA | Validate dimensions, frame rate, duration, integrity, codec, container and audio mode | PARTIAL | PR #38 QA gate and regression tests pass. PR #40 acceptance artifact: four H.264 1080×1920 30fps MP4s decoded fully (5.056s, 5.056s, 10.048s, 45.056s); AAC tracks measure -91 dB (silent). Fresh-topic production artifact verification remains outstanding. |
 | 12 | Visual QA | Contact sheets/video inspection and documented human approval | TODO | No full fresh-topic production MP4 has been visually accepted. |
 | 13 | Production isolation | Unique run/attempt workspace and topic-contamination validation | DONE (implementation/CI) | Generic production workflow uses `out/runs/<run-id>-<attempt>`; brief/scenario guards run before render. |
 | 14 | Cleanup | Preserve deliverable/receipt while wiping temporary run context on success and failure | PARTIAL | Cleanup utility and regression tests exist; generic production workflow calls it with `if: always()`. Real runner-level success/failure cleanup evidence remains outstanding. |
@@ -69,7 +69,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 - The generic production workflow is silent by default. A separate Mindora demo workflow can call ElevenLabs only when its explicit approval input is true.
 - Cleanup regression tests cover idempotency, absent paths, simulated failures, separate workspaces, permanent asset preservation and symlink rejection. A real production runner success/failure cleanup test has not yet been evidenced.
 - PR #39 merged as `edb21eafd8cc321265b74d10522204f9dbf0a62f`: `package-lock.json` (lockfileVersion 3) is committed, all four active workflows use `npm ci`, clean `npm ci --ignore-scripts` passed, and exact-head scenario-engine CI passed.
-- GitHub Actions artifact upload is available. Telegram delivery is absent.
+- PR #40 merged as `936e7088324517425de006c93dd5afd6ec23ea68`: safe-area validation now includes decoration, uses `1e-9` tolerance for IEEE-754 boundary rounding, and checks all 42 style/role combinations plus exact-boundary acceptance and real-overflow rejection. Exact-head CI passed; the four fixture MP4s passed full decode and were frame-sampled. This is fixture evidence, not fresh-topic visual acceptance.\n- GitHub Actions artifact upload is available. Telegram delivery is absent.
 - No full fresh-topic production MP4 has been visually accepted by a human reviewer.
 
 ## Execution order
@@ -117,4 +117,4 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 - 2026-11-30 — Post-PR #34 audit: this roadmap was reconciled against the live main branch, active workflows, package scripts, Visual Director, composition planner and typography/QA workflow. Outstanding visual, production and cleanup acceptance gaps are explicitly retained.
 - 2026-12-01 — PR #36: reusable graphic-motion primitives and deterministic motion sampling added; CI render succeeds, but showcase visual quality remains unaccepted.
 
-- 2026-12-01 — PR #39 merged: `package-lock.json` v3 committed; all four active workflows migrated to `npm ci`; clean-install verification and exact-head scenario-engine CI passed. Temporary bootstrap workflow removed.
+- 2026-12-01 — PR #39 merged: `package-lock.json` v3 committed; all four active workflows migrated to `npm ci`; clean-install verification and exact-head scenario-engine CI passed. Temporary bootstrap workflow removed.\n- 2026-12-01 — PR #40 merged (`936e7088324517425de006c93dd5afd6ec23ea68`): composition decoration safe-area checks, floating-point edge tolerance and 42-case/boundary regression matrix. Exact-head CI and fixture video decode passed; visual fixture sampling is not production visual acceptance.
