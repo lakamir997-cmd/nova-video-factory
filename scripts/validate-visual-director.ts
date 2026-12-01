@@ -38,6 +38,8 @@ console.log(`✓ Visual Director: ${direction.scenes.length} scenes, ${scenario.
 console.log("✓ Consistent graphic environment, semantic layers, and continuous timing.");
 console.log(`✓ Visual design system: ${supportedStyles.length} complete style profiles.`);
 
-let unsupportedStyleRejected=false;
-try { getVisualDesignProfile("unsupported-style" as VisualStyle); } catch { unsupportedStyleRejected=true; }
-if(!unsupportedStyleRejected) throw new Error("Unsupported visual styles must fail with a clear error.");
+for(const invalidStyle of ["unsupported-style","constructor","__proto__"]){
+  let rejected=false;
+  try { getVisualDesignProfile(invalidStyle as VisualStyle); } catch { rejected=true; }
+  if(!rejected) throw new Error(`Unsupported visual style ${invalidStyle} must fail with a clear error.`);
+}
