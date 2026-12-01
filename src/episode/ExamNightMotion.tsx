@@ -1,4 +1,5 @@
 import React from 'react';
+import {PERSIAN_FONT_FAMILY} from '../engine/typography/config';
 import {AbsoluteFill, Audio, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
 const C = {
@@ -7,7 +8,7 @@ const C = {
   blue:'#72b8f5', line:'rgba(210,235,239,.16)'
 };
 const clamp = {extrapolateLeft:'clamp' as const, extrapolateRight:'clamp' as const};
-const fa = '"Vazirmatn","IRANSans",Tahoma,sans-serif';
+const fa = PERSIAN_FONT_FAMILY;
 
 const Fade: React.FC<{children:React.ReactNode; delay?:number; y?:number}> = ({children,delay=0,y=28}) => {
   const f=useCurrentFrame();
