@@ -12,13 +12,16 @@ export interface SceneCompositionPlan {
   decoration: NormalizedRect;
   alignment: "right" | "center";
   movementAxis: "x" | "y" | "radial";
+  contentDensity: "low" | "medium" | "high";
+  titleLineCount: number;
+  subtitleLineCount: number;
   rationale: string;
 }
 
 const rect=(x:number,y:number,width:number,height:number):NormalizedRect=>({x,y,width,height});
 const safe=rect(.07,.08,.86,.84);
 
-const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"safe"|"rationale">>={
+const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"safe"|"rationale"|"contentDensity"|"titleLineCount"|"subtitleLineCount">>={
   "kinetic-type":{
     kind:"kinetic-asymmetric",title:rect(.1,.2,.8,.24),subtitle:rect(.1,.82,.8,.08),
     semantic:rect(.48,.49,.43,.3),decoration:rect(.58,.485,.34,.30),
@@ -56,12 +59,34 @@ const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"sa
   },
 };
 
+function estimateLines(text:string,charactersPerLine:number,maxLines=3):number {
+  const normalized=text.trim().replace(/\s+/g," ");
+  if(!normalized) return 0;
+  return Math.min(maxLines,Math.max(1,Math.ceil(normalized.length/charactersPerLine)));
+}
+
+/** Derive a layout from style, beat role and actual copy density rather than style alone. */
 export function deriveSceneComposition(scene:VisualScene):SceneCompositionPlan {
   const preset=presets[scene.style];
-  const roleOffset=scene.role==="hook"?-.025:scene.role==="takeaway"?.02:0;
-  const title=rect(preset.title.x,preset.title.y+roleOffset,preset.title.width,preset.title.height);
-  const rationale=`style=${scene.style}; role=${scene.role}; ${preset.kind} reserves distinct typography and concept zones`;
-  return { ...preset,canvas:{width:1080,height:1920},safe,title,rationale };
+  const titleText=(scene.onScreenText?.[0] ?? scene.action ?? scene.semanticAnchor ?? "").trim();
+  const subtitleText=(scene.onScreenText?.slice(1).join(" ") ?? "").trim();
+  const titleLineCount=estimateLines(titleText,scene.style==="kinetic-type"?19:23,3);
+  const subtitleLineCount=estimateLines(subtitleText,54,3);
+  const contentDensity=titleLineCount>=3 || subtitleLineCount>=2 ? "high"
+    : titleLineCount>=2 || subtitleLineCount===1 ? "medium" : "low";
+
+  const roleOffset=scene.role==="hook"?-.025:scene.role==="takeaway"?.02:scene.role==="cta"?.01:0;
+  const longTitle=titleLineCount>=2;
+  const titleY=preset.title.y+roleOffset-(longTitle?.018:0);
+  const titleHeight=preset.title.height+(longTitle?.035:0);
+  const semanticShift=longTitle?.035:0;
+  const semantic=rect(preset.semantic.x,preset.semantic.y+semanticShift,preset.semantic.width,Math.max(.22,preset.semantic.height-semanticShift));
+  const subtitle=subtitleLineCount>=2
+    ? rect(preset.subtitle.x,Math.min(.82,preset.subtitle.y-.035),preset.subtitle.width,Math.min(.11,preset.subtitle.height+.035))
+    : preset.subtitle;
+  const title=rect(preset.title.x,titleY,preset.title.width,titleHeight);
+  const rationale=`style=${scene.style}; role=${scene.role}; titleLines=${titleLineCount}; subtitleLines=${subtitleLineCount}; density=${contentDensity}; adaptive ${preset.kind} layout`;
+  return {...preset,canvas:{width:1080,height:1920},safe,title,subtitle,semantic,contentDensity,titleLineCount,subtitleLineCount,rationale};
 }
 
 export function rectsOverlap(a:NormalizedRect,b:NormalizedRect,gap=0):boolean {
@@ -71,12 +96,15 @@ export function rectsOverlap(a:NormalizedRect,b:NormalizedRect,gap=0):boolean {
 
 export function validateSceneComposition(plan:SceneCompositionPlan):string[] {
   const errors:string[]=[];
-  // Allow insignificant IEEE-754 rounding differences at exact safe-area edges.
   const epsilon=1e-9;
   const zones:[string,NormalizedRect][]=[
     ["title",plan.title],["subtitle",plan.subtitle],["semantic",plan.semantic],["decoration",plan.decoration],
   ];
   for(const [name,r] of zones){
+    if(![r.x,r.y,r.width,r.height].every(Number.isFinite)) {
+      errors.push(`${name} contains a non-finite coordinate`);
+      continue;
+    }
     if(r.x<0||r.y<0||r.width<=0||r.height<=0||r.x+r.width>1||r.y+r.height>1)
       errors.push(`${name} lies outside the normalized canvas`);
     if(r.x<plan.safe.x-epsilon||r.y<plan.safe.y-epsilon||r.x+r.width>plan.safe.x+plan.safe.width+epsilon||r.y+r.height>plan.safe.y+plan.safe.height+epsilon)
