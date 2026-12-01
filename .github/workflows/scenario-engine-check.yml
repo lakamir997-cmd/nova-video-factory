@@ -153,20 +153,24 @@ jobs:
           SIMULATED_FAILURE_OUTCOME: ${{ steps.simulated_failure.outcome }}
           CLEANUP_OUTCOME: ${{ steps.cleanup_failed_workspace.outcome }}
           VERIFY_OUTCOME: ${{ steps.verify_failure_cleanup.outcome }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           node --input-type=module <<'NODE'
           import {writeFileSync} from 'node:fs';
           writeFileSync(process.env.PROOF_DIR + '/proof.json', JSON.stringify({
             simulatedFailureOutcome: process.env.SIMULATED_FAILURE_OUTCOME,
             cleanupOutcome: process.env.CLEANUP_OUTCOME,
-            verifyOutcome: process.env.VERIFY_OUTCOME
+            verifyOutcome: process.env.VERIFY_OUTCOME,
+            runId: process.env.RUN_ID,
+            runAttempt: process.env.RUN_ATTEMPT
           }, null, 2));
           NODE
       - name: Upload failure-cleanup proof receipt
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nova-runner-cleanup-proof
+          name: nova-runner-cleanup-proof-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/nova-cleanup-proof-${{ github.run_id }}-${{ github.run_attempt }}/proof.json
           if-no-files-found: error
       - name: Remove failure proof fixture
@@ -184,9 +188,12 @@ jobs:
       - name: Download failure-cleanup proof receipt
         uses: actions/download-artifact@v4
         with:
-          name: nova-runner-cleanup-proof
+          name: nova-runner-cleanup-proof-${{ github.run_id }}-${{ github.run_attempt }}
           path: cleanup-proof
       - name: Assert the actual failed-step cleanup ran
+        env:
+          EXPECTED_RUN_ID: ${{ github.run_id }}
+          EXPECTED_RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           node --input-type=module <<'NODE'
           import {readFileSync} from 'node:fs';
@@ -194,5 +201,7 @@ jobs:
           if (proof.simulatedFailureOutcome !== 'failure') throw new Error('The renderer step did not fail as intended.');
           if (proof.cleanupOutcome !== 'success') throw new Error('The always() cleanup step did not succeed after the failed renderer step.');
           if (proof.verifyOutcome !== 'success') throw new Error('Failed-run workspace cleanup verification did not pass.');
+          if (proof.runId !== process.env.EXPECTED_RUN_ID) throw new Error('Proof receipt belongs to a different workflow run.');
+          if (proof.runAttempt !== process.env.EXPECTED_RUN_ATTEMPT) throw new Error('Proof receipt belongs to a different workflow attempt.');
           console.log('GitHub runner failure cleanup proof passed:', proof);
           NODE
