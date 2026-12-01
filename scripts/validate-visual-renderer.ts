@@ -3,6 +3,8 @@ import {createVisualDirection,validateVisualDirection} from "../src/engine/visua
 import {examNightScenario} from "../src/episode/fixtures/examNightScenario";
 import {chooseMotif,shouldRenderSemanticMotif} from "../src/episode/SemanticActionVisual";
 import {buildVisualLayerPlan} from "../src/engine/visual-director/render-plan";
+import {getVisualDesignProfile} from "../src/engine/visual-director/design-system";
+import {deriveSceneComposition} from "../src/engine/composition/scene-layout";
 import {sampleSceneTransition} from "../src/engine/graphics/motion";
 const errors=validateVisualDirection(EXAM_NIGHT_VISUAL_DIRECTION);
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
@@ -12,6 +14,9 @@ const dynamicScenes=createVisualDirection({scenario:examNightScenario}).scenes;
 const expectedMotifs=["radar","radar","question","priority","sleep","question"];
 dynamicScenes.forEach((scene)=>{
   const plan=buildVisualLayerPlan(scene);
+  const design=getVisualDesignProfile(scene.style);
+  const composition=deriveSceneComposition(scene);
+  if(composition.kind!==design.composition || composition.movementAxis!==design.movementAxis) throw new Error(`Scene ${scene.id}: composition does not follow its visual design profile.`);
   if(!plan.environment || !plan.subject || !plan.semanticObject) {
     throw new Error(`Scene ${scene.id}: required Director layers are not connected to the renderer plan.`);
   }
