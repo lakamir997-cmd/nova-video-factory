@@ -1,8 +1,8 @@
 # NOVA Video Factory — Master Roadmap
 
-Last reviewed: 2026-11-30  
+Last reviewed: 2026-12-01  
 Baseline branch: `main`  
-Baseline commit: `69016b35d3a05fd89d101f666f1d7cee6c8ad9a5` (PR #34)
+Baseline commit: `8e88a1326cb082fb6c8d31bc10a401823b9817fd` (PR #36)
 
 ## Product boundary
 
@@ -38,7 +38,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 | 3 | Visual direction | Scenario beats → scene-level visual direction and semantic anchors | DONE (engine/CI) | Visual Director and semantic motif validators run in CI. This does not certify visual quality. |
 | 4 | Renderer | DynamicScenario → Remotion MP4 and GitHub artifact | PARTIAL | Generic workflow and full 45-second fixture render exist. A fresh-topic production run and human visual acceptance are still missing. |
 | 5 | Composition | Style/role-driven scene composition presets and safe-area checks | PARTIAL | Seven composition kinds and scene-composition validation exist; richer adaptive layouts, collision-aware placement and rendered variety remain. |
-| 6 | Motion language | Camera/object choreography, meaningful transitions, depth and pacing | PARTIAL | Basic role-based entrances, camera metadata and semantic motifs exist. A complete transition/object choreography system has not passed visual acceptance. |
+| 6 | Motion language | Camera/object choreography, meaningful transitions, depth and pacing | PARTIAL | PR #36 adds deterministic reusable motion sampling and graphic primitives (floating shapes, orbit rings, node paths, stacked bars, focus target, progress track). The showcase renders, but visual composition is not accepted; advanced choreography/transitions remain. |
 | 7 | Visual reference system | Translate supplied motion-graphics references into a reusable professional design system | TODO | Build distinct composition families, kinetic type, graphic objects, hierarchy, negative space, depth and pacing, then inspect representative renders. |
 | 8 | Persian typography | Licensed font, shared RTL configuration, text hierarchy and layout validation | PARTIAL | Vazirmatn Variable and shared typography configuration are present; migrate remaining components, verify shaping/line breaks/safe bounds in actual renders, and complete visual acceptance. |
 | 9 | Narration timing | Rhythm timeline and external word-timestamp ingestion | PARTIAL | Timing model and timestamp ingestion exist; no automatic forced-alignment engine or audio-driven timing proof. |
@@ -53,15 +53,16 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 | 18 | End-to-end acceptance | Two different fresh topics, isolated runs, QA, optional audio and final delivery | TODO | No complete fresh-topic production chain has passed visual acceptance; second-run isolation and real cleanup proof are still required. |
 | 19 | Scope boundary | Keep story/character production out of this codebase | DONE — product decision | PR #34 removed the story/character pipeline and its registrations/workflows from the active repository. |
 
-## Verified repository baseline after PR #34
+## Verified repository baseline after PR #36
 
-- Main is based on merge commit `69016b35d3a05fd89d101f666f1d7cee6c8ad9a5`.
+- Main is based on merge commit `8e88a1326cb082fb6c8d31bc10a401823b9817fd` (PR #36).
 - Active workflows at this baseline: `create-video.yml`, `generate-scenario.yml`, `render-mindora-exam-night.yml`, and `scenario-engine-check.yml`. The Mindora exam-night workflow is a separate, explicitly approved voice/demo workflow; it is not the generic production path.
 - Generic `create-video.yml` accepts a topic, audience, duration, key points and tone; makes one scenario-generation request; aligns the title without another model call; validates the run; renders `DynamicScenario` silently; uploads the MP4 plus a minimal manifest; and invokes run cleanup in an `always()` step.
 - The generic production workflow therefore has a connected brief-to-render/artifact path, but it is not yet a visually accepted end-to-end product. It requires configured LLM credentials and has no Telegram, generic audio mixer or integrated production QA report.
 - PR #32 added a full 45-second `DynamicScenario` fixture acceptance render to CI. This is render/CI evidence, not visual approval of a newly generated topic.
 - PR #33 added semantic radar motif behavior and related validation. Semantic motifs are graphic devices, not a story-animation subsystem.
 - PR #34 removed story/character source modules, story workflows and registrations from the active product.
+- PR #36 added reusable deterministic graphic-motion primitives and a showcase composition, registered a dedicated validator, and added the showcase render to CI. The generated showcase MP4 was inspected and judged visually poor; it is retained as a technical proof only, not visual acceptance.
 - The generic renderer uses `DynamicScenario`; its default preview props still reference the exam-night fixture. The generic production workflow passes the generated scenario as props.
 - Composition presets exist for seven visual styles. They are a foundation, not proof of varied, collision-free professional layouts in final video.
 - Shared Persian typography configuration and the bundled Vazirmatn Variable font exist. Remaining migration and visual review are incomplete.
@@ -112,3 +113,4 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 - 2026-11-30 — PR #33: semantic radar motif and validation added.
 - 2026-11-30 — PR #34: repository scope narrowed to motion graphics; story/character workflows, registrations and modules removed.
 - 2026-11-30 — Post-PR #34 audit: this roadmap was reconciled against the live main branch, active workflows, package scripts, Visual Director, composition planner and typography/QA workflow. Outstanding visual, production and cleanup acceptance gaps are explicitly retained.
+- 2026-12-01 — PR #36: reusable graphic-motion primitives and deterministic motion sampling added; CI render succeeds, but showcase visual quality remains unaccepted.

@@ -1,7 +1,7 @@
 # NOVA Video Factory — Master Integration & Connection Plan
 
-Last reviewed: 2026-11-30  
-Baseline commit: `69016b35d3a05fd89d101f666f1d7cee6c8ad9a5` (PR #34)
+Last reviewed: 2026-12-01  
+Baseline commit: `8e88a1326cb082fb6c8d31bc10a401823b9817fd` (PR #36)
 
 ## Product scope
 
@@ -32,7 +32,7 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 | 3 | Scenario validator | DONE (engine/CI; production path wired) | Scenario generation and production-run validators execute before render. | Keep regression coverage for malformed, irrelevant and contaminated scenarios. |
 | 4 | Scenario → Motion Graphics Director | PARTIAL / internal | Scenario beats compile into visual scenes, semantic anchors and art direction. | Improve semantic visual-grammar selection and prove it with diverse topics. |
 | 5 | Director → Composition Planner | PARTIAL / internal | Seven style-driven composition presets, role offsets and safe-area/overlap checks exist. | Expand adaptive layouts, dynamic object placement and collision-aware composition; inspect real renders. |
-| 6 | Composition → Remotion | PARTIAL / connected | Generic workflow renders `DynamicScenario` using generated scenario props. | Improve visual quality, transitions, object choreography and scene variety; obtain human visual acceptance. |
+| 6 | Composition → Remotion | PARTIAL / connected | Generic workflow renders `DynamicScenario`; PR #36 also registers and renders reusable graphic primitives in a showcase composition. | Improve layout quality, transitions, object choreography and scene variety; showcase currently fails visual acceptance. |
 | 7 | Asset/font resolver | PARTIAL | Vazirmatn Variable is bundled and shared typography configuration exists. | Complete a formal asset manifest, font usage migration and deterministic missing-asset fallback. |
 | 8 | Persian typography | PARTIAL | RTL configuration, shared tokens, line-aware behavior and typography validation exist. | Verify shaping, mixed-script text, hierarchy, line wrapping, safe bounds and animated readability in actual video. |
 | 9 | Optional voice provider | PARTIAL / isolated workflow | A separate Mindora exam-night workflow has an explicit boolean approval gate for ElevenLabs. | Do not treat it as generic production integration. Add a provider interface and real approved integration only after user approval; silent mode must remain default. |
@@ -51,7 +51,7 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 ### Phase 1 — Complete the visual production core
 1. Define the visual-plan contract for graphic layers, semantic objects, typography, composition, transitions and timing.
 2. Upgrade the composition planner so scene layouts are meaningfully varied and collision-aware.
-3. Build reusable graphic primitives and object choreography.
+3. Reusable graphic primitives are now implemented by PR #36; continue with composition-aware placement and coordinated object choreography.
 4. Implement transitions that preserve directional/semantic continuity rather than generic scene changes.
 5. Complete Persian typography and inspect actual rendered text at playback speed.
 6. Run representative renders and review the actual MP4/contact sheets.
@@ -102,6 +102,7 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 - PR #32 added a full 45-second fixture render to CI. This validates rendering of the fixture, not a new generated topic and not human visual acceptance.
 - PR #33 added semantic radar motif behavior and tests.
 - PR #34 removed story/character workflows, registrations and source modules. The separate Mindora exam-night voice demo remains a standalone workflow with explicit ElevenLabs approval; it is not part of the generic production chain.
+- PR #36 added reusable graphic-motion primitives, deterministic frame-based motion sampling, validation and a showcase render in CI. The showcase MP4 exists and the workflow passes, but its composition was visually judged poor; it is not accepted as a quality benchmark.
 - Composition presets and shared Persian typography configuration exist, but actual video-level quality acceptance remains incomplete.
 - Generic production output is silent. The generic workflow has no connected voice provider, SFX stage or audio mixer.
 - CI uploads fixture MP4 artifacts, but no complete fresh-topic production MP4 has yet been visually accepted.
