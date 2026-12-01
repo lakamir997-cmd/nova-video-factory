@@ -22,7 +22,7 @@ export const GraphicMotionShowcase: React.FC = () => {
       <FloatingShape x={290} y={350} size={110} color="#f0bd73" phase={2} shape="rounded-square" entrance="assemble" delayFrames={8}/>
       <FloatingShape x={470} y={330} size={130} color="#75aee8" phase={4} shape="ring" entrance="transform" delayFrames={16}/>
       <Label top={520}>حلقه‌های مداری</Label>
-      <OrbitRings color="#75d9ca" size={300} />
+      <div style={{position:"absolute",left:140,top:620,width:300,height:300}}><OrbitRings color="#75d9ca" size={300} /></div>
       <div style={{position:"absolute",left:520,top:570,width:420,height:240}}>
         <Label top={0}>مسیر گره‌ها</Label>
         <NodePath color="#f0bd73" width={360} height={210} points={[{x:35,y:165},{x:145,y:105},{x:245,y:135},{x:330,y:35}]} entrance="follow" delayFrames={10}/>
