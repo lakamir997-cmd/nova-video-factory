@@ -39,6 +39,7 @@ on:
       - "scripts/test-video-contact-sheet.mjs"
       - "docs/SCENARIO_WRITER_ENGINE.md"
       - ".github/workflows/scenario-engine-check.yml"
+      - ".github/workflows/runner-cleanup-proof.yml"
       - ".github/workflows/generate-scenario.yml"
       - "docs/RUN_SCENARIO_GENERATOR.md"
   workflow_dispatch:
@@ -87,3 +88,31 @@ jobs:
             /tmp/nova-dynamic-scenario-acceptance.mp4
             /tmp/nova-dynamic-scenario-acceptance-contact-sheet.png
           if-no-files-found: error
+
+  runner-cleanup-proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare successful runner workspace
+        run: |
+          SUCCESS_DIR="${RUNNER_TEMP}/nova-cleanup-success-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$SUCCESS_DIR/input" "$SUCCESS_DIR/output"
+          printf 'temporary' > "$SUCCESS_DIR/input/brief.json"
+          printf 'temporary' > "$SUCCESS_DIR/output/render.mp4"
+          printf 'preserve' > "$SUCCESS_DIR/permanent.keep"
+          echo "SUCCESS_DIR=$SUCCESS_DIR" >> "$GITHUB_ENV"
+      - name: Clean successful runner workspace
+        if: success()
+        run: node scripts/cleanup-run.mjs production "$SUCCESS_DIR"
+      - name: Verify success cleanup on GitHub runner
+        run: |
+          test ! -e "$SUCCESS_DIR/input"
+          test ! -e "$SUCCESS_DIR/output"
+          test "$(cat "$SUCCESS_DIR/permanent.keep")" = "preserve"
+      - name: Remove success proof fixture
+        if: always()
+        run: rm -rf "${SUCCESS_DIR:-}"
+
