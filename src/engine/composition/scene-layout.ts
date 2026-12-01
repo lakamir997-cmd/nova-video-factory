@@ -1,5 +1,6 @@
 import type {VisualScene} from "../visual-director/types";
 import {getSceneTypography} from "../typography/layout";
+import {getVisualDesignProfile} from "../visual-director/design-system";
 
 export interface NormalizedRect {x:number;y:number;width:number;height:number}
 export type CompositionKind = "kinetic-asymmetric" | "ui-stack" | "isometric-stage" | "paper-layers" | "cinematic-negative-space" | "illustration-stage" | "geometric-grid";
@@ -64,6 +65,7 @@ const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"sa
 /** Use the same Persian line-wrapping implementation as the renderer, not a character-count guess. */
 export function deriveSceneComposition(scene:VisualScene):SceneCompositionPlan {
   const preset=presets[scene.style];
+  const designProfile=getVisualDesignProfile(scene.style);
   const titleText=(scene.onScreenText?.[0] || scene.action || scene.semanticAnchor || "").trim();
   const subtitleText=(scene.onScreenText?.slice(1).join(" · ") || scene.action || "").trim();
   const typography=getSceneTypography(scene.style,titleText,subtitleText);
@@ -112,7 +114,7 @@ export function deriveSceneComposition(scene:VisualScene):SceneCompositionPlan {
   const semantic=rect(preset.semantic.x,semanticY,preset.semantic.width,semanticHeight);
 
   const rationale=`style=${scene.style}; role=${scene.role}; titleLines=${titleLineCount}; subtitleLines=${subtitleLineCount}; density=${contentDensity}; adaptive ${preset.kind} layout`;
-  return {...preset,canvas:{width:1080,height:1920},safe,title,subtitle,semantic,decoration,contentDensity,titleLineCount,subtitleLineCount,rationale};
+  return {...preset,kind:designProfile.composition,movementAxis:designProfile.movementAxis,canvas:{width:1080,height:1920},safe,title,subtitle,semantic,decoration,contentDensity,titleLineCount,subtitleLineCount,rationale};
 }
 
 export function rectsOverlap(a:NormalizedRect,b:NormalizedRect,gap=0):boolean {
