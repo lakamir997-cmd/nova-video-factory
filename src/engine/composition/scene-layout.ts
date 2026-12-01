@@ -1,4 +1,5 @@
 import type {VisualScene} from "../visual-director/types";
+import {getSceneTypography} from "../typography/layout";
 
 export interface NormalizedRect {x:number;y:number;width:number;height:number}
 export type CompositionKind = "kinetic-asymmetric" | "ui-stack" | "isometric-stage" | "paper-layers" | "cinematic-negative-space" | "illustration-stage" | "geometric-grid";
@@ -20,6 +21,7 @@ export interface SceneCompositionPlan {
 
 const rect=(x:number,y:number,width:number,height:number):NormalizedRect=>({x,y,width,height});
 const safe=rect(.07,.08,.86,.84);
+const GAP=.02;
 
 const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"safe"|"rationale"|"contentDensity"|"titleLineCount"|"subtitleLineCount">>={
   "kinetic-type":{
@@ -59,35 +61,55 @@ const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"sa
   },
 };
 
-function estimateLines(text:string,charactersPerLine:number,maxLines=3):number {
-  const normalized=text.trim().replace(/\s+/g," ");
-  if(!normalized) return 0;
-  return Math.min(maxLines,Math.max(1,Math.ceil(normalized.length/charactersPerLine)));
-}
-
-/** Derive a layout from style, beat role and actual copy density rather than style alone. */
+/** Use the same Persian line-wrapping implementation as the renderer, not a character-count guess. */
 export function deriveSceneComposition(scene:VisualScene):SceneCompositionPlan {
   const preset=presets[scene.style];
-  const titleText=(scene.onScreenText?.[0] ?? scene.action ?? scene.semanticAnchor ?? "").trim();
-  const subtitleText=(scene.onScreenText?.slice(1).join(" ") ?? "").trim();
-  const titleLineCount=estimateLines(titleText,scene.style==="kinetic-type"?19:23,3);
-  const subtitleLineCount=estimateLines(subtitleText,54,3);
-  const contentDensity=titleLineCount>=3 || subtitleLineCount>=2 ? "high"
-    : titleLineCount>=2 || subtitleLineCount===1 ? "medium" : "low";
+  const titleText=(scene.onScreenText?.[0] || scene.action || scene.semanticAnchor || "").trim();
+  const subtitleText=(scene.onScreenText?.slice(1).join(" · ") || scene.action || "").trim();
+  const typography=getSceneTypography(scene.style,titleText,subtitleText);
+  const titleLineCount=typography.title.lines.filter(line=>line.trim()).length;
+  const subtitleLineCount=typography.subtitle.lines.filter(line=>line.trim()).length;
+  const contentDensity=titleLineCount>=2 || subtitleLineCount>=2 ? "high"
+    : titleLineCount===1 && subtitleLineCount===1 ? "medium" : "low";
 
   const roleOffset=scene.role==="hook"?-.025:scene.role==="takeaway"?.02:scene.role==="cta"?.01:0;
   const longTitle=titleLineCount>=2;
-  const titleY=preset.title.y+roleOffset-(longTitle?.018:0);
-  const titleHeight=preset.title.height+(longTitle?.035:0);
+  const denseSubtitle=subtitleLineCount>=2;
+  const title=rect(
+    preset.title.x,
+    preset.title.y+roleOffset-(longTitle?.018:0),
+    preset.title.width,
+    preset.title.height+(longTitle?.035:0),
+  );
+  const subtitle=rect(
+    preset.subtitle.x,
+    preset.subtitle.y-(denseSubtitle?.035:0),
+    preset.subtitle.width,
+    preset.subtitle.height+(denseSubtitle?.035:0),
+  );
+
+  // Keep both the concept motif and decorative stage clear of the actual subtitle box.
+  // This is calculated per scene because each visual style has a different base geometry.
+  const availableDecorationHeight=subtitle.y-GAP-preset.decoration.y;
+  const decorationHeight=Math.min(preset.decoration.height,availableDecorationHeight);
+  const decoration=rect(
+    preset.decoration.x,
+    preset.decoration.y,
+    preset.decoration.width,
+    decorationHeight,
+  );
+
   const semanticShift=longTitle?.035:0;
-  const subtitleShift=subtitleLineCount>=2?.035:0;
-  const semantic=rect(preset.semantic.x,preset.semantic.y+semanticShift,preset.semantic.width,Math.max(.2,preset.semantic.height-semanticShift-subtitleShift));
-  const subtitle=subtitleLineCount>=2
-    ? rect(preset.subtitle.x,Math.min(.82,preset.subtitle.y-.035),preset.subtitle.width,Math.min(.11,preset.subtitle.height+.035))
-    : preset.subtitle;
-  const title=rect(preset.title.x,titleY,preset.title.width,titleHeight);
+  const semanticBottom=subtitle.y-GAP;
+  const semanticY=preset.semantic.y+semanticShift;
+  const semanticHeight=Math.min(
+    preset.semantic.height-semanticShift-(denseSubtitle?.035:0),
+    semanticBottom-semanticY,
+  );
+  const semantic=rect(preset.semantic.x,semanticY,preset.semantic.width,semanticHeight);
+
   const rationale=`style=${scene.style}; role=${scene.role}; titleLines=${titleLineCount}; subtitleLines=${subtitleLineCount}; density=${contentDensity}; adaptive ${preset.kind} layout`;
-  return {...preset,canvas:{width:1080,height:1920},safe,title,subtitle,semantic,contentDensity,titleLineCount,subtitleLineCount,rationale};
+  return {...preset,canvas:{width:1080,height:1920},safe,title,subtitle,semantic,decoration,contentDensity,titleLineCount,subtitleLineCount,rationale};
 }
 
 export function rectsOverlap(a:NormalizedRect,b:NormalizedRect,gap=0):boolean {
@@ -111,10 +133,10 @@ export function validateSceneComposition(plan:SceneCompositionPlan):string[] {
     if(r.x<plan.safe.x-epsilon||r.y<plan.safe.y-epsilon||r.x+r.width>plan.safe.x+plan.safe.width+epsilon||r.y+r.height>plan.safe.y+plan.safe.height+epsilon)
       errors.push(`${name} crosses the safe area`);
   }
-  if(rectsOverlap(plan.title,plan.subtitle,.015)) errors.push("title overlaps subtitle");
-  if(rectsOverlap(plan.title,plan.semantic,.015)) errors.push("title overlaps semantic visual zone");
-  if(rectsOverlap(plan.title,plan.decoration,.015)) errors.push("title overlaps decoration zone");
-  if(rectsOverlap(plan.subtitle,plan.decoration,.015)) errors.push("subtitle overlaps decoration zone");
-  if(rectsOverlap(plan.subtitle,plan.semantic,.015)) errors.push("subtitle overlaps semantic visual zone");
+  if(rectsOverlap(plan.title,plan.subtitle,GAP)) errors.push("title overlaps subtitle");
+  if(rectsOverlap(plan.title,plan.semantic,GAP)) errors.push("title overlaps semantic visual zone");
+  if(rectsOverlap(plan.title,plan.decoration,GAP)) errors.push("title overlaps decoration zone");
+  if(rectsOverlap(plan.subtitle,plan.decoration,GAP)) errors.push("subtitle overlaps decoration zone");
+  if(rectsOverlap(plan.subtitle,plan.semantic,GAP)) errors.push("subtitle overlaps semantic visual zone");
   return errors;
 }
