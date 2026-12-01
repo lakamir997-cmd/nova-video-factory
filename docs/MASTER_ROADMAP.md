@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-01  
 Baseline branch: `main`  
-Baseline commit: `d2782d28eb52e2e022f1e58dce6bb30df27a707c` (PR #42)
+Baseline commit: `a0be179b899dc6284ac5106f7c8c076c1a90b04f` (PR #44)
 
 ## Product boundary
 
@@ -43,8 +43,8 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 | 8 | Persian typography | Licensed font, shared RTL configuration, text hierarchy and layout validation | PARTIAL | Vazirmatn Variable and shared typography configuration are present; migrate remaining components, verify shaping/line breaks/safe bounds in actual renders, and complete visual acceptance. |
 | 9 | Narration timing | Rhythm timeline and external word-timestamp ingestion | PARTIAL | Timing model and timestamp ingestion exist; no automatic forced-alignment engine or audio-driven timing proof. |
 | 10 | Audio | Optional Persian voice, SFX, mixing and muxing in generic production workflow | PARTIAL | Separate explicitly approved ElevenLabs demo workflow and SFX helper scripts exist. Generic `create-video.yml` is silent and has no voice/SFX/mixer stage. No paid call without per-run approval. |
-| 11 | Technical QA | Validate dimensions, frame rate, duration, integrity, codec, container and audio mode | PARTIAL | PR #42 fixes a production-gate mismatch: silent mode now accepts absent audio or an encoded track measured at/below -60 dBFS, while rejecting audible audio; audio mode rejects silent tracks. Regression tests and exact-head CI pass. Four fixture MP4s decode fully and AAC tracks measure -91 dBFS. Fresh-topic production artifact verification remains outstanding. |
-| 12 | Visual QA | Contact sheets/video inspection and documented human approval | TODO | No full fresh-topic production MP4 has been visually accepted. |
+| 11 | Technical QA | Validate dimensions, frame rate, duration, integrity, codec, container and audio mode | PARTIAL | PR #42 adds measured-silence validation (≤ -60 dBFS) and audible-track rejection; PR #44 explicitly installs system FFmpeg/ffprobe in CI and production workflows. Exact-head tests and fixture decodes pass. Fresh-topic production artifact verification remains outstanding. |
+| 12 | Visual QA | Contact sheets/video inspection and documented human approval | PARTIAL | PR #44 generates a 6-frame 3×2 PNG contact sheet for the CI acceptance render and includes a contact sheet in generic production artifacts after technical QA. The fixture contact sheet was inspected; a fresh-topic production video and documented human approval are still missing. |
 | 13 | Production isolation | Unique run/attempt workspace and topic-contamination validation | DONE (implementation/CI) | Generic production workflow uses `out/runs/<run-id>-<attempt>`; brief/scenario guards run before render. |
 | 14 | Cleanup | Preserve deliverable/receipt while wiping temporary run context on success and failure | PARTIAL | Cleanup utility and regression tests exist; generic production workflow calls it with `if: always()`. Real runner-level success/failure cleanup evidence remains outstanding. |
 | 15 | Dependency reproducibility | Lockfile committed and all active workflows use deterministic installation | DONE (lockfile + workflow migration/CI) | `package-lock.json` v3 is on main; all four active workflows use `npm ci`; clean install and exact-head scenario CI passed. Individual production dispatches remain part of production acceptance, not dependency-lockfile acceptance. |
@@ -71,6 +71,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 - PR #39 merged as `edb21eafd8cc321265b74d10522204f9dbf0a62f`: `package-lock.json` (lockfileVersion 3) is committed, all four active workflows use `npm ci`, clean `npm ci --ignore-scripts` passed, and exact-head scenario-engine CI passed.
 - PR #40 merged as `936e7088324517425de006c93dd5afd6ec23ea68`: safe-area validation now includes decoration, uses `1e-9` tolerance for IEEE-754 boundary rounding, and checks all 42 style/role combinations plus exact-boundary acceptance and real-overflow rejection. Exact-head CI passed; the four fixture MP4s passed full decode and were frame-sampled. This is fixture evidence, not fresh-topic visual acceptance.
 - PR #42 merged as `d2782d28eb52e2e022f1e58dce6bb30df27a707c`: silent-audio QA now measures encoded audio level instead of rejecting any audio stream; four fixture tracks measured -91 dBFS, and tests prove audible audio is rejected in silent mode and silence is rejected in audio mode.
+- PR #44 merged as `a0be179b899dc6284ac5106f7c8c076c1a90b04f`: contact-sheet generator and regression tests added; contact sheets are included in generic production artifacts and the CI acceptance artifact. Both CI and production workflows explicitly install FFmpeg/ffprobe. Fixture contact sheet generated and inspected; no production visual approval claimed.
 - GitHub Actions artifact upload is available. Telegram delivery is absent.
 - No full fresh-topic production MP4 has been visually accepted by a human reviewer.
 
@@ -122,3 +123,4 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 - 2026-12-01 — PR #39 merged: `package-lock.json` v3 committed; all four active workflows migrated to `npm ci`; clean-install verification and exact-head scenario-engine CI passed. Temporary bootstrap workflow removed. 
 - 2026-12-01 — PR #40 merged (`936e7088324517425de006c93dd5afd6ec23ea68`): composition decoration safe-area checks, floating-point edge tolerance and 42-case/boundary regression matrix. Exact-head CI and fixture video decode passed; visual fixture sampling is not production visual acceptance.
 - 2026-12-01 — PR #42 merged (`d2782d28eb52e2e022f1e58dce6bb30df27a707c`): corrected silent-mode audio QA to accept absent or measured-silent tracks (≤ -60 dBFS), reject audible leakage, and require audible audio in audio mode. Exact-head CI passed.
+- 2026-12-01 — PR #44 merged (`a0be179b899dc6284ac5106f7c8c076c1a90b04f`): added deterministic FFmpeg contact sheets, tests, production/CI artifact integration and explicit FFmpeg/ffprobe installation. The fixture contact sheet was generated and inspected; visual acceptance remains pending.
