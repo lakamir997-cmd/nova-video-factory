@@ -37,6 +37,7 @@ on:
       - "docs/SCENARIO_WRITER_ENGINE.md"
       - ".github/workflows/scenario-engine-check.yml"
       - ".github/workflows/generate-scenario.yml"
+      - ".github/workflows/dependency-lockfile.yml"
       - "docs/RUN_SCENARIO_GENERATOR.md"
   workflow_dispatch:
 jobs:
