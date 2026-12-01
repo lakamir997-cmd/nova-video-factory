@@ -26,7 +26,7 @@ const rect=(x:number,y:number,width:number,height:number):NormalizedRect=>({x,y,
 const safe=rect(.07,.08,.86,.84);
 const GAP=.02;
 
-const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"safe"|"rationale"|"contentDensity"|"titleLineCount"|"subtitleLineCount">>={
+const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"safe"|"rationale"|"contentDensity"|"titleLineCount"|"subtitleLineCount"|"hierarchy"|"depth">>={
   "kinetic-type":{
     kind:"kinetic-asymmetric",title:rect(.1,.2,.8,.24),subtitle:rect(.1,.82,.8,.08),
     semantic:rect(.48,.49,.43,.3),decoration:rect(.58,.485,.34,.30),
