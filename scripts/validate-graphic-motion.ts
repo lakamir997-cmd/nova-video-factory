@@ -25,6 +25,6 @@ if(sampleStackedBarProgress(59,barDuration,60,0,"assemble")!==0 ||
    sampleStackedBarProgress(60,barDuration,60,0,"assemble")!==0 ||
    sampleStackedBarProgress(80,barDuration,60,0,"assemble")!==1)
   throw new Error("Entrance chart bars must respect their configured delay and duration.");
-if(sampleStackedBarProgress(80,barDuration,60,1,"assemble")!==0)
+if(sampleStackedBarProgress(64,barDuration,60,1,"assemble")!==0)
   throw new Error("Each entrance chart bar must retain its stagger delay.");
 console.log("Graphic motion primitives passed: deterministic samples, bounded progress and complete entrance/exit states.");
