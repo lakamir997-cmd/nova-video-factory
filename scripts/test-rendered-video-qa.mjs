@@ -9,22 +9,26 @@ const root = await mkdtemp(path.join(os.tmpdir(), "nova-media-qa-"));
 const script = fileURLToPath(new URL("./validate-rendered-video.mjs", import.meta.url));
 const videoPath = path.join(root, "sample.mp4");
 const ffprobePath = path.join(root, "ffprobe");
+const ffmpegPath = path.join(root, "ffmpeg");
 await mkdir(root, {recursive: true});
 await writeFile(videoPath, Buffer.alloc(20_000));
 const metadata = (overrides = {}) => ({
-  format: {format_name: "mov,mp4,m4a,3gp,3g2,mj2", duration: "45.000", size: "20000"},
+  format: {format_name: "mov,mp4,m4a,3gp,3g2,mj2", duration: "45.000", size: "20000", tags: {major_brand: "isom", compatible_brands: "isomiso2avc1mp41"}},
   streams: [
     {codec_type: "video", codec_name: "h264", width: 1080, height: 1920, r_frame_rate: "30/1", avg_frame_rate: "30/1", nb_frames: "1350"},
     ...(overrides.audio ? [{codec_type: "audio", codec_name: "aac"}] : [])
   ],
   ...overrides
 });
+let decodeShouldFail = false;
 const run = async (fixture, expectedStatus = 0, mode = "silent") => {
   await writeFile(ffprobePath, `#!/bin/sh\nprintf '%s' '${JSON.stringify(fixture)}'\n`);
   await chmod(ffprobePath, 0o755);
+  await writeFile(ffmpegPath, `#!/bin/sh\nif [ "${decodeShouldFail}" = "true" ]; then echo "corrupt frame" >&2; exit 1; fi\nexit 0\n`.replace("${decodeShouldFail}", String(decodeShouldFail)));
+  await chmod(ffmpegPath, 0o755);
   const reportPath = path.join(root, "report.json");
   const result = spawnSync(process.execPath, [script, videoPath, "45", reportPath, mode], {
-    encoding: "utf8", env: {...process.env, FFPROBE_BIN: ffprobePath}
+    encoding: "utf8", env: {...process.env, FFPROBE_BIN: ffprobePath, FFMPEG_BIN: ffmpegPath}
   });
   assert.equal(result.status, expectedStatus, result.stderr || result.stdout);
   return JSON.parse(await readFile(reportPath, "utf8"));
@@ -34,6 +38,10 @@ try {
   const good = await run(metadata());
   assert.equal(good.status, "passed");
   assert.ok(good.checks.every(item => item.passed));
+
+  const quickTime = await run(metadata({format: {format_name: "mov,mp4,m4a,3gp,3g2,mj2", duration: "45", tags: {major_brand: "qt  ", compatible_brands: "qt  "}}}), 1);
+  assert.equal(quickTime.status, "failed");
+  assert.ok(quickTime.checks.some(item => item.name === "mp4_container" && !item.passed));
 
   const wrongDimensions = await run(metadata({streams: [{codec_type: "video", codec_name: "h264", width: 720, height: 1280, avg_frame_rate: "30/1"}]}), 1);
   assert.equal(wrongDimensions.status, "failed");
@@ -45,7 +53,12 @@ try {
   const audioAccepted = await run(metadata({audio: true}), 0, "audio");
   assert.equal(audioAccepted.status, "passed");
 
-  console.log("Rendered-video QA tests passed: valid MP4, dimensions, fps, duration, codec and silent/audio mode.");
+  decodeShouldFail = true;
+  const corruptDecode = await run(metadata(), 1);
+  assert.ok(corruptDecode.checks.some(item => item.name === "full_video_decode" && !item.passed));
+  decodeShouldFail = false;
+
+  console.log("Rendered-video QA tests passed: MP4 brands, QuickTime rejection, metadata, decode integrity and silent/audio mode.");
 } finally {
   await rm(root, {recursive: true, force: true});
 }
