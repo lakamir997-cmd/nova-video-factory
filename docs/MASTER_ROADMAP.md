@@ -43,7 +43,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 | 8 | Persian typography | Licensed font, shared RTL configuration, text hierarchy and layout validation | PARTIAL | Vazirmatn Variable and shared typography configuration are present; migrate remaining components, verify shaping/line breaks/safe bounds in actual renders, and complete visual acceptance. |
 | 9 | Narration timing | Rhythm timeline and external word-timestamp ingestion | PARTIAL | Timing model and timestamp ingestion exist; no automatic forced-alignment engine or audio-driven timing proof. |
 | 10 | Audio | Optional Persian voice, SFX, mixing and muxing in generic production workflow | PARTIAL | Separate explicitly approved ElevenLabs demo workflow and SFX helper scripts exist. Generic `create-video.yml` is silent and has no voice/SFX/mixer stage. No paid call without per-run approval. |
-| 11 | Technical QA | Validate dimensions, frame rate, duration, integrity, audio mode and render completeness | PARTIAL | CI runs validators and renders a 45-second fixture; production QA report and complete output-property gate are not yet integrated. |
+| 11 | Technical QA | Validate dimensions, frame rate, duration, integrity, codec, container and audio mode | PARTIAL | New production MP4 QA gate and JSON report are wired after render; regression tests cover valid/invalid dimensions and audio modes. Live production artifact verification remains outstanding. |
 | 12 | Visual QA | Contact sheets/video inspection and documented human approval | TODO | No full fresh-topic production MP4 has been visually accepted. |
 | 13 | Production isolation | Unique run/attempt workspace and topic-contamination validation | DONE (implementation/CI) | Generic production workflow uses `out/runs/<run-id>-<attempt>`; brief/scenario guards run before render. |
 | 14 | Cleanup | Preserve deliverable/receipt while wiping temporary run context on success and failure | PARTIAL | Cleanup utility and regression tests exist; generic production workflow calls it with `if: always()`. Real runner-level success/failure cleanup evidence remains outstanding. |
@@ -107,6 +107,8 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 - Only then mark the generic production chain accepted.
 
 ## Change log
+
+- 2026-12-01 — PR in progress: added a post-render MP4 technical QA gate for H.264, MP4 container, 1080×1920, 30 fps, requested duration tolerance, file integrity and silent/audio mode; CI regression fixtures cover pass and failure cases. Production-run QA evidence is still pending.
 
 - 2026-11-30 — PR #31: production cleanup was scoped to the current run workspace.
 - 2026-11-30 — PR #32: full 45-second DynamicScenario fixture acceptance render and artifact upload added to CI.
