@@ -73,6 +73,6 @@ export function sampleStackedBarProgress(
   barIndex: number,
   entrance: EntranceKind,
 ): number {
-  const animationDelay = entrance === "exit" ? 0 : delayFrames;
-  return sampleProgress(frame - animationDelay - barIndex * 5, durationFrames);
+  if (entrance === "exit") return 1;
+  return sampleProgress(frame - delayFrames - barIndex * 5, durationFrames);
 }
