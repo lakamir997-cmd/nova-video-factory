@@ -21,7 +21,7 @@ const safe=rect(.07,.08,.86,.84);
 const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"safe"|"rationale">>={
   "kinetic-type":{
     kind:"kinetic-asymmetric",title:rect(.1,.2,.8,.24),subtitle:rect(.1,.82,.8,.08),
-    semantic:rect(.48,.49,.43,.3),decoration:rect(.58,.42,.34,.38),
+    semantic:rect(.48,.49,.43,.3),decoration:rect(.58,.485,.34,.30),
     alignment:"right",movementAxis:"x",
   },
   "ui-motion":{
@@ -31,7 +31,7 @@ const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"sa
   },
   "isometric-infographic":{
     kind:"isometric-stage",title:rect(.08,.14,.84,.19),subtitle:rect(.1,.83,.8,.07),
-    semantic:rect(.34,.4,.58,.39),decoration:rect(.32,.38,.62,.42),
+    semantic:rect(.34,.4,.58,.39),decoration:rect(.34,.38,.58,.42),
     alignment:"right",movementAxis:"y",
   },
   "paper-cutout":{
@@ -41,17 +41,17 @@ const presets:Record<VisualScene["style"],Omit<SceneCompositionPlan,"canvas"|"sa
   },
   "cinematic-metaphor":{
     kind:"cinematic-negative-space",title:rect(.08,.2,.55,.26),subtitle:rect(.08,.82,.72,.08),
-    semantic:rect(.08,.51,.48,.29),decoration:rect(.55,.43,.38,.4),
+    semantic:rect(.08,.51,.48,.29),decoration:rect(.55,.515,.38,.275),
     alignment:"right",movementAxis:"radial",
   },
   "flat-illustration":{
     kind:"illustration-stage",title:rect(.08,.17,.84,.2),subtitle:rect(.1,.83,.8,.07),
-    semantic:rect(.39,.45,.53,.34),decoration:rect(.36,.42,.58,.38),
+    semantic:rect(.39,.45,.53,.34),decoration:rect(.38,.42,.54,.38),
     alignment:"right",movementAxis:"x",
   },
   "geometric-motion":{
     kind:"geometric-grid",title:rect(.1,.2,.8,.23),subtitle:rect(.1,.83,.8,.07),
-    semantic:rect(.43,.48,.48,.31),decoration:rect(.4,.44,.54,.36),
+    semantic:rect(.43,.48,.48,.31),decoration:rect(.42,.48,.50,.31),
     alignment:"right",movementAxis:"radial",
   },
 };
@@ -71,16 +71,20 @@ export function rectsOverlap(a:NormalizedRect,b:NormalizedRect,gap=0):boolean {
 
 export function validateSceneComposition(plan:SceneCompositionPlan):string[] {
   const errors:string[]=[];
+  // Allow insignificant IEEE-754 rounding differences at exact safe-area edges.
+  const epsilon=1e-9;
   const zones:[string,NormalizedRect][]=[
-    ["title",plan.title],["subtitle",plan.subtitle],["semantic",plan.semantic],
+    ["title",plan.title],["subtitle",plan.subtitle],["semantic",plan.semantic],["decoration",plan.decoration],
   ];
   for(const [name,r] of zones){
     if(r.x<0||r.y<0||r.width<=0||r.height<=0||r.x+r.width>1||r.y+r.height>1)
       errors.push(`${name} lies outside the normalized canvas`);
-    if(r.x<plan.safe.x||r.y<plan.safe.y||r.x+r.width>plan.safe.x+plan.safe.width||r.y+r.height>plan.safe.y+plan.safe.height)
+    if(r.x<plan.safe.x-epsilon||r.y<plan.safe.y-epsilon||r.x+r.width>plan.safe.x+plan.safe.width+epsilon||r.y+r.height>plan.safe.y+plan.safe.height+epsilon)
       errors.push(`${name} crosses the safe area`);
   }
   if(rectsOverlap(plan.title,plan.subtitle,.015)) errors.push("title overlaps subtitle");
   if(rectsOverlap(plan.title,plan.semantic,.015)) errors.push("title overlaps semantic visual zone");
+  if(rectsOverlap(plan.title,plan.decoration,.015)) errors.push("title overlaps decoration zone");
+  if(rectsOverlap(plan.subtitle,plan.decoration,.015)) errors.push("subtitle overlaps decoration zone");
   return errors;
 }
