@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-01  
 Baseline branch: `main`  
-Baseline commit: `8e88a1326cb082fb6c8d31bc10a401823b9817fd` (PR #36)
+Baseline commit: `7498baff068507c36129563be3e417498a8b51fd` (PR #37)
 
 ## Product boundary
 
@@ -33,7 +33,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 
 | Order | Workstream | Deliverable | Status | Evidence / remaining acceptance |
 |---:|---|---|---|---|
-| 1 | Governance | Keep roadmap, integration plan and PR evidence synchronized | PARTIAL | This reconciliation records the post-PR #34 baseline; update after each major merge. |
+| 1 | Governance | Keep roadmap, integration plan and PR evidence synchronized | PARTIAL | PR #37 synchronized documentation after PR #36; this PR updates the baseline and records technical QA hardening. |
 | 2 | Scenario engine | Brief → scenario generation, schema validation and topic/key-point checks | DONE (engine/CI) | Scenario writer and validators are present; production use still depends on configured LLM secrets/variables. |
 | 3 | Visual direction | Scenario beats → scene-level visual direction and semantic anchors | DONE (engine/CI) | Visual Director and semantic motif validators run in CI. This does not certify visual quality. |
 | 4 | Renderer | DynamicScenario → Remotion MP4 and GitHub artifact | PARTIAL | Generic workflow and full 45-second fixture render exist. A fresh-topic production run and human visual acceptance are still missing. |
@@ -43,7 +43,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 | 8 | Persian typography | Licensed font, shared RTL configuration, text hierarchy and layout validation | PARTIAL | Vazirmatn Variable and shared typography configuration are present; migrate remaining components, verify shaping/line breaks/safe bounds in actual renders, and complete visual acceptance. |
 | 9 | Narration timing | Rhythm timeline and external word-timestamp ingestion | PARTIAL | Timing model and timestamp ingestion exist; no automatic forced-alignment engine or audio-driven timing proof. |
 | 10 | Audio | Optional Persian voice, SFX, mixing and muxing in generic production workflow | PARTIAL | Separate explicitly approved ElevenLabs demo workflow and SFX helper scripts exist. Generic `create-video.yml` is silent and has no voice/SFX/mixer stage. No paid call without per-run approval. |
-| 11 | Technical QA | Validate dimensions, frame rate, duration, integrity, codec, container and audio mode | PARTIAL | New production MP4 QA gate and JSON report are wired after render; regression tests cover valid/invalid dimensions and audio modes. Live production artifact verification remains outstanding. |
+| 11 | Technical QA | Validate dimensions, frame rate, duration, integrity, codec, container and audio mode | PARTIAL | Production QA gate checks MP4 brands (rejecting QuickTime), H.264, 1080×1920, 30 fps, duration, audio mode and full video decoding; final MP4 upload is success-gated and failure diagnostics exclude the MP4. Regression tests and live production artifact verification remain outstanding. |
 | 12 | Visual QA | Contact sheets/video inspection and documented human approval | TODO | No full fresh-topic production MP4 has been visually accepted. |
 | 13 | Production isolation | Unique run/attempt workspace and topic-contamination validation | DONE (implementation/CI) | Generic production workflow uses `out/runs/<run-id>-<attempt>`; brief/scenario guards run before render. |
 | 14 | Cleanup | Preserve deliverable/receipt while wiping temporary run context on success and failure | PARTIAL | Cleanup utility and regression tests exist; generic production workflow calls it with `if: always()`. Real runner-level success/failure cleanup evidence remains outstanding. |
@@ -55,10 +55,10 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 
 ## Verified repository baseline after PR #36
 
-- Main is based on merge commit `8e88a1326cb082fb6c8d31bc10a401823b9817fd` (PR #36).
+- Main is based on merge commit `7498baff068507c36129563be3e417498a8b51fd` (PR #37).
 - Active workflows at this baseline: `create-video.yml`, `generate-scenario.yml`, `render-mindora-exam-night.yml`, and `scenario-engine-check.yml`. The Mindora exam-night workflow is a separate, explicitly approved voice/demo workflow; it is not the generic production path.
-- Generic `create-video.yml` accepts a topic, audience, duration, key points and tone; makes one scenario-generation request; aligns the title without another model call; validates the run; renders `DynamicScenario` silently; uploads the MP4 plus a minimal manifest; and invokes run cleanup in an `always()` step.
-- The generic production workflow therefore has a connected brief-to-render/artifact path, but it is not yet a visually accepted end-to-end product. It requires configured LLM credentials and has no Telegram, generic audio mixer or integrated production QA report.
+- Generic `create-video.yml` accepts a topic, audience, duration, key points and tone; makes one scenario-generation request; aligns the title without another model call; validates the run; renders `DynamicScenario` silently; uploads the MP4, technical QA report and minimal manifest only after successful QA; on failure it uploads diagnostics without the MP4; and invokes run cleanup in an `always()` step.
+- The generic production workflow therefore has a connected brief-to-render/artifact path, but it is not yet a visually accepted end-to-end product. It requires configured LLM credentials and has no Telegram or generic audio mixer. PR #38 adds the production technical QA report and success-gated artifact publication; production-run evidence remains outstanding.
 - PR #32 added a full 45-second `DynamicScenario` fixture acceptance render to CI. This is render/CI evidence, not visual approval of a newly generated topic.
 - PR #33 added semantic radar motif behavior and related validation. Semantic motifs are graphic devices, not a story-animation subsystem.
 - PR #34 removed story/character source modules, story workflows and registrations from the active product.
@@ -108,7 +108,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 
 ## Change log
 
-- 2026-12-01 — PR in progress: added a post-render MP4 technical QA gate for H.264, MP4 container, 1080×1920, 30 fps, requested duration tolerance, file integrity and silent/audio mode; CI regression fixtures cover pass and failure cases. Production-run QA evidence is still pending.
+- 2026-12-01 — PR #38 in progress: hardening technical QA with explicit MP4 brand validation (QuickTime rejection), full FFmpeg video decoding, regression tests for decode/container failures, and success-gated final MP4 publication. Production-run QA evidence is still pending.
 
 - 2026-11-30 — PR #31: production cleanup was scoped to the current run workspace.
 - 2026-11-30 — PR #32: full 45-second DynamicScenario fixture acceptance render and artifact upload added to CI.
