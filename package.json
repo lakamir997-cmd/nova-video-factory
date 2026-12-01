@@ -13,6 +13,7 @@
     "validate:graphic-motion": "tsx scripts/validate-graphic-motion.ts",
     "render:visual-director:smoke": "remotion render src/index.ts VisualDirectorExamNight /tmp/nova-visual-director-smoke.mp4 --frames=0-149",
     "render:dynamic-scenario:smoke": "remotion render src/index.ts DynamicScenario /tmp/nova-dynamic-scenario-smoke.mp4 --frames=0-149",
+    "render:graphic-motion:showcase": "remotion render src/index.ts GraphicMotionShowcase /tmp/nova-graphic-motion-showcase.mp4",
     "validate:narration-timeline": "tsx scripts/validate-narration-timeline.ts",
     "render:dynamic-scenario:acceptance": "remotion render src/index.ts DynamicScenario /tmp/nova-dynamic-scenario-acceptance.mp4"
   },
