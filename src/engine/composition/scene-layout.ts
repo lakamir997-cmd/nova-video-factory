@@ -116,7 +116,7 @@ export function deriveSceneComposition(scene:VisualScene):SceneCompositionPlan {
   const semantic=rect(preset.semantic.x,semanticY,preset.semantic.width,semanticHeight);
 
   const rationale=`style=${scene.style}; role=${scene.role}; titleLines=${titleLineCount}; subtitleLines=${subtitleLineCount}; density=${contentDensity}; adaptive ${preset.kind} layout`;
-  return {...preset,kind:designProfile.composition,movementAxis:designProfile.movementAxis,hierarchy:designProfile.hierarchy,depth:designProfile.depth,alignment:designProfile.hierarchy==="diagram-led"?"center":preset.alignment,canvas:{width:1080,height:1920},safe,title,subtitle,semantic,decoration,contentDensity,titleLineCount,subtitleLineCount,rationale};
+  return {...preset,kind:designProfile.composition,movementAxis:designProfile.movementAxis,hierarchy:designProfile.hierarchy,depth:designProfile.depth,alignment:designProfile.hierarchy==="diagram-led" || designProfile.hierarchy==="layer-led"?"center":preset.alignment,canvas:{width:1080,height:1920},safe,title,subtitle,semantic,decoration,contentDensity,titleLineCount,subtitleLineCount,rationale};
 }
 
 export function rectsOverlap(a:NormalizedRect,b:NormalizedRect,gap=0):boolean {
