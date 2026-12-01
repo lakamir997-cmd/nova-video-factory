@@ -1,0 +1,46 @@
+import type {VisualStyle} from "../scenario/types";
+
+export type DesignPalette = "midnight" | "plum" | "earth";
+export type GraphicMotif = "kinetic-type" | "organic-shapes" | "interface-panels" | "isometric-planes" | "paper-layers" | "depth-rings" | "geometric-forms";
+export type CompositionFamily = "kinetic-asymmetric" | "illustration-stage" | "ui-stack" | "isometric-stage" | "paper-layers" | "cinematic-negative-space" | "geometric-grid";
+
+export interface VisualDesignProfile {
+  style: VisualStyle;
+  palette: DesignPalette;
+  motif: GraphicMotif;
+  composition: CompositionFamily;
+  hierarchy: "type-led" | "object-led" | "diagram-led" | "layer-led";
+  depth: "flat" | "layered" | "spatial";
+  movementAxis: "x" | "y" | "radial";
+}
+
+const profiles: Record<VisualStyle, VisualDesignProfile> = {
+  "kinetic-type": {style:"kinetic-type",palette:"midnight",motif:"kinetic-type",composition:"kinetic-asymmetric",hierarchy:"type-led",depth:"flat",movementAxis:"x"},
+  "flat-illustration": {style:"flat-illustration",palette:"earth",motif:"organic-shapes",composition:"illustration-stage",hierarchy:"object-led",depth:"layered",movementAxis:"x"},
+  "ui-motion": {style:"ui-motion",palette:"midnight",motif:"interface-panels",composition:"ui-stack",hierarchy:"type-led",depth:"layered",movementAxis:"y"},
+  "isometric-infographic": {style:"isometric-infographic",palette:"plum",motif:"isometric-planes",composition:"isometric-stage",hierarchy:"diagram-led",depth:"spatial",movementAxis:"y"},
+  "paper-cutout": {style:"paper-cutout",palette:"earth",motif:"paper-layers",composition:"paper-layers",hierarchy:"layer-led",depth:"layered",movementAxis:"y"},
+  "cinematic-metaphor": {style:"cinematic-metaphor",palette:"plum",motif:"depth-rings",composition:"cinematic-negative-space",hierarchy:"object-led",depth:"spatial",movementAxis:"radial"},
+  "geometric-motion": {style:"geometric-motion",palette:"midnight",motif:"geometric-forms",composition:"geometric-grid",hierarchy:"object-led",depth:"flat",movementAxis:"radial"},
+};
+
+export function getVisualDesignProfile(style: VisualStyle): VisualDesignProfile {
+  return profiles[style];
+}
+
+export function getDesignPaletteKey(style: VisualStyle): DesignPalette {
+  return getVisualDesignProfile(style).palette;
+}
+
+export function validateVisualDesignProfiles(): string[] {
+  const errors: string[] = [];
+  const supported: VisualStyle[] = ["kinetic-type","flat-illustration","ui-motion","isometric-infographic","paper-cutout","cinematic-metaphor","geometric-motion"];
+  for (const style of supported) {
+    const profile = profiles[style];
+    if (!profile || profile.style !== style) errors.push(`Missing or mismatched design profile: ${style}`);
+    if (!profile?.motif || !profile.composition || !profile.hierarchy || !profile.depth || !profile.movementAxis) {
+      errors.push(`Incomplete visual design profile: ${style}`);
+    }
+  }
+  return errors;
+}
