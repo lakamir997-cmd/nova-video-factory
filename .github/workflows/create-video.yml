@@ -141,7 +141,8 @@ jobs:
           path: |
             ${{ env.RUN_DIR }}/output/nova-video.mp4
             ${{ env.RUN_DIR }}/output/run-manifest.json
-            ${{ env.RUN_DIR }}/output/technical-qa.json\n            ${{ env.RUN_DIR }}/output/contact-sheet.png
+            ${{ env.RUN_DIR }}/output/technical-qa.json
+            ${{ env.RUN_DIR }}/output/contact-sheet.png
           if-no-files-found: error
           retention-days: 14
       - name: Upload failure diagnostics (never publish rejected MP4)
