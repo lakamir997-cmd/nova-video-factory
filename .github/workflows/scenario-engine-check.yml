@@ -111,31 +111,88 @@ jobs:
           test ! -e "$SUCCESS_DIR/input"
           test ! -e "$SUCCESS_DIR/output"
           test "$(cat "$SUCCESS_DIR/permanent.keep")" = "preserve"
-      - name: Prepare failing runner workspace
+      - name: Remove success proof fixture
+        if: always()
+        run: rm -rf "${SUCCESS_DIR:-}"
+
+  runner-cleanup-failure-simulation:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare failing runner workspace and proof directory
         run: |
           FAILED_DIR="${RUNNER_TEMP}/nova-cleanup-failure-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          mkdir -p "$FAILED_DIR/input" "$FAILED_DIR/output"
+          PROOF_DIR="${RUNNER_TEMP}/nova-cleanup-proof-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$FAILED_DIR/input" "$FAILED_DIR/output" "$PROOF_DIR"
           printf 'temporary' > "$FAILED_DIR/input/brief.json"
           printf 'partial render' > "$FAILED_DIR/output/partial.mp4"
           printf 'preserve' > "$FAILED_DIR/permanent.keep"
           echo "FAILED_DIR=$FAILED_DIR" >> "$GITHUB_ENV"
-      - name: Simulate a renderer failure
+          echo "PROOF_DIR=$PROOF_DIR" >> "$GITHUB_ENV"
+      - name: Simulate a real renderer step failure
         id: simulated_failure
-        continue-on-error: true
         run: exit 23
       - name: Clean failed runner workspace with always()
+        id: cleanup_failed_workspace
         if: always()
         run: node scripts/cleanup-run.mjs production "$FAILED_DIR"
       - name: Verify cleanup after failed runner step
+        id: verify_failure_cleanup
         if: always()
-        env:
-          FAILURE_OUTCOME: ${{ steps.simulated_failure.outcome }}
         run: |
-          test "$FAILURE_OUTCOME" = "failure"
           test ! -e "$FAILED_DIR/input"
           test ! -e "$FAILED_DIR/output"
           test "$(cat "$FAILED_DIR/permanent.keep")" = "preserve"
-      - name: Remove runner cleanup proof fixtures
+      - name: Record failure-cleanup proof outcomes
         if: always()
+        env:
+          SIMULATED_FAILURE_OUTCOME: ${{ steps.simulated_failure.outcome }}
+          CLEANUP_OUTCOME: ${{ steps.cleanup_failed_workspace.outcome }}
+          VERIFY_OUTCOME: ${{ steps.verify_failure_cleanup.outcome }}
         run: |
-          rm -rf "${SUCCESS_DIR:-}" "${FAILED_DIR:-}"
+          node --input-type=module <<'NODE'
+          import {writeFileSync} from 'node:fs';
+          writeFileSync(process.env.PROOF_DIR + '/proof.json', JSON.stringify({
+            simulatedFailureOutcome: process.env.SIMULATED_FAILURE_OUTCOME,
+            cleanupOutcome: process.env.CLEANUP_OUTCOME,
+            verifyOutcome: process.env.VERIFY_OUTCOME
+          }, null, 2));
+          NODE
+      - name: Upload failure-cleanup proof receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-runner-cleanup-proof
+          path: ${{ runner.temp }}/nova-cleanup-proof-${{ github.run_id }}-${{ github.run_attempt }}/proof.json
+          if-no-files-found: error
+      - name: Remove failure proof fixture
+        if: always()
+        run: rm -rf "${FAILED_DIR:-}" "${PROOF_DIR:-}"
+
+  runner-cleanup-failure-verifier:
+    runs-on: ubuntu-latest
+    needs: runner-cleanup-failure-simulation
+    if: always()
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download failure-cleanup proof receipt
+        uses: actions/download-artifact@v4
+        with:
+          name: nova-runner-cleanup-proof
+          path: cleanup-proof
+      - name: Assert the actual failed-step cleanup ran
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          const proof = JSON.parse(readFileSync('cleanup-proof/proof.json', 'utf8'));
+          if (proof.simulatedFailureOutcome !== 'failure') throw new Error('The renderer step did not fail as intended.');
+          if (proof.cleanupOutcome !== 'success') throw new Error('The always() cleanup step did not succeed after the failed renderer step.');
+          if (proof.verifyOutcome !== 'success') throw new Error('Failed-run workspace cleanup verification did not pass.');
+          console.log('GitHub runner failure cleanup proof passed:', proof);
+          NODE
