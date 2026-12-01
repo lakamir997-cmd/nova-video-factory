@@ -80,7 +80,8 @@ export function deriveSceneComposition(scene:VisualScene):SceneCompositionPlan {
   const titleY=preset.title.y+roleOffset-(longTitle?.018:0);
   const titleHeight=preset.title.height+(longTitle?.035:0);
   const semanticShift=longTitle?.035:0;
-  const semantic=rect(preset.semantic.x,preset.semantic.y+semanticShift,preset.semantic.width,Math.max(.22,preset.semantic.height-semanticShift));
+  const subtitleShift=subtitleLineCount>=2?.035:0;
+  const semantic=rect(preset.semantic.x,preset.semantic.y+semanticShift,preset.semantic.width,Math.max(.2,preset.semantic.height-semanticShift-subtitleShift));
   const subtitle=subtitleLineCount>=2
     ? rect(preset.subtitle.x,Math.min(.82,preset.subtitle.y-.035),preset.subtitle.width,Math.min(.11,preset.subtitle.height+.035))
     : preset.subtitle;
@@ -114,5 +115,6 @@ export function validateSceneComposition(plan:SceneCompositionPlan):string[] {
   if(rectsOverlap(plan.title,plan.semantic,.015)) errors.push("title overlaps semantic visual zone");
   if(rectsOverlap(plan.title,plan.decoration,.015)) errors.push("title overlaps decoration zone");
   if(rectsOverlap(plan.subtitle,plan.decoration,.015)) errors.push("subtitle overlaps decoration zone");
+  if(rectsOverlap(plan.subtitle,plan.semantic,.015)) errors.push("subtitle overlaps semantic visual zone");
   return errors;
 }
