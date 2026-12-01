@@ -33,7 +33,7 @@ try {
   const bytes = await readFile(output);
   assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
   const args = await readFile(log, "utf8");
-  assert.match(args, /fps=6\\/45/);
+  assert.ok(args.includes("fps=6/45"));
   assert.match(args, /tile=3x2/);
 
   await writeFile(ffmpeg, makeFfmpeg(true));
