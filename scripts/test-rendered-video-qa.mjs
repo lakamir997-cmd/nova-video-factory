@@ -27,7 +27,7 @@ const run = async (fixture, expectedStatus = 0, mode = "silent", audioMaxVolumeD
   const ffmpegStub = `#!/bin/sh
 for arg in "$@"; do
   if [ "$arg" = "-af" ]; then
-    echo "[Parsed_volumedetect_0] max_volume: ${FFMPEG_AUDIO_MAX_VOLUME:--91.0} dB" >&2
+    echo "[Parsed_volumedetect_0] max_volume: ${audioMaxVolumeDb} dB" >&2
     exit 0
   fi
 done
@@ -37,7 +37,7 @@ ${decodeShouldFail ? "echo 'corrupt frame' >&2; exit 1" : "exit 0"}
   await chmod(ffmpegPath, 0o755);
   const reportPath = path.join(root, "report.json");
   const result = spawnSync(process.execPath, [script, videoPath, "45", reportPath, mode], {
-    encoding: "utf8", env: {...process.env, FFPROBE_BIN: ffprobePath, FFMPEG_BIN: ffmpegPath, FFMPEG_AUDIO_MAX_VOLUME: audioMaxVolumeDb}
+    encoding: "utf8", env: {...process.env, FFPROBE_BIN: ffprobePath, FFMPEG_BIN: ffmpegPath}
   });
   assert.equal(result.status, expectedStatus, result.stderr || result.stdout);
   return JSON.parse(await readFile(reportPath, "utf8"));
