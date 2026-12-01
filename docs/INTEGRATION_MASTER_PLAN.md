@@ -1,7 +1,7 @@
 # NOVA Video Factory — Master Integration & Connection Plan
 
 Last reviewed: 2026-12-01  
-Baseline commit: `8fb3975ee6159eb9a61b8798aca4e1da2eef683f` (PR #48)
+Baseline commit: `66521ab2cafd36a8f56b8e7acb5bfe7dd097b8c8` (PR #50)
 
 ## Product scope
 
@@ -37,12 +37,12 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 | 8 | Persian typography | PARTIAL | PR #46 migrates Visual Director, ExamNight and Graphic Motion showcase episodes to shared `PERSIAN_FONT_FAMILY`; static validation rejects legacy hardcoded family declarations. | Verify mixed Persian/Latin shaping, measured line wrapping, safe bounds and animated readability across fresh-topic renders. |
 | 9 | Optional voice provider | PARTIAL / isolated workflow | A separate Mindora exam-night workflow has an explicit boolean approval gate for ElevenLabs. | Do not treat it as generic production integration. Add a provider interface and real approved integration only after user approval; silent mode must remain default. |
 | 10 | SFX and audio mixer | NOT CONNECTED to generic workflow | SFX helper script exists; generic render has no SFX or mixer stage. | Connect local/reusable sound assets, voice, gain/ducking, duration alignment and muxing behind explicit audio settings. |
-| 11 | Technical QA | PARTIAL / production gate wired | Generic `create-video.yml` runs `validate-rendered-video.mjs` immediately after rendering. QA checks MP4 brands (rejecting QuickTime), H.264, dimensions, fps, duration, audio mode and full video decode. PR #40 exact-head fixture outputs all passed full decode; AAC tracks were silent at -91 dB. | CI regression tests pass; live fresh-topic production artifact verification remains required. |
-| 12 | Visual QA | NOT STARTED | CI uploads fixture videos as artifacts. | Generate contact sheets, inspect representative frames and complete videos, record human approval. Artifact existence alone is not acceptance. |
+| 11 | Technical QA | PARTIAL / production gate wired | Generic `create-video.yml` validates MP4 brands, H.264, dimensions, fps, duration, audio mode and full video decode. PR #42 measures encoded silence (≤ -60 dBFS); PR #44 installs FFmpeg/ffprobe explicitly in CI and production. | CI regression tests pass; live fresh-topic production artifact verification remains required. |
+| 12 | Visual QA | PARTIAL | PR #44 generates contact sheets for CI acceptance and generic production artifacts; PR #48 fixed an overlap exposed by fixture contact-sheet review. | Inspect fresh-topic production videos and record human approval. Artifact existence or fixture review alone is not production acceptance. |
 | 13 | Artifact storage | CONNECTED | Generic workflow uploads final MP4 and a minimal operational manifest as a GitHub Actions artifact. | Retention and download UX can be improved; ensure temporary prompt/scenario data is not uploaded. |
 | 14 | Telegram delivery | NOT CONNECTED | No Telegram delivery step exists in the active generic workflow. | Deliver only after QA, keep bot token in secrets and return delivery status. |
 | 15 | Run isolation | DONE (implementation/CI) | Generic workflow creates `out/runs/<run-id>-<attempt>`; production validator checks brief/scenario consistency. | Verify isolation in two consecutive real production runs with different topics. |
-| 16 | Run cleanup | PARTIAL | Cleanup utility is called in generic workflow under `if: always()`; scenario and approved-audio workflows also invoke cleanup profiles. | Prove runner-level cleanup after actual render success and failure while retaining only intended final artifact/receipt. |
+| 16 | Run cleanup | PARTIAL | PR #50 adds runner-level success cleanup proof in PR CI and a manual failure-proof workflow that runs a real failing step, `if: always()` cleanup and a dependent receipt verifier bound to run ID/attempt. | Dispatch the manual failure-proof workflow once and inspect its proof artifact; retain only intended final artifact/receipt. |
 | 17 | Orchestration and retry | PARTIAL / manual | GitHub Actions workflow dispatch is the current entry point. | Add clear run status, cancellation, idempotency, concurrency and safe retry semantics. |
 | 18 | Dependency installation | DONE (lockfile + workflow migration/CI) | `package-lock.json` v3 is on main; all four active workflows use `npm ci`; clean install and exact-head scenario CI passed. | Keep the lockfile synchronized whenever dependencies change; production dispatch validation remains tracked under end-to-end acceptance. |
 
