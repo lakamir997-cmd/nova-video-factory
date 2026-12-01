@@ -14,6 +14,8 @@ export interface SceneCompositionPlan {
   decoration: NormalizedRect;
   alignment: "right" | "center";
   movementAxis: "x" | "y" | "radial";
+  hierarchy: "type-led" | "object-led" | "diagram-led" | "layer-led";
+  depth: "flat" | "layered" | "spatial";
   contentDensity: "low" | "medium" | "high";
   titleLineCount: number;
   subtitleLineCount: number;
@@ -114,7 +116,7 @@ export function deriveSceneComposition(scene:VisualScene):SceneCompositionPlan {
   const semantic=rect(preset.semantic.x,semanticY,preset.semantic.width,semanticHeight);
 
   const rationale=`style=${scene.style}; role=${scene.role}; titleLines=${titleLineCount}; subtitleLines=${subtitleLineCount}; density=${contentDensity}; adaptive ${preset.kind} layout`;
-  return {...preset,kind:designProfile.composition,movementAxis:designProfile.movementAxis,canvas:{width:1080,height:1920},safe,title,subtitle,semantic,decoration,contentDensity,titleLineCount,subtitleLineCount,rationale};
+  return {...preset,kind:designProfile.composition,movementAxis:designProfile.movementAxis,hierarchy:designProfile.hierarchy,depth:designProfile.depth,alignment:designProfile.hierarchy==="diagram-led"?"center":preset.alignment,canvas:{width:1080,height:1920},safe,title,subtitle,semantic,decoration,contentDensity,titleLineCount,subtitleLineCount,rationale};
 }
 
 export function rectsOverlap(a:NormalizedRect,b:NormalizedRect,gap=0):boolean {
