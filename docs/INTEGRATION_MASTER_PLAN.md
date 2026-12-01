@@ -1,7 +1,7 @@
 # NOVA Video Factory — Master Integration & Connection Plan
 
 Last reviewed: 2026-12-01  
-Baseline commit: `a0be179b899dc6284ac5106f7c8c076c1a90b04f` (PR #44)
+Baseline commit: `605ffaeb64c97540d7187f20e69096c664436860` (PR #46)
 
 ## Product scope
 
@@ -34,7 +34,7 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 | 5 | Director → Composition Planner | PARTIAL / internal | PR #40 adds decoration safe-area containment, title/subtitle/semantic/decoration collision checks, `1e-9` boundary tolerance and 42 style/role matrix coverage with exact-edge and overflow tests. | Expand adaptive layouts and dynamic object placement; inspect varied renders beyond fixture acceptance. |
 | 6 | Composition → Remotion | PARTIAL / connected | Generic workflow renders `DynamicScenario`; PR #36 also registers and renders reusable graphic primitives in a showcase composition. | Improve layout quality, transitions, object choreography and scene variety; showcase currently fails visual acceptance. |
 | 7 | Asset/font resolver | PARTIAL | Vazirmatn Variable is bundled and shared typography configuration exists. | Complete a formal asset manifest, font usage migration and deterministic missing-asset fallback. |
-| 8 | Persian typography | PARTIAL | RTL configuration, shared tokens, line-aware behavior and typography validation exist. | Verify shaping, mixed-script text, hierarchy, line wrapping, safe bounds and animated readability in actual video. |
+| 8 | Persian typography | PARTIAL | PR #46 migrates Visual Director, ExamNight and Graphic Motion showcase episodes to shared `PERSIAN_FONT_FAMILY`; static validation rejects legacy hardcoded family declarations. | Verify mixed Persian/Latin shaping, measured line wrapping, safe bounds and animated readability across fresh-topic renders. |
 | 9 | Optional voice provider | PARTIAL / isolated workflow | A separate Mindora exam-night workflow has an explicit boolean approval gate for ElevenLabs. | Do not treat it as generic production integration. Add a provider interface and real approved integration only after user approval; silent mode must remain default. |
 | 10 | SFX and audio mixer | NOT CONNECTED to generic workflow | SFX helper script exists; generic render has no SFX or mixer stage. | Connect local/reusable sound assets, voice, gain/ducking, duration alignment and muxing behind explicit audio settings. |
 | 11 | Technical QA | PARTIAL / production gate wired | Generic `create-video.yml` runs `validate-rendered-video.mjs` immediately after rendering. QA checks MP4 brands (rejecting QuickTime), H.264, dimensions, fps, duration, audio mode and full video decode. PR #40 exact-head fixture outputs all passed full decode; AAC tracks were silent at -91 dB. | CI regression tests pass; live fresh-topic production artifact verification remains required. |
