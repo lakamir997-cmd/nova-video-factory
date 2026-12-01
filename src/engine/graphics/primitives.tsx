@@ -28,7 +28,7 @@ export const OrbitRings: React.FC<BaseProps & {size:number;strokeWidth?:number;o
   const frame=useCurrentFrame();
   const {fps}=useVideoConfig();
   const enter=sampleEntrance(entrance,frame,fps,delayFrames);
-  return <svg aria-hidden="true" viewBox="0 0 300 300" style={{position:"absolute",width:size,height:size,opacity:opacity*enter.opacity,transform:`scale(${enter.scale}) rotate(${frame*.18}deg)`}}>
+  return <svg aria-hidden="true" viewBox="0 0 300 300" style={{position:"absolute",width:size,height:size,opacity:opacity*enter.opacity,transform:`translate3d(${enter.translateX}px,${enter.translateY}px,0) scale(${enter.scale}) rotate(${enter.rotate+frame*.18}deg)`}}>
     {[48,88,128].map((r,i)=><circle key={r} cx="150" cy="150" r={r} fill="none" stroke={color} strokeWidth={strokeWidth} strokeOpacity={1-i*.2}/>)}
     <path d="M150 150L150 22A128 128 0 0 1 240 60Z" fill={color} fillOpacity=".16"/>
     <circle cx="150" cy="150" r="8" fill={color}/>
@@ -41,7 +41,7 @@ export const NodePath: React.FC<BaseProps & {points:Point[];width?:number;height
   const {fps}=useVideoConfig();
   const enter=sampleEntrance(entrance,frame,fps,delayFrames);
   const path=points.map((p,i)=>`${i===0?"M":"L"} ${p.x} ${p.y}`).join(" ");
-  return <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} style={{width:"100%",height:"100%",overflow:"visible",opacity:enter.opacity,transform:`translateY(${enter.translateY}px) scale(${enter.scale})`}}>
+  return <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} style={{width:"100%",height:"100%",overflow:"visible",opacity:enter.opacity,transform:`translate3d(${enter.translateX}px,${enter.translateY}px,0) rotate(${enter.rotate}deg) scale(${enter.scale})`}}>
     <path d={path} fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="12 14"/>
     {points.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="13" fill={color} stroke="#071522" strokeWidth="4"/>)}
   </svg>;
@@ -54,7 +54,7 @@ export const StackedBars: React.FC<BaseProps & {values:number[];width?:number;he
   const enter=sampleEntrance(entrance,frame,fps,delayFrames);
   const gap=12,barHeight=(height-gap*(values.length-1))/Math.max(1,values.length);
   return <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} style={{width:"100%",height:"100%",overflow:"visible",opacity:enter.opacity}}>
-    {values.map((value,i)=>{const w=Math.max(0,Math.min(1,value))*width;const p=sampleProgress(frame-i*5,Math.round(fps*.7));return <g key={i} transform={`translate(0 ${i*(barHeight+gap)})`}><rect width={width} height={barHeight} rx="10" fill={color} fillOpacity=".12"/><rect width={w*p} height={barHeight} rx="10" fill={color} fillOpacity={.5+i*.15}/></g>;})}
+    {values.map((value,i)=>{const w=Math.max(0,Math.min(1,value))*width;const p=sampleProgress(frame-delayFrames-i*5,Math.round(fps*.7));return <g key={i} transform={`translate(0 ${i*(barHeight+gap)})`}><rect width={width} height={barHeight} rx="10" fill={color} fillOpacity=".12"/><rect width={w*p} height={barHeight} rx="10" fill={color} fillOpacity={.5+i*.15}/></g>;})}
   </svg>;
 };
 
@@ -63,7 +63,7 @@ export const FocusTarget: React.FC<BaseProps & {size?:number}> =
   const frame=useCurrentFrame();
   const {fps}=useVideoConfig();
   const enter=sampleEntrance(entrance,frame,fps,delayFrames);
-  return <svg aria-hidden="true" viewBox="0 0 300 300" style={{width:size,height:size,opacity:enter.opacity,transform:`scale(${enter.scale})`}}>
+  return <svg aria-hidden="true" viewBox="0 0 300 300" style={{width:size,height:size,opacity:enter.opacity,transform:`translate3d(${enter.translateX}px,${enter.translateY}px,0) rotate(${enter.rotate}deg) scale(${enter.scale})`}}>
     <circle cx="150" cy="150" r="118" fill="none" stroke={color} strokeWidth="8" strokeDasharray="16 12"/>
     <circle cx="150" cy="150" r="72" fill="none" stroke="white" strokeWidth="6" strokeOpacity=".8"/>
     <circle cx="150" cy="150" r="24" fill={color}/>
