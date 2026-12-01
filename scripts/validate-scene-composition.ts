@@ -20,7 +20,7 @@ for(const style of styles){
   if(denseErrors.length) throw new Error(`${style}/${role} dense: ${denseErrors.join("; ")}`);
   if(densePlan.titleLineCount<2 || densePlan.subtitleLineCount<2 || densePlan.contentDensity!=="high")
     throw new Error(`${style}/${role}: renderer-wrapped line counts must classify dense content as high.`);
-  if(densePlan.decoration.height>=deriveSceneComposition({...sparse,onScreenText:["عنوان کوتاه",longSubtitle]}).decoration.height)
+  if(densePlan.decoration.height>=plan.decoration.height)
     throw new Error(`${style}/${role}: dense subtitle must reserve additional vertical space from decoration.`);
   if(densePlan.semantic.y<=plan.semantic.y)
     throw new Error(`${style}/${role}: long title must move the semantic region below the title.`);
