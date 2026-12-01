@@ -22,7 +22,7 @@ for (const componentPath of legacyComponents) {
   if (!source.includes("PERSIAN_FONT_FAMILY")) {
     throw new Error(`Component does not use the shared Persian font family: ${componentPath}`);
   }
-  if (/fontFamily\\s*:\\s*["']Vazirmatn/.test(source) || /const (?:font|fa)\\s*=\\s*["']Vazirmatn/.test(source)) {
+  if (source.includes("Vazirmatn")) {
     throw new Error(`Component still hardcodes a legacy Vazirmatn font family: ${componentPath}`);
   }
 }
