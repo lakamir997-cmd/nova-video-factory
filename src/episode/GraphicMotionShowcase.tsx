@@ -2,9 +2,12 @@ import React from "react";
 import {AbsoluteFill, useCurrentFrame} from "remotion";
 import {FloatingShape, FocusTarget, NodePath, OrbitRings, ProgressTrack, StackedBars} from "../engine/graphics/primitives";
 import {sampleProgress} from "../engine/graphics/motion";
+import {PERSIAN_FONT_FAMILY} from "../engine/typography/config";
+
+const font=PERSIAN_FONT_FAMILY;
 
 const Label: React.FC<{children:string;top:number}> = ({children,top}) => (
-  <div style={{position:"absolute",left:90,top,color:"#e8f4f2",fontSize:34,fontWeight:700,fontFamily:"Vazirmatn Variable, sans-serif"}}>{children}</div>
+  <div dir="rtl" style={{position:"absolute",left:90,top,color:"#e8f4f2",fontSize:34,fontWeight:700,fontFamily:font,textAlign:"right"}}>{children}</div>
 );
 
 export const GraphicMotionShowcase: React.FC = () => {
@@ -12,8 +15,8 @@ export const GraphicMotionShowcase: React.FC = () => {
   const progress=sampleProgress(frame,300);
   return (
     <AbsoluteFill style={{background:"#07131d",color:"#f4fbfa",fontFamily:"Vazirmatn Variable, sans-serif"}}>
-      <div style={{position:"absolute",left:90,top:70,fontSize:26,color:"#83d8ca",letterSpacing:3}}>NOVA / GRAPHIC MOTION LIBRARY</div>
-      <div style={{position:"absolute",left:90,top:125,fontSize:58,fontWeight:900}}>نمایش اجزای گرافیکی</div>
+      <div dir="rtl" style={{position:"absolute",left:90,top:70,fontSize:26,color:"#83d8ca",letterSpacing:3,textAlign:"right"}}>NOVA / GRAPHIC MOTION LIBRARY</div>
+      <div dir="rtl" style={{position:"absolute",left:90,top:125,fontSize:58,fontWeight:900,textAlign:"right"}}>نمایش اجزای گرافیکی</div>
       <Label top={260}>شکل‌های شناور</Label>
       <FloatingShape x={140} y={330} size={90} color="#75d9ca" phase={0} shape="circle" entrance="reveal"/>
       <FloatingShape x={290} y={350} size={110} color="#f0bd73" phase={2} shape="rounded-square" entrance="assemble" delayFrames={8}/>
