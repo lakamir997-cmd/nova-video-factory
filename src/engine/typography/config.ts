@@ -72,7 +72,7 @@ function splitGraphemes(value: string): string[] {
 }
 
 function withEllipsis(value: string, maxChars: number): string {
-  const trimmed = value.replace(/[،؛:,.\\s]+$/u, "");
+  const trimmed = value.replace(/[،؛:,.\s]+$/u, "");
   const units = splitGraphemes(trimmed);
   if (units.length >= maxChars) units.splice(Math.max(0, maxChars - 1));
   return units.join("") + "…";
@@ -84,7 +84,7 @@ export function wrapPersianText(input: string, maxChars: number, maxLines: numbe
   const charLimit = Math.floor(maxChars);
   if (!Number.isFinite(lineLimit) || !Number.isFinite(charLimit) || lineLimit < 1 || charLimit < 1) return [];
 
-  const normalized = input.replace(/\\s+/gu, " ").trim();
+  const normalized = input.replace(/\s+/gu, " ").trim();
   if (!normalized) return [];
   const words = normalized.split(" ");
   const lines: string[] = [];
