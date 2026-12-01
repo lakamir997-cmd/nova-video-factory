@@ -1,4 +1,5 @@
 import type {ScenarioBeat, VisualStyle} from "../scenario/types";
+import {getVisualDesignProfile} from "./design-system";
 import {PERSIAN_FONT_FAMILY} from "../typography/config";
 import type {ArtDirection, VisualDirectorDocument, VisualDirectorInput, VisualLayer, VisualScene} from "./types";
 
@@ -30,7 +31,9 @@ function makeLayers(beat: ScenarioBeat): VisualLayer[] {
 
 function artDirection(scenario: VisualDirectorInput["scenario"], environmentId: string): ArtDirection {
   const roleColors = scenario.beats.map(b => styleColor[b.visualStyles[0]]).filter(Boolean);
-  const palette = palettes[scenario.topic.length % palettes.length];
+  const leadStyle = scenario.beats[0]?.visualStyles[0] ?? "flat-illustration";
+  const paletteKey = getVisualDesignProfile(leadStyle).palette;
+  const palette = palettes[({midnight:0,plum:1,earth:2} as const)[paletteKey]];
   return {
     palette:{...palette,highlight:roleColors[0] ?? palette.highlight},
     typography:{family:PERSIAN_FONT_FAMILY,direction:"rtl",hierarchy:"expressive",maxLines:2},
@@ -54,7 +57,9 @@ function compileScene(beat: ScenarioBeat, previous?: ScenarioBeat, environmentId
     semanticAnchor:beat.visualConcept,narrationCue:beat.narration,action:beat.subjectAction,camera:beat.camera,
     transitionIn:previous ? "ورود از امتداد جهت حرکت عنصر محوری صحنه قبل؛ کات فقط اگر معنا یا مکان عوض شود." : "شروع از تصویر معنادار؛ بدون لوگوی مقدماتی.",
     transitionOut:beat.transitionOut,soundCue:beat.soundDesign,onScreenText:beat.onScreenText,
-    layers:makeLayers(beat),
+    layers:makeLayers(beat).map(layer => layer.kind === "semantic-object"
+      ? {...layer, purpose: `${getVisualDesignProfile(style).motif}: ${layer.purpose}`}
+      : layer),
   };
 }
 
