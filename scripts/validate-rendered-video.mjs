@@ -65,7 +65,7 @@ if (metadata) {
       "-hide_banner", "-i", videoPath, "-map", "0:a:0", "-af", "volumedetect", "-f", "null", "-"
     ], {encoding: "utf8", maxBuffer: 2 * 1024 * 1024});
     const audioProbeOutput = `${audioProbe.stderr || ""}\n${audioProbe.stdout || ""}`;
-    const maxVolumeMatch = audioProbeOutput.match(/max_volume:\\s*(-?(?:\\d+(?:\\.\\d+)?|inf))\\s*dB/i);
+    const maxVolumeMatch = audioProbeOutput.match(/max_volume:\s*(-?(?:\d+(?:\.\d+)?|inf))\s*dB/i);
     const maxVolumeDb = maxVolumeMatch ? Number(maxVolumeMatch[1]) : null;
     const audioLevelMeasured = !audioProbe.error && audioProbe.status === 0 &&
       (Number.isFinite(maxVolumeDb) || maxVolumeDb === Number.NEGATIVE_INFINITY);
