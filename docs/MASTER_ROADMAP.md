@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-01  
 Baseline branch: `main`  
-Baseline commit: `7498baff068507c36129563be3e417498a8b51fd` (PR #37)
+Baseline commit: `66d87dec872b5875d403bd191d88d053d2842797` (PR #38)
 
 ## Product boundary
 
@@ -47,7 +47,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 | 12 | Visual QA | Contact sheets/video inspection and documented human approval | TODO | No full fresh-topic production MP4 has been visually accepted. |
 | 13 | Production isolation | Unique run/attempt workspace and topic-contamination validation | DONE (implementation/CI) | Generic production workflow uses `out/runs/<run-id>-<attempt>`; brief/scenario guards run before render. |
 | 14 | Cleanup | Preserve deliverable/receipt while wiping temporary run context on success and failure | PARTIAL | Cleanup utility and regression tests exist; generic production workflow calls it with `if: always()`. Real runner-level success/failure cleanup evidence remains outstanding. |
-| 15 | Dependency reproducibility | Commit lockfile and use deterministic dependency installation | TODO | `package-lock.json` is absent in the baseline; workflows use `npm install`, not `npm ci`. |
+| 15 | Dependency reproducibility | Lockfile committed and workflows use deterministic installation | IN PROGRESS | `package-lock.json` is committed on PR #39; all four active workflows are being migrated to `npm ci` and exact-head CI must pass before acceptance. |
 | 16 | Orchestration | One reliable entry point, status, cancellation, idempotency and safe retries | PARTIAL | Generic video creation is manually dispatched through GitHub Actions; no complete request queue/status/retry layer. |
 | 17 | Delivery | Deliver approved final MP4 to Telegram | TODO | GitHub Actions artifact upload works; Telegram delivery is not implemented. |
 | 18 | End-to-end acceptance | Two different fresh topics, isolated runs, QA, optional audio and final delivery | TODO | No complete fresh-topic production chain has passed visual acceptance; second-run isolation and real cleanup proof are still required. |
@@ -68,7 +68,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 - Shared Persian typography configuration and the bundled Vazirmatn Variable font exist. Remaining migration and visual review are incomplete.
 - The generic production workflow is silent by default. A separate Mindora demo workflow can call ElevenLabs only when its explicit approval input is true.
 - Cleanup regression tests cover idempotency, absent paths, simulated failures, separate workspaces, permanent asset preservation and symlink rejection. A real production runner success/failure cleanup test has not yet been evidenced.
-- `package-lock.json` is absent at this baseline; active workflows install with `npm install`.
+- PR #39 adds `package-lock.json` (lockfileVersion 3); clean `npm ci --ignore-scripts` passed on GitHub Actions. Migration of all active workflows to `npm ci` is in progress.
 - GitHub Actions artifact upload is available. Telegram delivery is absent.
 - No full fresh-topic production MP4 has been visually accepted by a human reviewer.
 
@@ -96,7 +96,7 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 - Add contact sheets and a human visual-approval gate.
 
 ### Phase 5 — Production reliability and integrations
-- Add deterministic dependency installation.
+- Deterministic dependency installation is being completed in PR #39: lockfile generation and clean-install verification passed; active workflow migration and exact-head CI remain.
 - Prove production cleanup after both successful and failed real runs.
 - Add complete run status/error/retry behavior and Telegram delivery.
 - Keep audio optional, silent-safe and separately approved.
@@ -116,3 +116,5 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 - 2026-11-30 — PR #34: repository scope narrowed to motion graphics; story/character workflows, registrations and modules removed.
 - 2026-11-30 — Post-PR #34 audit: this roadmap was reconciled against the live main branch, active workflows, package scripts, Visual Director, composition planner and typography/QA workflow. Outstanding visual, production and cleanup acceptance gaps are explicitly retained.
 - 2026-12-01 — PR #36: reusable graphic-motion primitives and deterministic motion sampling added; CI render succeeds, but showcase visual quality remains unaccepted.
+
+- 2026-12-01 — PR #39 in progress: `package-lock.json` generated and committed; clean `npm ci --ignore-scripts` verified. Active workflows are being switched to `npm ci`; temporary lockfile-bootstrap workflow will be removed after migration.
