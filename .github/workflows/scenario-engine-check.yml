@@ -35,6 +35,8 @@ on:
       - "scripts/test-cleanup-run.mjs"
       - "scripts/validate-rendered-video.mjs"
       - "scripts/test-rendered-video-qa.mjs"
+      - "scripts/generate-video-contact-sheet.mjs"
+      - "scripts/test-video-contact-sheet.mjs"
       - "docs/SCENARIO_WRITER_ENGINE.md"
       - ".github/workflows/scenario-engine-check.yml"
       - ".github/workflows/generate-scenario.yml"
@@ -49,6 +51,12 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - name: Install FFmpeg and ffprobe
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg
+          ffmpeg -version
+          ffprobe -version
       - run: npm run typecheck
       - run: npm run validate:visual-director
       - run: npm run validate:visual-renderer
@@ -58,6 +66,7 @@ jobs:
       - run: node scripts/test-ensure-production-title.mjs
       - run: node scripts/test-cleanup-run.mjs
       - run: node scripts/test-rendered-video-qa.mjs
+      - run: node scripts/test-video-contact-sheet.mjs
       - run: npx tsx scripts/validate-generic-scene-renderer.ts
       - run: npx tsx scripts/validate-typography.ts
       - run: npx tsx scripts/validate-scene-composition.ts
@@ -65,6 +74,8 @@ jobs:
       - run: npm run render:dynamic-scenario:smoke
       - run: npm run render:graphic-motion:showcase
       - run: npm run render:dynamic-scenario:acceptance
+      - name: Generate acceptance-video contact sheet
+        run: npm run visual:contact-sheet -- /tmp/nova-dynamic-scenario-acceptance.mp4 /tmp/nova-dynamic-scenario-acceptance-contact-sheet.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -74,4 +85,5 @@ jobs:
             /tmp/nova-dynamic-scenario-smoke.mp4
             /tmp/nova-graphic-motion-showcase.mp4
             /tmp/nova-dynamic-scenario-acceptance.mp4
+            /tmp/nova-dynamic-scenario-acceptance-contact-sheet.png
           if-no-files-found: error

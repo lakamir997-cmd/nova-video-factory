@@ -16,7 +16,8 @@
     "render:graphic-motion:showcase": "remotion render src/index.ts GraphicMotionShowcase /tmp/nova-graphic-motion-showcase.mp4",
     "validate:narration-timeline": "tsx scripts/validate-narration-timeline.ts",
     "render:dynamic-scenario:acceptance": "remotion render src/index.ts DynamicScenario /tmp/nova-dynamic-scenario-acceptance.mp4",
-    "validate:rendered-video": "node scripts/validate-rendered-video.mjs"
+    "validate:rendered-video": "node scripts/validate-rendered-video.mjs",
+    "visual:contact-sheet": "node scripts/generate-video-contact-sheet.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.332",
