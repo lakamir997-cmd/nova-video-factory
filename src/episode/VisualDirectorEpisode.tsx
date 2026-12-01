@@ -4,6 +4,7 @@ import {createVisualDirection} from "../engine/visual-director";
 import type {VisualScene} from "../engine/visual-director";
 import {examNightScenario} from "./fixtures/examNightScenario";
 import {deriveMotionCameraPlan} from "../engine/motion-camera/director";
+import {PERSIAN_FONT_FAMILY} from "../engine/typography/config";
 
 export const EXAM_NIGHT_VISUAL_DIRECTION=createVisualDirection({
   scenario:examNightScenario,
@@ -12,7 +13,7 @@ export const EXAM_NIGHT_VISUAL_DIRECTION=createVisualDirection({
 export const EXAM_NIGHT_DURATION_FRAMES=EXAM_NIGHT_VISUAL_DIRECTION.durationSeconds*30;
 
 const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
-const font='"Vazirmatn",Tahoma,sans-serif';
+const font=PERSIAN_FONT_FAMILY;
 
 const Label:React.FC<{children:string;color:string}> = ({children,color})=>
   <div dir="rtl" style={{fontFamily:font,fontSize:24,fontWeight:800,color,letterSpacing:".2px"}}>{children}</div>;

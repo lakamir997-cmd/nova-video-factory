@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import {getSceneTypography} from "../src/engine/typography/layout";
 import {PERSIAN_FONT_FAMILY, typographyTokens, wrapPersianText} from "../src/engine/typography/config";
 
@@ -11,4 +12,18 @@ if (longTitle.length > 2 || !longTitle.at(-1)?.endsWith("…")) throw new Error(
 const preset = getSceneTypography("kinetic-type", title, "اعلان‌های غیرضروری را خاموش کن و پیش از خواب گوشی را کنار بگذار.");
 if (preset.title.fontSize <= preset.subtitle.fontSize || preset.title.lines.length > 2) throw new Error("Typography hierarchy or title line cap failed.");
 if (preset.subtitle.lines.length > 2 || preset.eyebrow.direction !== "rtl") throw new Error("Subtitle line cap or RTL direction failed.");
-console.log("Persian typography validation passed: bundled font, RTL hierarchy and bounded line wrapping.");
+const legacyComponents = [
+  "../src/episode/VisualDirectorEpisode.tsx",
+  "../src/episode/ExamNightMotion.tsx",
+  "../src/episode/GraphicMotionShowcase.tsx",
+];
+for (const componentPath of legacyComponents) {
+  const source = readFileSync(new URL(componentPath, import.meta.url), "utf8");
+  if (!source.includes("PERSIAN_FONT_FAMILY")) {
+    throw new Error(`Component does not use the shared Persian font family: ${componentPath}`);
+  }
+  if (source.includes("Vazirmatn")) {
+    throw new Error(`Component still hardcodes a legacy Vazirmatn font family: ${componentPath}`);
+  }
+}
+console.log("Persian typography validation passed: bundled font, RTL hierarchy, bounded line wrapping and shared font migration.");
