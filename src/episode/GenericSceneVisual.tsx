@@ -138,10 +138,10 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
       </div>}
 
       {layerPlan.typography && subtitle && <div dir="rtl" style={(() => { const m = sampleLayerMotion(layerPlan.typography); return {
-        position:"absolute",left:`${composition.subtitle.x * 100}%`,top:`${composition.subtitle.y * 100}%`,width:`${composition.subtitle.width * 100}%`,color:"#d8e4e8",
+        position:"absolute" as const,left:`${composition.subtitle.x * 100}%`,top:`${composition.subtitle.y * 100}%`,width:`${composition.subtitle.width * 100}%`,color:"#d8e4e8",
         fontFamily:font,fontSize:typography.subtitle.fontSize,fontWeight:typography.subtitle.fontWeight,lineHeight:typography.subtitle.lineHeight,letterSpacing:typography.subtitle.letterSpacing,textAlign:"right" as const,opacity:m.opacity * .86,transform:`translate3d(${m.translateX}px,${m.translateY}px,0) scale(${m.scale}) rotate(${m.rotate}deg)`,
         display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",
-      }}; })()}>{typography.subtitle.lines.map((line,i)=><div key={i}>{line}</div>)}</div>}
+      }; })()}>{typography.subtitle.lines.map((line,i)=><div key={i}>{line}</div>)}</div>}
 
       <div style={{position:"absolute",bottom:110,left:82,right:82,display:"flex",alignItems:"center",gap:22}}>
         <div style={{flex:1}}><ProgressTrack progress={progress} color={accent}/></div>
