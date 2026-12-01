@@ -18,7 +18,7 @@ if (mixedScript.length > 3 || mixedScript.some(line => Array.from(line).length >
   throw new Error("Mixed Persian/Latin text exceeded the configured line bounds.");
 }
 const combiningMarks = wrapPersianText("سَلام ChatGPT", 4, 3);
-if (combiningMarks.some(line => /^\\p{Mark}/u.test(line))) {
+if (combiningMarks.some(line => /^\p{Mark}/u.test(line))) {
   throw new Error("A grapheme line must not begin with a detached combining mark.");
 }
 if (wrapPersianText("متن", 0, 2).length || wrapPersianText("متن", 10, 0).length) {
