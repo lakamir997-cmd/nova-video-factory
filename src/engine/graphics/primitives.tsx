@@ -53,7 +53,7 @@ export const StackedBars: React.FC<BaseProps & {values:number[];width?:number;he
   const {fps}=useVideoConfig();
   const enter=sampleEntrance(entrance,frame,fps,delayFrames);
   const gap=12,barHeight=(height-gap*(values.length-1))/Math.max(1,values.length);
-  return <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} style={{width:"100%",height:"100%",overflow:"visible",opacity:enter.opacity}}>
+  return <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} style={{width:"100%",height:"100%",overflow:"visible",opacity:enter.opacity,transform:`translate3d(${enter.translateX}px,${enter.translateY}px,0) rotate(${enter.rotate}deg) scale(${enter.scale})`}}>
     {values.map((value,i)=>{const w=Math.max(0,Math.min(1,value))*width;const p=sampleStackedBarProgress(frame,Math.round(fps*.7),delayFrames,i,entrance);return <g key={i} transform={`translate(0 ${i*(barHeight+gap)})`}><rect width={width} height={barHeight} rx="10" fill={color} fillOpacity=".12"/><rect width={w*p} height={barHeight} rx="10" fill={color} fillOpacity={.5+i*.15}/></g>;})}
   </svg>;
 };
