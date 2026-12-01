@@ -109,11 +109,17 @@ jobs:
           NODE
       - name: Render silent video from isolated scenario
         run: npx remotion render src/index.ts DynamicScenario "$RUN_DIR/output/nova-video.mp4" --props="$RUN_DIR/output/remotion-props.json"
+      - name: Validate rendered MP4 and write technical QA report
+        run: npm run validate:rendered-video -- "$RUN_DIR/output/nova-video.mp4" "$DURATION" "$RUN_DIR/output/technical-qa.json" silent
+        env:
+          DURATION: ${{ inputs.duration }}
       - name: Write production audit manifest
         if: always()
         run: |
           node --input-type=module <<'NODE'
-          import {writeFileSync} from 'node:fs';
+          import {writeFileSync, mkdirSync} from 'node:fs';
+          if (!process.env.RUN_DIR) process.exit(0);
+          mkdirSync(process.env.RUN_DIR + '/output', {recursive: true});
           const manifest = {
             schemaVersion: 1,
             runId: process.env.GITHUB_RUN_ID,
@@ -125,16 +131,27 @@ jobs:
           };
           writeFileSync(process.env.RUN_DIR + '/output/run-manifest.json', JSON.stringify(manifest, null, 2));
           NODE
-      - name: Upload final video and operational receipt
-        if: always()
+      - name: Upload final video and QA receipt
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: nova-video-${{ github.run_number }}-attempt-${{ github.run_attempt }}
           path: |
             ${{ env.RUN_DIR }}/output/nova-video.mp4
             ${{ env.RUN_DIR }}/output/run-manifest.json
-          if-no-files-found: warn
+            ${{ env.RUN_DIR }}/output/technical-qa.json
+          if-no-files-found: error
           retention-days: 14
+      - name: Upload failure diagnostics (never publish rejected MP4)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-video-diagnostics-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ env.RUN_DIR }}/output/run-manifest.json
+            ${{ env.RUN_DIR }}/output/technical-qa.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Wipe this run temporary generation context
         if: always()
         run: |

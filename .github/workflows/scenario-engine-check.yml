@@ -32,6 +32,8 @@ on:
       - "scripts/test-ensure-production-title.mjs"
       - "scripts/cleanup-run.mjs"
       - "scripts/test-cleanup-run.mjs"
+      - "scripts/validate-rendered-video.mjs"
+      - "scripts/test-rendered-video-qa.mjs"
       - "docs/SCENARIO_WRITER_ENGINE.md"
       - ".github/workflows/scenario-engine-check.yml"
       - ".github/workflows/generate-scenario.yml"
@@ -54,6 +56,7 @@ jobs:
       - run: node scripts/test-production-run-validator.mjs
       - run: node scripts/test-ensure-production-title.mjs
       - run: node scripts/test-cleanup-run.mjs
+      - run: node scripts/test-rendered-video-qa.mjs
       - run: npx tsx scripts/validate-generic-scene-renderer.ts
       - run: npx tsx scripts/validate-typography.ts
       - run: npx tsx scripts/validate-scene-composition.ts
