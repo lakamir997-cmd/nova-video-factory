@@ -1,7 +1,7 @@
 # NOVA Video Factory — Master Integration & Connection Plan
 
 Last reviewed: 2026-12-01  
-Baseline commit: `66521ab2cafd36a8f56b8e7acb5bfe7dd097b8c8` (PR #50)
+Baseline commit: `f6f04cffbfe7db2983b193d18a7e912fdfbfb6af` (PR #54)
 
 ## Product scope
 
@@ -30,9 +30,9 @@ Every run must have a unique ID and isolated workspace. A later run must not rea
 | 1 | Manual brief intake | PARTIAL / connected | `create-video.yml` accepts topic, audience, duration, key points and tone via workflow dispatch. | Validate input bounds and provide a user-friendly request/status interface. |
 | 2 | Scenario LLM provider | PARTIAL / connected | Generic workflow calls the scenario generator once using repository secret/variables. | Verify configured provider credentials and a real fresh-topic run; preserve timeout/error handling and no hidden second call. |
 | 3 | Scenario validator | DONE (engine/CI; production path wired) | Scenario generation and production-run validators execute before render. | Keep regression coverage for malformed, irrelevant and contaminated scenarios. |
-| 4 | Scenario → Motion Graphics Director | PARTIAL / internal | Scenario beats compile into visual scenes, semantic anchors and art direction. | Improve semantic visual-grammar selection and prove it with diverse topics. |
-| 5 | Director → Composition Planner | PARTIAL / internal | PR #40 adds decoration safe-area containment, title/subtitle/semantic/decoration collision checks, `1e-9` boundary tolerance and 42 style/role matrix coverage with exact-edge and overflow tests. | Expand adaptive layouts and dynamic object placement; inspect varied renders beyond fixture acceptance. |
-| 6 | Composition → Remotion | PARTIAL / connected | Generic workflow renders `DynamicScenario`; PR #36 also registers and renders reusable graphic primitives in a showcase composition. | Improve layout quality, transitions, object choreography and scene variety; showcase currently fails visual acceptance. |
+| 4 | Scenario → Motion Graphics Director | PARTIAL / internal | Scenario beats compile into visual scenes, semantic anchors and art direction. PR #55 adds typed seven-style design profiles and connects the Director's palette selection to the lead style. | Improve content-aware semantic grammar and prove distinct visual direction across varied topics. |
+| 5 | Director → Composition Planner | PARTIAL / internal | PR #40 adds safe-area/collision validation and 42 style/role cases. PR #55 makes the shared style profile the source of composition family and movement axis. | Expand adaptive layouts and dynamic object placement; inspect varied renders beyond fixture acceptance. |
+| 6 | Composition → Remotion | PARTIAL / connected | Generic workflow renders `DynamicScenario`; PR #55 connects renderer motif selection and accent color to the shared visual design profile. | Improve layout quality, transitions, object choreography and scene variety; representative human visual acceptance remains outstanding. |
 | 7 | Asset/font resolver | PARTIAL | Vazirmatn Variable is bundled and shared typography configuration exists. | Complete a formal asset manifest, font usage migration and deterministic missing-asset fallback. |
 | 8 | Persian typography | PARTIAL | PR #46 migrates Visual Director, ExamNight and Graphic Motion showcase episodes to shared `PERSIAN_FONT_FAMILY`; static validation rejects legacy hardcoded family declarations. | Verify mixed Persian/Latin shaping, measured line wrapping, safe bounds and animated readability across fresh-topic renders. |
 | 9 | Optional voice provider | PARTIAL / isolated workflow | A separate Mindora exam-night workflow has an explicit boolean approval gate for ElevenLabs. | Do not treat it as generic production integration. Add a provider interface and real approved integration only after user approval; silent mode must remain default. |
