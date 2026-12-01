@@ -35,6 +35,11 @@ export const GenericSceneVisual: React.FC<Props> = ({scene, index, artDirection,
     const sample = sampleEntrance(kind, motionFrame, fps, delay);
     if (designProfile.movementAxis === "x" && sample.translateY !== 0) return {...sample,translateX:sample.translateY,translateY:0};
     if (designProfile.movementAxis === "y" && sample.translateX !== 0) return {...sample,translateY:sample.translateX,translateX:0};
+    if (designProfile.movementAxis === "radial" && (sample.translateX !== 0 || sample.translateY !== 0)) {
+      const distance = Math.hypot(sample.translateX, sample.translateY);
+      const angle = (1 - sample.progress) * Math.PI / 4;
+      return {...sample,translateX:Math.cos(angle)*distance,translateY:Math.sin(angle)*distance};
+    }
     return sample;
   };
   const subjectMotion = layerPlan.subject ? sampleLayerMotion(layerPlan.subject) : sampleEntrance("reveal", frame, fps);
