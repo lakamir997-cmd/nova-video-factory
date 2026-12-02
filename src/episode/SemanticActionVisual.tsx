@@ -3,6 +3,7 @@ import {interpolate, useCurrentFrame} from "remotion";
 import type {VisualScene} from "../engine/visual-director";
 import {PERSIAN_FONT_FAMILY} from "../engine/typography/config";
 import type {SceneCompositionPlan} from "../engine/composition/scene-layout";
+import {getVisualDesignPalette, getVisualDesignProfile} from "../engine/visual-director/design-system";
 import {buildAlignedNarrationTimeline, buildNarrationTimeline, getActiveNarrationSegment, type AlignedWord} from "../engine/narration-sync/timeline";
 import {FocusTarget, NodePath, StackedBars} from "../engine/graphics/primitives";
 
@@ -43,7 +44,8 @@ export const SemanticActionVisual: React.FC<{scene: VisualScene; alignedWords?: 
   const activeNarration = getActiveNarrationSegment(narrationTimeline, frame / 30);
   const phrasePulse = activeNarration ? 1 + Math.sin((frame - activeNarration.startSeconds * 30) / 5) * 0.025 * activeNarration.emphasis : 1;
   const progress = interpolate(frame, [0, 18], [0, 1], {extrapolateLeft:"clamp", extrapolateRight:"clamp"});
-  const accent = motif === "radar" || motif === "book" ? "#65dfc0" : motif === "sleep" ? "#a9a0f5" : motif === "time" ? "#ffc777" : "#77b8f2";
+  const palette = getVisualDesignPalette(scene.style);
+  const accent = palette[getVisualDesignProfile(scene.style).accent];
   return <div style={{position:"absolute",left:`${composition.semantic.x * 100}%`,top:`${composition.semantic.y * 100}%`,width:`${composition.semantic.width * 100}%`,height:`${composition.semantic.height * 100}%`,opacity:progress,transform:`translateY(${(1-progress)*35}px) scale(${phrasePulse})`,pointerEvents:"none"}}>
     <svg viewBox="0 0 330 250" width="100%" height="82%" fill="none" aria-label={titles[motif]}>
       {motif === "radar" && <g transform="translate(165 125)">

@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-01  
 Baseline branch: `main`  
-Baseline commit: `66521ab2cafd36a8f56b8e7acb5bfe7dd097b8c8` (PR #50)
+Baseline commit: `f6f04cffbfe7db2983b193d18a7e912fdfbfb6af` (PR #54)
 
 ## Product boundary
 
@@ -35,11 +35,11 @@ Story animation, character rigs, acting, dialogue scenes and cinematic story pro
 |---:|---|---|---|---|
 | 1 | Governance | Keep roadmap, integration plan and PR evidence synchronized | PARTIAL | PR #37 synchronized documentation after PR #36; this PR updates the baseline and records technical QA hardening. |
 | 2 | Scenario engine | Brief → scenario generation, schema validation and topic/key-point checks | DONE (engine/CI) | Scenario writer and validators are present; production use still depends on configured LLM secrets/variables. |
-| 3 | Visual direction | Scenario beats → scene-level visual direction and semantic anchors | DONE (engine/CI) | Visual Director and semantic motif validators run in CI. This does not certify visual quality. |
+| 3 | Visual direction | Scenario beats → scene-level visual direction, semantic anchors and reusable style profiles | PARTIAL | Visual Director and semantic motif validators run in CI; PR #55 adds typed profiles for all seven styles and connects palette, motif and composition grammar. Remaining: richer semantic object selection, layer arrays/multi-instance rendering, and visual acceptance. |
 | 4 | Renderer | DynamicScenario → Remotion MP4 and GitHub artifact | PARTIAL | Generic workflow and full 45-second fixture render exist. A fresh-topic production run and human visual acceptance are still missing. |
 | 5 | Composition | Style/role-driven scene composition presets and safe-area checks | PARTIAL | PR #40 merged: decoration bounds, safe-area containment, title/subtitle/semantic collision checks, epsilon-safe edge comparisons, 42 style/role combinations plus boundary/overflow regressions. Adaptive placement and broader rendered variety remain. |
 | 6 | Motion language | Camera/object choreography, meaningful transitions, depth and pacing | PARTIAL | PR #36 adds deterministic reusable motion sampling and graphic primitives (floating shapes, orbit rings, node paths, stacked bars, focus target, progress track). The showcase renders, but visual composition is not accepted; advanced choreography/transitions remain. |
-| 7 | Visual reference system | Translate supplied motion-graphics references into a reusable professional design system | TODO | Build distinct composition families, kinetic type, graphic objects, hierarchy, negative space, depth and pacing, then inspect representative renders. |
+| 7 | Visual reference system | Translate motion-graphics references into a reusable professional design system | PARTIAL | PR #55 defines seven typed style profiles, palette families, graphic motifs, composition families, hierarchy, depth and movement axis; Director, Composition Planner and Renderer consume the shared profile. Remaining: richer per-scene semantic grammar, expanded graphic primitives and human visual acceptance. |
 | 8 | Persian typography | Licensed font, shared RTL configuration, text hierarchy and layout validation | PARTIAL | PR #46 migrates Visual Director, ExamNight and Graphic Motion showcase episodes to the shared `PERSIAN_FONT_FAMILY`; validation enforces no legacy hardcoded Vazirmatn family. Fixture contact sheets were inspected. Mixed-script shaping, measured line bounds and fresh-topic visual acceptance remain. |
 | 9 | Narration timing | Rhythm timeline and external word-timestamp ingestion | PARTIAL | Timing model and timestamp ingestion exist; no automatic forced-alignment engine or audio-driven timing proof. |
 | 10 | Audio | Optional Persian voice, SFX, mixing and muxing in generic production workflow | PARTIAL | Separate explicitly approved ElevenLabs demo workflow and SFX helper scripts exist. Generic `create-video.yml` is silent and has no voice/SFX/mixer stage. No paid call without per-run approval. |

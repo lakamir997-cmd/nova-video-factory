@@ -1,17 +1,8 @@
-import type {ScenarioBeat, VisualStyle} from "../scenario/types";
+import type {ScenarioBeat} from "../scenario/types";
+import {getVisualDesignPalette} from "./design-system";
 import {PERSIAN_FONT_FAMILY} from "../typography/config";
 import type {ArtDirection, VisualDirectorDocument, VisualDirectorInput, VisualLayer, VisualScene} from "./types";
 
-const palettes = [
-  {background:"#071522",surface:"#102b3b",primary:"#65dfc0",secondary:"#77b8f2",highlight:"#ffc777"},
-  {background:"#171323",surface:"#30233b",primary:"#f29b77",secondary:"#a9a0f5",highlight:"#f4d77a"},
-  {background:"#111b20",surface:"#26363b",primary:"#e8bd68",secondary:"#83c8bd",highlight:"#f28c82"},
-];
-const styleColor: Record<VisualStyle,string> = {
-  "kinetic-type":"#ffc777","flat-illustration":"#65dfc0","ui-motion":"#77b8f2",
-  "isometric-infographic":"#a9a0f5","paper-cutout":"#f29b77",
-  "cinematic-metaphor":"#83c8bd","geometric-motion":"#f4d77a",
-};
 const motionFor = (role: ScenarioBeat["role"]): VisualLayer["entrance"] => ({
   hook:"reveal",problem:"assemble",insight:"transform",demonstration:"follow",takeaway:"settle",cta:"exit",
 })[role] as VisualLayer["entrance"];
@@ -29,10 +20,10 @@ function makeLayers(beat: ScenarioBeat): VisualLayer[] {
 }
 
 function artDirection(scenario: VisualDirectorInput["scenario"], environmentId: string): ArtDirection {
-  const roleColors = scenario.beats.map(b => styleColor[b.visualStyles[0]]).filter(Boolean);
-  const palette = palettes[scenario.topic.length % palettes.length];
+  const leadStyle = scenario.beats[0]?.visualStyles[0] ?? "flat-illustration";
+  const palette = getVisualDesignPalette(leadStyle);
   return {
-    palette:{...palette,highlight:roleColors[0] ?? palette.highlight},
+    palette,
     typography:{family:PERSIAN_FONT_FAMILY,direction:"rtl",hierarchy:"expressive",maxLines:2},
     environmentId,
     continuityRules:[
