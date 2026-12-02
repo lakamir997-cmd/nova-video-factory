@@ -32,7 +32,7 @@ assert.equal(multilineParsed.choices[0].message.content, "قطعه");
 
 assert.throws(
   () => parseScenarioModelResponseBody(": .\n\n: .\n"),
-  /پیش از نشانگر پایان \\[DONE\\]/
+  /پیش از نشانگر پایان \[DONE\]/
 );
 const withDone = (body: string, separator: string) =>
   body + separator + "data: [DONE]" + separator;
@@ -59,4 +59,4 @@ assert.throws(
   () => parseScenarioModelResponseBody("x".repeat(1024 * 1024 + 1)),
   /سقف مجاز/
 );
-console.log("Scenario model response parser tests passed (JSON, SSE chunks, multiline data, heartbeat-only and size limit).");
+console.log("Scenario model response parser tests passed (JSON, LF/CRLF/CR, multiline data, heartbeat, malformed/incomplete/after-DONE and size limit).");
