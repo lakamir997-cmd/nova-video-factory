@@ -140,7 +140,7 @@ export async function generateScenarioWithLLM(brief: ScenarioBrief, config: Scen
   const user = {task:"Create an original production-ready motion-graphics scenario. Think of a surprising visual premise before writing; avoid generic advice.",brief,outputConstraints:{schemaVersion:1,durationSeconds:Math.max(20,Math.min(90,Math.round(brief.durationSeconds??45))),requiredBeatRoles:["hook","problem","insight","demonstration","takeaway","cta"],exactTopic:brief.topic,exactAudience:brief.audience,allKeyPointsMustBeCovered:true,onScreenText:{minLinesPerBeat:1,maxLinesPerBeat:3,maxCharactersPerLine:45},audienceLanguage:"natural Iranian Persian",factsPolicy:"No unsupported factual claims"}};
   const response = await fetch(endpoint,{method:"POST",headers:{"Authorization":"Bearer "+config.apiKey,"Content-Type":"application/json"},body:JSON.stringify({model:config.model,temperature:config.temperature??0.85,response_format:{type:"json_object"},messages:[{role:"system",content:system},{role:"user",content:JSON.stringify(user)}]})});
   if (!response.ok) {
-    const errorBody = await readProviderResponseText(response);
+    await readProviderResponseText(response);
     throw new Error("درخواست مدل سناریونویس ناموفق بود ("+response.status+"). متن پاسخ برای جلوگیری از افشای داده در گزارش‌ها ثبت نشد.");
   }
   const rawResponse = await readProviderResponseText(response);
