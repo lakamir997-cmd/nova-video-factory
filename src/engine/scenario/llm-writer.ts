@@ -1,6 +1,52 @@
 import type {ScenarioBrief, ScenarioDocument} from "./types";
 import {validateScenario} from "./validate";
 export interface ScenarioModelConfig { apiKey: string; baseUrl?: string; model: string; temperature?: number; }
+/**
+ * Some OpenAI-compatible gateways return Server-Sent Events even when the
+ * request does not ask for streaming. Parse both normal JSON and SSE payloads.
+ * SSE heartbeat/comment lines (for example ": .") are intentionally ignored.
+ */
+export function parseScenarioModelResponseBody(raw: string): unknown {
+  const trimmed = raw.trim().replace(/^\\uFEFF/, "");
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    // Fall through to the SSE parser below.
+  }
+
+  const events: unknown[] = [];
+  for (const line of raw.split(/\\r?\\n/)) {
+    const match = line.match(/^data:\\s?(.*)$/);
+    if (!match || match[1] === "[DONE]") continue;
+    try {
+      events.push(JSON.parse(match[1]));
+    } catch {
+      // Ignore non-JSON SSE metadata; report a useful error if no event parses.
+    }
+  }
+  if (events.length === 0) {
+    const preview = trimmed.replace(/\\s+/g, " ").slice(0, 180) || "(empty response)";
+    throw new Error("پاسخ سرویس مدل نه JSON معتبر بود و نه جریان SSE قابل‌خواندن؛ content-type را بررسی کنید. نمونه پاسخ: " + preview);
+  }
+
+  const chunks: string[] = [];
+  let completeMessage: unknown;
+  for (const event of events) {
+    if (!event || typeof event !== "object") continue;
+    const choices = (event as {choices?: Array<{delta?: {content?: unknown}; message?: {content?: unknown}}>} ).choices;
+    const choice = choices?.[0];
+    const delta = choice?.delta?.content;
+    const message = choice?.message?.content;
+    if (typeof delta === "string") chunks.push(delta);
+    else if (typeof message === "string") completeMessage = message;
+    else if (message !== undefined) completeMessage = message;
+  }
+  if (chunks.length) return {choices: [{message: {content: chunks.join("")}}]};
+  if (completeMessage !== undefined) return {choices: [{message: {content: completeMessage}}]};
+  // A valid SSE event stream with no usable completion is not a scenario.
+  throw new Error("جریان SSE سرویس مدل دریافت شد، اما هیچ محتوای سناریویی در آن نبود.");
+}
+
 function extractJson(content: string): unknown {
   const trimmed = content.trim().replace(/^\uFEFF/, "");
   const unfenced = trimmed.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
@@ -44,7 +90,8 @@ export async function generateScenarioWithLLM(brief: ScenarioBrief, config: Scen
   const user = {task:"Create an original production-ready motion-graphics scenario. Think of a surprising visual premise before writing; avoid generic advice.",brief,outputConstraints:{schemaVersion:1,durationSeconds:Math.max(20,Math.min(90,Math.round(brief.durationSeconds??45))),requiredBeatRoles:["hook","problem","insight","demonstration","takeaway","cta"],exactTopic:brief.topic,exactAudience:brief.audience,allKeyPointsMustBeCovered:true,onScreenText:{minLinesPerBeat:1,maxLinesPerBeat:3,maxCharactersPerLine:45},audienceLanguage:"natural Iranian Persian",factsPolicy:"No unsupported factual claims"}};
   const response = await fetch(endpoint,{method:"POST",headers:{"Authorization":"Bearer "+config.apiKey,"Content-Type":"application/json"},body:JSON.stringify({model:config.model,temperature:config.temperature??0.85,response_format:{type:"json_object"},messages:[{role:"system",content:system},{role:"user",content:JSON.stringify(user)}]})});
   if (!response.ok) throw new Error("درخواست مدل سناریونویس ناموفق بود ("+response.status+"): "+(await response.text()).slice(0,500));
-  const payload = await response.json() as {choices?:Array<{message?:{content?:string|null}}>} ;
+  const rawResponse = await response.text();
+  const payload = parseScenarioModelResponseBody(rawResponse) as {choices?:Array<{message?:{content?:string|null}}>} ;
   const content = payload.choices?.[0]?.message?.content;
   if (!content) throw new Error("مدل متن سناریو را برنگرداند.");
   const scenario = assertScenarioShape(extractJson(content));
