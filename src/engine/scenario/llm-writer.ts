@@ -50,19 +50,25 @@ export function parseScenarioModelResponseBody(raw: string): unknown {
 
   const events: unknown[] = [];
   let dataLines: string[] = [];
+  let doneSeen = false;
   const parseEvent = () => {
     if (!dataLines.length) return;
     const data = dataLines.join("\n");
     dataLines = [];
-    if (data === "[DONE]") return;
+    if (doneSeen) throw new Error("جریان SSE پس از نشانگر پایان، دادهٔ اضافی داشت.");
+    if (data === "[DONE]") {
+      doneSeen = true;
+      return;
+    }
     try {
       events.push(JSON.parse(data));
     } catch {
-      // Ignore malformed/non-JSON events; fail safely if no usable event remains.
+      throw new Error("جریان SSE شامل رویداد JSON نامعتبر بود.");
     }
   };
 
-  for (const line of raw.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+  // SSE permits CRLF, LF, and bare CR as line endings.
+  for (const line of raw.replace(/^\\uFEFF/, "").split(/\\r\\n|\\n|\\r/)) {
     if (line === "") {
       parseEvent();
       continue;
@@ -71,11 +77,16 @@ export function parseScenarioModelResponseBody(raw: string): unknown {
     const separator = line.indexOf(":");
     const field = separator < 0 ? line : line.slice(0, separator);
     if (field !== "data") continue;
+    if (doneSeen) throw new Error("جریان SSE پس از نشانگر پایان، دادهٔ اضافی داشت.");
     let value = separator < 0 ? "" : line.slice(separator + 1);
     if (value.startsWith(" ")) value = value.slice(1);
     dataLines.push(value);
   }
-  parseEvent();
+  // An event is dispatched only by a blank line; an unterminated final event
+  // is intentionally not accepted as a completed SSE event.
+  if (!doneSeen) {
+    throw new Error("جریان SSE پیش از نشانگر پایان [DONE] قطع شد.");
+  }
 
   if (events.length === 0) {
     throw new Error("پاسخ سرویس مدل نه JSON معتبر بود و نه جریان SSE قابل‌خواندن؛ متن پاسخ برای جلوگیری از افشای داده در گزارش‌ها ثبت نشد.");
