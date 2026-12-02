@@ -7,7 +7,7 @@ export interface ScenarioModelConfig { apiKey: string; baseUrl?: string; model: 
  * SSE heartbeat/comment lines (for example ": .") are intentionally ignored.
  */
 export function parseScenarioModelResponseBody(raw: string): unknown {
-  const trimmed = raw.trim().replace(/^\\uFEFF/, "");
+  const trimmed = raw.trim().replace(/^\uFEFF/, "");
   try {
     return JSON.parse(trimmed);
   } catch {
@@ -15,8 +15,8 @@ export function parseScenarioModelResponseBody(raw: string): unknown {
   }
 
   const events: unknown[] = [];
-  for (const line of raw.split(/\\r?\\n/)) {
-    const match = line.match(/^data:\\s?(.*)$/);
+  for (const line of raw.split(/\r?\n/)) {
+    const match = line.match(/^data:\s?(.*)$/);
     if (!match || match[1] === "[DONE]") continue;
     try {
       events.push(JSON.parse(match[1]));
@@ -25,7 +25,7 @@ export function parseScenarioModelResponseBody(raw: string): unknown {
     }
   }
   if (events.length === 0) {
-    const preview = trimmed.replace(/\\s+/g, " ").slice(0, 180) || "(empty response)";
+    const preview = trimmed.replace(/\s+/g, " ").slice(0, 180) || "(empty response)";
     throw new Error("پاسخ سرویس مدل نه JSON معتبر بود و نه جریان SSE قابل‌خواندن؛ content-type را بررسی کنید. نمونه پاسخ: " + preview);
   }
 
