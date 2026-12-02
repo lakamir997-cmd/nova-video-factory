@@ -1,32 +1,84 @@
 import type {ScenarioBrief, ScenarioDocument} from "./types";
 import {validateScenario} from "./validate";
 export interface ScenarioModelConfig { apiKey: string; baseUrl?: string; model: string; temperature?: number; }
+const MAX_PROVIDER_RESPONSE_BYTES = 1024 * 1024;
+
+/** Read a provider response with a hard byte limit before buffering it. */
+async function readProviderResponseText(response: Response): Promise<string> {
+  if (!response.body) {
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > MAX_PROVIDER_RESPONSE_BYTES) {
+      throw new Error("پاسخ سرویس مدل از سقف مجاز ۱ مگابایت بیشتر بود.");
+    }
+    return text;
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let result = "";
+  try {
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > MAX_PROVIDER_RESPONSE_BYTES) {
+        await reader.cancel();
+        throw new Error("پاسخ سرویس مدل از سقف مجاز ۱ مگابایت بیشتر بود.");
+      }
+      result += decoder.decode(value, {stream: true});
+    }
+    return result + decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 /**
- * Some OpenAI-compatible gateways return Server-Sent Events even when the
- * request does not ask for streaming. Parse both normal JSON and SSE payloads.
- * SSE heartbeat/comment lines (for example ": .") are intentionally ignored.
+ * Parse standard JSON or Server-Sent Events from an OpenAI-compatible gateway.
+ * SSE data lines are joined within each event; heartbeat/comment frames are ignored.
  */
 export function parseScenarioModelResponseBody(raw: string): unknown {
-  const trimmed = raw.trim().replace(/^\uFEFF/, "");
+  if (new TextEncoder().encode(raw).byteLength > MAX_PROVIDER_RESPONSE_BYTES) {
+    throw new Error("پاسخ سرویس مدل از سقف مجاز ۱ مگابایت بیشتر بود.");
+  }
+  const trimmed = raw.trim().replace(/^\\uFEFF/, "");
   try {
     return JSON.parse(trimmed);
   } catch {
-    // Fall through to the SSE parser below.
+    // Fall through to SSE parsing.
   }
 
   const events: unknown[] = [];
-  for (const line of raw.split(/\r?\n/)) {
-    const match = line.match(/^data:\s?(.*)$/);
-    if (!match || match[1] === "[DONE]") continue;
+  let dataLines: string[] = [];
+  const parseEvent = () => {
+    if (!dataLines.length) return;
+    const data = dataLines.join("\\n");
+    dataLines = [];
+    if (data === "[DONE]") return;
     try {
-      events.push(JSON.parse(match[1]));
+      events.push(JSON.parse(data));
     } catch {
-      // Ignore non-JSON SSE metadata; report a useful error if no event parses.
+      // Ignore malformed/non-JSON events; fail safely if no usable event remains.
     }
+  };
+
+  for (const line of raw.replace(/^\\uFEFF/, "").split(/\\r?\\n/)) {
+    if (line === "") {
+      parseEvent();
+      continue;
+    }
+    if (line.startsWith(":")) continue;
+    const separator = line.indexOf(":");
+    const field = separator < 0 ? line : line.slice(0, separator);
+    if (field !== "data") continue;
+    let value = separator < 0 ? "" : line.slice(separator + 1);
+    if (value.startsWith(" ")) value = value.slice(1);
+    dataLines.push(value);
   }
+  parseEvent();
+
   if (events.length === 0) {
-    const preview = trimmed.replace(/\s+/g, " ").slice(0, 180) || "(empty response)";
-    throw new Error("پاسخ سرویس مدل نه JSON معتبر بود و نه جریان SSE قابل‌خواندن؛ content-type را بررسی کنید. نمونه پاسخ: " + preview);
+    throw new Error("پاسخ سرویس مدل نه JSON معتبر بود و نه جریان SSE قابل‌خواندن؛ متن پاسخ برای جلوگیری از افشای داده در گزارش‌ها ثبت نشد.");
   }
 
   const chunks: string[] = [];
@@ -38,12 +90,10 @@ export function parseScenarioModelResponseBody(raw: string): unknown {
     const delta = choice?.delta?.content;
     const message = choice?.message?.content;
     if (typeof delta === "string") chunks.push(delta);
-    else if (typeof message === "string") completeMessage = message;
     else if (message !== undefined) completeMessage = message;
   }
   if (chunks.length) return {choices: [{message: {content: chunks.join("")}}]};
   if (completeMessage !== undefined) return {choices: [{message: {content: completeMessage}}]};
-  // A valid SSE event stream with no usable completion is not a scenario.
   throw new Error("جریان SSE سرویس مدل دریافت شد، اما هیچ محتوای سناریویی در آن نبود.");
 }
 
@@ -89,8 +139,11 @@ export async function generateScenarioWithLLM(brief: ScenarioBrief, config: Scen
   ].join("\n");
   const user = {task:"Create an original production-ready motion-graphics scenario. Think of a surprising visual premise before writing; avoid generic advice.",brief,outputConstraints:{schemaVersion:1,durationSeconds:Math.max(20,Math.min(90,Math.round(brief.durationSeconds??45))),requiredBeatRoles:["hook","problem","insight","demonstration","takeaway","cta"],exactTopic:brief.topic,exactAudience:brief.audience,allKeyPointsMustBeCovered:true,onScreenText:{minLinesPerBeat:1,maxLinesPerBeat:3,maxCharactersPerLine:45},audienceLanguage:"natural Iranian Persian",factsPolicy:"No unsupported factual claims"}};
   const response = await fetch(endpoint,{method:"POST",headers:{"Authorization":"Bearer "+config.apiKey,"Content-Type":"application/json"},body:JSON.stringify({model:config.model,temperature:config.temperature??0.85,response_format:{type:"json_object"},messages:[{role:"system",content:system},{role:"user",content:JSON.stringify(user)}]})});
-  if (!response.ok) throw new Error("درخواست مدل سناریونویس ناموفق بود ("+response.status+"): "+(await response.text()).slice(0,500));
-  const rawResponse = await response.text();
+  if (!response.ok) {
+    const errorBody = await readProviderResponseText(response);
+    throw new Error("درخواست مدل سناریونویس ناموفق بود ("+response.status+"). متن پاسخ برای جلوگیری از افشای داده در گزارش‌ها ثبت نشد.");
+  }
+  const rawResponse = await readProviderResponseText(response);
   const payload = parseScenarioModelResponseBody(rawResponse) as {choices?:Array<{message?:{content?:string|null}}>} ;
   const content = payload.choices?.[0]?.message?.content;
   if (!content) throw new Error("مدل متن سناریو را برنگرداند.");
