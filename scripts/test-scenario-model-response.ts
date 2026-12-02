@@ -14,7 +14,8 @@ const sse = [
   ": .",
   "data: " + JSON.stringify(secondEvent),
   "",
-  "data: [DONE]"
+  "data: [DONE]",
+  ""
 ].join("\n");
 const parsed = parseScenarioModelResponseBody(sse) as {choices:[{message:{content:string}}]};
 assert.equal(parsed.choices[0].message.content, '{"title":"جزیره گرمایی شهری"}');
@@ -23,14 +24,15 @@ const multilineEvent = [
   'data: {"choices":[',
   'data: {"delta":{"content":"قطعه"}}]}',
   "",
-  "data: [DONE]"
+  "data: [DONE]",
+  ""
 ].join("\n");
 const multilineParsed = parseScenarioModelResponseBody(multilineEvent) as {choices:[{message:{content:string}}]};
 assert.equal(multilineParsed.choices[0].message.content, "قطعه");
 
 assert.throws(
   () => parseScenarioModelResponseBody(": .\n\n: .\n"),
-  /نه JSON معتبر بود و نه جریان SSE/
+  /پیش از نشانگر پایان \\[DONE\\]/
 );
 const withDone = (body: string, separator: string) =>
   body + separator + "data: [DONE]" + separator;
