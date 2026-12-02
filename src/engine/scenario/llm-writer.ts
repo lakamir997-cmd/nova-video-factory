@@ -112,6 +112,52 @@ export function parseScenarioModelResponseBody(raw: string): unknown {
   throw new Error("جریان SSE سرویس مدل دریافت شد، اما هیچ محتوای سناریویی در آن نبود.");
 }
 
+const PROVIDER_REQUEST_TIMEOUT_MS = 120_000;
+const PROVIDER_NETWORK_RETRY_DELAY_MS = 65_000;
+
+/** Make provider connectivity failures bounded, diagnosable, and safely retryable. */
+export async function fetchProviderResponse(
+  endpoint: string,
+  init: RequestInit,
+  options: {
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    retryDelayMs?: number;
+    sleep?: (milliseconds: number) => Promise<void>;
+  } = {},
+): Promise<Response> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const timeoutMs = options.timeoutMs ?? PROVIDER_REQUEST_TIMEOUT_MS;
+  const retryDelayMs = options.retryDelayMs ?? PROVIDER_NETWORK_RETRY_DELAY_MS;
+  const sleep = options.sleep ?? ((milliseconds: number) => new Promise<void>(resolve => setTimeout(resolve, milliseconds)));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(new Error("Provider request timed out")), timeoutMs);
+    try {
+      return await fetchImpl(endpoint, {...init, signal: controller.signal});
+    } catch (error) {
+      const cause = error && typeof error === "object" && "cause" in error
+        ? (error as {cause?: {code?: unknown}}).cause
+        : undefined;
+      const code = typeof cause?.code === "string" ? cause.code : undefined;
+      const isNetworkFailure = error instanceof TypeError &&
+        (error.message === "fetch failed" || ["ECONNRESET", "ECONNREFUSED", "EHOSTUNREACH", "ENETUNREACH", "EAI_AGAIN", "ENOTFOUND", "ETIMEDOUT", "UND_ERR_CONNECT_TIMEOUT"].includes(code ?? ""));
+      if (attempt === 0 && isNetworkFailure) {
+        console.warn("Scenario provider connection failed; retrying once after the free-provider rate-limit window.", code ?? "NETWORK_ERROR");
+        await sleep(retryDelayMs);
+        continue;
+      }
+      if (controller.signal.aborted) {
+        throw new Error("اتصال به سرویس سناریونویس پس از " + Math.round(timeoutMs / 1000) + " ثانیه متوقف شد (timeout).");
+      }
+      throw new Error("اتصال به سرویس سناریونویس ناموفق بود" + (code ? " (" + code + ")" : " (network error)") + ". آدرس سرویس و دسترسی شبکه را بررسی کنید.");
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw new Error("اتصال به سرویس سناریونویس پس از تلاش مجدد برقرار نشد.");
+}
+
 function extractJson(content: string): unknown {
   const trimmed = content.trim().replace(/^\uFEFF/, "");
   const unfenced = trimmed.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
@@ -153,7 +199,7 @@ export async function generateScenarioWithLLM(brief: ScenarioBrief, config: Scen
     "Allowed styles: kinetic-type, flat-illustration, ui-motion, isometric-infographic, paper-cutout, cinematic-metaphor, geometric-motion."
   ].join("\n");
   const user = {task:"Create an original production-ready motion-graphics scenario. Think of a surprising visual premise before writing; avoid generic advice.",brief,outputConstraints:{schemaVersion:1,durationSeconds:Math.max(20,Math.min(90,Math.round(brief.durationSeconds??45))),requiredBeatRoles:["hook","problem","insight","demonstration","takeaway","cta"],exactTopic:brief.topic,exactAudience:brief.audience,allKeyPointsMustBeCovered:true,onScreenText:{minLinesPerBeat:1,maxLinesPerBeat:3,maxCharactersPerLine:45},audienceLanguage:"natural Iranian Persian",factsPolicy:"No unsupported factual claims"}};
-  const response = await fetch(endpoint,{method:"POST",headers:{"Authorization":"Bearer "+config.apiKey,"Content-Type":"application/json"},body:JSON.stringify({model:config.model,temperature:config.temperature??0.85,response_format:{type:"json_object"},messages:[{role:"system",content:system},{role:"user",content:JSON.stringify(user)}]})});
+  const response = await fetchProviderResponse(endpoint,{method:"POST",headers:{"Authorization":"Bearer "+config.apiKey,"Content-Type":"application/json"},body:JSON.stringify({model:config.model,temperature:config.temperature??0.85,response_format:{type:"json_object"},messages:[{role:"system",content:system},{role:"user",content:JSON.stringify(user)}]})});
   if (!response.ok) {
     await readProviderResponseText(response);
     throw new Error("درخواست مدل سناریونویس ناموفق بود ("+response.status+"). متن پاسخ برای جلوگیری از افشای داده در گزارش‌ها ثبت نشد.");
