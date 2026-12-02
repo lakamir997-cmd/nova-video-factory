@@ -15,6 +15,7 @@ const sse = [
   "data: " + JSON.stringify(secondEvent),
   "",
   "data: [DONE]",
+  "",
   ""
 ].join("\n");
 const parsed = parseScenarioModelResponseBody(sse) as {choices:[{message:{content:string}}]};
@@ -25,6 +26,7 @@ const multilineEvent = [
   'data: {"delta":{"content":"قطعه"}}]}',
   "",
   "data: [DONE]",
+  "",
   ""
 ].join("\n");
 const multilineParsed = parseScenarioModelResponseBody(multilineEvent) as {choices:[{message:{content:string}}]};
