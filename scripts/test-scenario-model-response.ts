@@ -66,3 +66,35 @@ assert.throws(
   /سقف مجاز/
 );
 console.log("Scenario model response parser tests passed (JSON, LF/CRLF/CR, multiline data, heartbeat, malformed/incomplete/after-DONE and size limit).");
+
+
+import {fetchProviderResponse} from "../src/engine/scenario/llm-writer";
+
+const networkError = new TypeError("fetch failed");
+Object.defineProperty(networkError, "cause", {value: {code: "ECONNRESET"}});
+let attempts = 0;
+let waited = 0;
+const retriedResponse = await fetchProviderResponse("https://provider.invalid/chat/completions", {method: "POST"}, {
+  fetchImpl: async (_input, init) => {
+    attempts++;
+    assert.ok(init?.signal);
+    if (attempts === 1) throw networkError;
+    return new Response('{"choices":[{"message":{"content":"ok"}}]}', {status: 200});
+  },
+  retryDelayMs: 65_000,
+  sleep: async milliseconds => { waited = milliseconds; },
+});
+assert.equal(retriedResponse.status, 200);
+assert.equal(attempts, 2);
+assert.equal(waited, 65_000);
+
+let noRetryAttempts = 0;
+await assert.rejects(
+  () => fetchProviderResponse("https://provider.invalid/chat/completions", {method: "POST"}, {
+    fetchImpl: async () => { noRetryAttempts++; throw new Error("programming error"); },
+    sleep: async () => { throw new Error("unexpected retry"); },
+  }),
+  /اتصال به سرویس سناریونویس ناموفق بود/,
+);
+assert.equal(noRetryAttempts, 1);
+console.log("Scenario provider network retry and safe error diagnostics tests passed.");
