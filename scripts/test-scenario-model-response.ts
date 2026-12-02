@@ -4,13 +4,15 @@ import {parseScenarioModelResponseBody} from "../src/engine/scenario/llm-writer"
 const normal = {choices:[{message:{content:'{"title":"آب‌وهوای شهر"}'}}]};
 assert.deepEqual(parseScenarioModelResponseBody(JSON.stringify(normal)), normal);
 
+const firstEvent = {choices:[{delta:{content:'{"title":"جزیره '}}]};
+const secondEvent = {choices:[{delta:{content:'گرمایی شهری"}'}}]};
 const sse = [
   ": .",
   "",
-  'data: {"choices":[{"delta":{"content":"{\\"title\\":\\"جزیره "}}]}',
+  "data: " + JSON.stringify(firstEvent),
   "",
   ": .",
-  'data: {"choices":[{"delta":{"content":"گرمایی شهری\\"}"}}]}',
+  "data: " + JSON.stringify(secondEvent),
   "",
   "data: [DONE]"
 ].join("\n");
