@@ -32,6 +32,27 @@ assert.throws(
   () => parseScenarioModelResponseBody(": .\n\n: .\n"),
   /نه JSON معتبر بود و نه جریان SSE/
 );
+const withDone = (body: string, separator: string) =>
+  body + separator + "data: [DONE]" + separator;
+const crlfBody = "data: " + JSON.stringify({choices:[{delta:{content:"CRLF"}}]});
+const crBody = "data: " + JSON.stringify({choices:[{delta:{content:"CR"}}]});
+assert.equal((parseScenarioModelResponseBody(withDone(crlfBody, "\r\n")) as any).choices[0].message.content, "CRLF");
+assert.equal((parseScenarioModelResponseBody(withDone(crBody, "\r")) as any).choices[0].message.content, "CR");
+assert.throws(
+  () => parseScenarioModelResponseBody("data: {not-json}\n\ndata: [DONE]\n\n"),
+  /رویداد JSON نامعتبر/
+);
+assert.throws(
+  () => parseScenarioModelResponseBody("data: " + JSON.stringify(firstEvent) + "\n\n"),
+  /پیش از نشانگر پایان \[DONE\]/
+);
+assert.throws(
+  () => parseScenarioModelResponseBody(
+    "data: " + JSON.stringify(firstEvent) + "\n\ndata: [DONE]\n\ndata: " + JSON.stringify(secondEvent) + "\n\n"
+  ),
+  /پس از نشانگر پایان/
+);
+
 assert.throws(
   () => parseScenarioModelResponseBody("x".repeat(1024 * 1024 + 1)),
   /سقف مجاز/
