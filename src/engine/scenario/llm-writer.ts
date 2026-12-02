@@ -41,7 +41,7 @@ export function parseScenarioModelResponseBody(raw: string): unknown {
   if (new TextEncoder().encode(raw).byteLength > MAX_PROVIDER_RESPONSE_BYTES) {
     throw new Error("پاسخ سرویس مدل از سقف مجاز ۱ مگابایت بیشتر بود.");
   }
-  const trimmed = raw.trim().replace(/^\\uFEFF/, "");
+  const trimmed = raw.trim().replace(/^\uFEFF/, "");
   try {
     return JSON.parse(trimmed);
   } catch {
@@ -52,7 +52,7 @@ export function parseScenarioModelResponseBody(raw: string): unknown {
   let dataLines: string[] = [];
   const parseEvent = () => {
     if (!dataLines.length) return;
-    const data = dataLines.join("\\n");
+    const data = dataLines.join("\n");
     dataLines = [];
     if (data === "[DONE]") return;
     try {
@@ -62,7 +62,7 @@ export function parseScenarioModelResponseBody(raw: string): unknown {
     }
   };
 
-  for (const line of raw.replace(/^\\uFEFF/, "").split(/\\r?\\n/)) {
+  for (const line of raw.replace(/^\uFEFF/, "").split(/\r?\n/)) {
     if (line === "") {
       parseEvent();
       continue;
