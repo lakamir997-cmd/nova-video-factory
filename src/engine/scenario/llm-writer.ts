@@ -68,7 +68,7 @@ export function parseScenarioModelResponseBody(raw: string): unknown {
   };
 
   // SSE permits CRLF, LF, and bare CR as line endings.
-  for (const line of raw.replace(/^\\uFEFF/, "").split(/\\r\\n|\\n|\\r/)) {
+  for (const line of raw.replace(/^\uFEFF/, "").split(/\r\n|\n|\r/)) {
     if (line === "") {
       parseEvent();
       continue;
