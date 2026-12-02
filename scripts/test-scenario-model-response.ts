@@ -48,7 +48,7 @@ assert.throws(
 );
 assert.throws(
   () => parseScenarioModelResponseBody("data: [DONE]\n"),
-  /پیش از نشانگر پایان \\[DONE\\]/
+  /پیش از نشانگر پایان \[DONE\]/
 );
 assert.throws(
   () => parseScenarioModelResponseBody("data: " + JSON.stringify(firstEvent) + "\n\n"),
