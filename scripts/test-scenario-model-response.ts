@@ -35,7 +35,7 @@ assert.throws(
   /پیش از نشانگر پایان \[DONE\]/
 );
 const withDone = (body: string, separator: string) =>
-  body + separator + "data: [DONE]" + separator;
+  body + separator + separator + "data: [DONE]" + separator + separator;
 const crlfBody = "data: " + JSON.stringify({choices:[{delta:{content:"CRLF"}}]});
 const crBody = "data: " + JSON.stringify({choices:[{delta:{content:"CR"}}]});
 assert.equal((parseScenarioModelResponseBody(withDone(crlfBody, "\r\n")) as any).choices[0].message.content, "CRLF");
