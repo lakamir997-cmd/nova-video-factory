@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - "src/engine/scenario/**"
+      - "scripts/test-scenario-model-response.ts"
       - "src/engine/typography/**"
       - "src/engine/composition/**"
       - "src/engine/graphics/**"
@@ -59,6 +60,8 @@ jobs:
           ffmpeg -version
           ffprobe -version
       - run: npm run typecheck
+      - name: Test scenario model JSON and SSE response parsing
+        run: npx tsx scripts/test-scenario-model-response.ts
       - run: npm run validate:visual-director
       - run: npm run validate:visual-renderer
       - run: npm run validate:graphic-motion
